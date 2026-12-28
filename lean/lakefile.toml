@@ -1,0 +1,6 @@
+name = "DualScaleOptDL"
+version = "0.1.0"
+defaultTargets = ["DualScaleOptDL"]
+
+[[lean_lib]]
+name = "DualScaleOptDL"
