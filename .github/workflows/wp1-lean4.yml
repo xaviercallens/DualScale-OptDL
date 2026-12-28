@@ -1,0 +1,34 @@
+name: WP1 Lean 4 Formal Kernels & Mutant Gate
+
+on:
+  push:
+    branches: ["main", "agora/agy/wp1-*"]
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "lean/**"
+      - ".github/workflows/wp1-lean4.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  wp1-lean4-verify:
+    name: Build Lean 4 Kernels, Audit Axioms & Kill 11 Mutants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install elan (Lean 4.26.0)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.26.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean 4 kernels, axiom footprints, and 11 counterfactual mutants
+        run: python3 lean/scripts/verify_wp1_lean.py

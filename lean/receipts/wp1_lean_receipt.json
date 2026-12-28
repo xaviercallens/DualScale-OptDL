@@ -1,0 +1,201 @@
+{
+  "axioms_by_theorem": {
+    "DualScaleOptDL.DualScaleTrace.circle_dual_scale_ge_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.DualScaleTrace.dualScaleVec_eq_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.DualScaleTrace.dualScaleVec_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.FrustratedCycles.born_rational_violates_bell": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.FrustratedCycles.born_symplectic_floor_non_vacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.FrustratedCycles.born_symplectic_floor_raises_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.FrustratedCycles.born_tsirelson_sq_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.FrustratedCycles.chsh_classical_bound": [],
+    "DualScaleOptDL.FrustratedCycles.chsh_graph_frustration": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.FrustratedCycles.series_resistance_necessity_rat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.FrustratedCycles.vectors_le_signs_rat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.curl_curlAdj_adjoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.grad_div_adjoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.hodge_decomposition_exists_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.hodge_frustration_gauge_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.isingEnergy_gauge_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.ker_hodgeLaplacian_iff_harmonic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.plaquette_two_sided_bracket": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.treeP3_always_balanced": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.treeP3_harmonic_trivial": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.triangleK3_afm_frustrated": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DualScaleOptDL.HodgeFrustration.twistedDirichlet_gauge_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "files_sha256": {
+    "DualScaleOptDL.lean": "cf591fab726b0f378189a225dfa2ce6c50dac667859ebb8537946f3c98447344",
+    "DualScaleOptDL/DualScaleTrace.lean": "7eb50547dd95a4257995c87e13047c5b41b5c59f633f0e4be92fe4bbecaf4d7a",
+    "DualScaleOptDL/FrustratedCycles.lean": "1f684be6fe4927dfc28d0c85448f90a5dd0b928e30c7f50c7fab52ee459693b4",
+    "DualScaleOptDL/HodgeFrustration.lean": "aa3cf38636cd067aea8ae9b8ed83820715d3b9e03e0581e97d758075aa9432ee"
+  },
+  "headline_theorems_checked": 22,
+  "lean_version": "Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)",
+  "mutant_results": [
+    {
+      "description": "Replace Tsirelson squared bound 8 with classical bound 4",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/FrustratedCycles.lean",
+      "id": "M1_TsirelsonFour",
+      "killed": true
+    },
+    {
+      "description": "Drop unit-norm hypothesis H u0 u0 = 1 in born_tsirelson_sq_bound",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/FrustratedCycles.lean",
+      "id": "M2_DropUnitNorm",
+      "killed": true
+    },
+    {
+      "description": "Replace quartic symplectic floor 8/3 - \u03b4\u2074/6 by overly strong quadratic 8/3 - \u03b4\u00b2",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/FrustratedCycles.lean",
+      "id": "M3_QuadraticFloor",
+      "killed": true
+    },
+    {
+      "description": "Drop positivity 0 < w1 in series_resistance_necessity_rat",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/FrustratedCycles.lean",
+      "id": "M4_DropPosWeights",
+      "killed": true
+    },
+    {
+      "description": "Weaken strict series-resistance inequality < to \u2264 in series_resistance_necessity_rat",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/FrustratedCycles.lean",
+      "id": "M5_NonStrictThreshold",
+      "killed": true
+    },
+    {
+      "description": "Tighten Ci_8[1,4] stability bound \u03b1 \u2264 3 to false \u03b1 \u2264 2",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/FrustratedCycles.lean",
+      "id": "M6_AlphaLeTwo",
+      "killed": true
+    },
+    {
+      "description": "Weaken boundary_closed chain condition in FiniteComplex",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/HodgeFrustration.lean",
+      "id": "M7_DropBoundaryClosed",
+      "killed": true
+    },
+    {
+      "description": "Flip sign in grad_div_adjoint (<grad u, \u03c9> = -<u, div \u03c9>)",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/HodgeFrustration.lean",
+      "id": "M8_FlipAdjointSign",
+      "killed": true
+    },
+    {
+      "description": "Drop \u00b11 IsSignField hypothesis in isingEnergy_gauge_invariant",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/HodgeFrustration.lean",
+      "id": "M9_BreakZ2Gauge",
+      "killed": true
+    },
+    {
+      "description": "Claim frustrated antiferromagnetic triangle K3 is balanced",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/HodgeFrustration.lean",
+      "id": "M10_ClaimK3Balanced",
+      "killed": true
+    },
+    {
+      "description": "Claim acyclic tree P3 admits a non-zero harmonic cycle",
+      "exit_code": 1,
+      "file": "DualScaleOptDL/HodgeFrustration.lean",
+      "id": "M11_ClaimTreeHasCycle",
+      "killed": true
+    }
+  ],
+  "mutants_killed": 11,
+  "mutants_total": 11,
+  "prereg_id": "DSDL-WP1-01",
+  "status": "PASS",
+  "tier": "proposed Tier A (awaiting independent replay and T0 review)"
+}
