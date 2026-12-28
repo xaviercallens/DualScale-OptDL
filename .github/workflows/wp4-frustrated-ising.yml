@@ -1,0 +1,36 @@
+name: WP4 Z2-Equivariant Hodge-PI-GNN & Fail-Closed Dual Certification Gate
+
+on:
+  push:
+    branches: ["main", "agora/agy/wp4-*"]
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "prereg/DSDL-WP4-01.json"
+      - "experiments/wp4_frustrated_ising/**"
+      - ".github/workflows/wp4-frustrated-ising.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  wp4-python-verify:
+    name: Run WP4 Z2 Gauge Invariance, 50-Instance Benchmark & 10/10 Fail-Closed Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NumPy & Pytest
+        run: python3 -m pip install --upgrade pip numpy pytest
+
+      - name: Run WP4 test suite
+        run: pytest -p no:cacheprovider experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py -v
+
+      - name: Verify WP4 SHA256SUMS manifest
+        run: sha256sum -c experiments/wp4_frustrated_ising/SHA256SUMS.txt
