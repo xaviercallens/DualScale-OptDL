@@ -1,0 +1,65 @@
+{
+  "id": "DSDL-WP2-01",
+  "project": "DualScale-OptDL",
+  "work_package": "WP2 (Dual-Scale SVD Homotopy + GGN-SLQ Occam Probe + E8-EF21 Quantizer + Fail-Closed Energy Telemetry)",
+  "version": "1.0.0",
+  "declared": "2026-12-28",
+  "author_t0": "Xavier Callens — SocrateAI Lab (Association Loi 1901)",
+  "governance": "Elenchus v2.0 (X < C < L < B < A; Producer != Verifier; MIT clean-room implementation)",
+  "tier": "proposed Tier X (awaiting independent replay and T0 review)",
+  "hypotheses": [
+    {
+      "id": "H1-WP2-VRAM",
+      "statement": "Analytical and tensor-allocated peak GPU memory budget for Qwen2.5-Coder-1.5B NF4 QLoRA (L=1024, micro_batch=2, rank=16, m=16 Krylov vectors restricted to LoRA parameters) remains strictly below 6500 MiB on an 8192 MiB RTX 2070.",
+      "quantitative_target": "estimated_peak_mib <= 6500.0 (safety margin >= 1692 MiB below 8192 MiB)"
+    },
+    {
+      "id": "H2-WP2-DualScale-GGN",
+      "statement": "On 10 paired deterministic seeds of the frustrated multi-scale low-rank optimization benchmark at strictly equal step and evaluation budget, Dual-Scale SVD homotopy sigma(t) + GGN-SLQ curvature damping (Arm-B) lowers final generalized Gauss-Newton spectral sharpness lambda_max(G_GGN) by at least 15% without degrading validation loss compared to standard LoRA (Arm-A, sigma=0).",
+      "quantitative_target": "mean_ratio(lambda_max_ArmB / lambda_max_ArmA) <= 0.85 and mean(val_loss_ArmB) <= mean(val_loss_ArmA)"
+    },
+    {
+      "id": "H3-WP2-E8-Quantizer",
+      "statement": "Conway-Sloane E8 lattice quantization with shared random orthogonal rotation reduces per-coordinate quantization MSE by at least 15% compared to matched-scale scalar integer rounding Z^8 on 1000 deterministic 8D adapter blocks, and EF21 error feedback monotonically contracts reconstruction error over 5 communication rounds.",
+      "quantitative_target": "mse_e8 / mse_z8 <= 0.85 across 1000 blocks and round5_ef21_mse / round1_ef21_mse <= 0.25"
+    },
+    {
+      "id": "H4-WP2-FailClosed-Energy",
+      "statement": "EnergyMeter fails closed with status='UNMEASURED' whenever hardware NVML and Linux RAPL counters are absent (0 TDP*wall_time estimates), and Williams AB/BA balanced crossover passes A/A relative drift <= 0.03 on calibrated counter streams.",
+      "quantitative_target": "unmeasured_fallback_estimates == 0 and aa_relative_drift <= 0.03"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-WP2-ZeroSigmaIdentity",
+      "description": "At sigma = 0.0, DualScaleSVD filter preserves rank-r adapter product B @ A up to IEEE-754 float64 machine precision.",
+      "expected_outcome": "max_abs_reconstruction_error <= 1e-12"
+    },
+    {
+      "id": "NC2-WP2-PoisonedPeerRatchet",
+      "description": "Injecting an adversarial peer update that increases validation loss (marginal Shapley value phi_i <= 0) into local_shapley_energy triggers monotone ratchet exclusion.",
+      "expected_outcome": "assigned_aggregation_weight == 0.0 for all peers with phi_i <= 0"
+    },
+    {
+      "id": "NC3-WP2-HeadlessUnmeasured",
+      "description": "Running EnergyMeter with hardware probing on a host lacking NVML/RAPL permissions or devices.",
+      "expected_outcome": "receipt status == 'UNMEASURED' and joules is null (never estimated from TDP * wall_time)"
+    }
+  ],
+  "setup": {
+    "seed": 20261228,
+    "trials_per_arm": 10,
+    "e8_blocks": 1000,
+    "input_distribution": "For each seed s in range(20261228, 20261238), rng = numpy.random.default_rng(s): target matrix W_star = U_ir @ diag(s_ir) @ V_ir^T + 0.35 * Noise_uv in R^{48x48} (rank-8 IR signal s_ir = exp(-0.25*k) corrupted by rank-40 UV ruggedness + non-convex sinusoidal landscape barrier 0.15*sum(1 - cos(6*(BA - W_star)_ij))); training inputs X_train ~ N(0, I_48) (n_train=96), X_val ~ N(0, I_48) (n_val=96); LoRA rank r=16 initialized identically across Arm-A and Arm-B. For E8 test: 1000 blocks x ~ N(0, 0.75^2 I_8) generated from default_rng(20261228).",
+    "sample_size_justification": "For paired continuous comparison across N=10 matched seeds, two-sided paired sign-flip / t-approximation at alpha=0.05 achieves >85% power for standardized paired difference d_z >= 1.08 (expected sharpness reduction >25% gives d_z > 2.0). For E8 vs Z8 MSE across N=1000 independent 8D blocks (8000 scalars), standard error of the mean ratio is < 0.008, separating a >=15% reduction by >18 standard errors."
+  },
+  "kill_criterion": {
+    "condition": "Estimated RTX 2070 QLoRA+GGN VRAM > 6500 MiB, OR Arm-B fails BOTH validation loss parity (mean val_loss_ArmB > 1.02 * mean val_loss_ArmA) AND GGN curvature flattening (mean lambda_max ratio > 0.95), OR E8 fails to improve over Z8 rounding, OR any negative control fails.",
+    "action_on_trigger": "Retract WP2 Dual-Scale SVD + GGN-SLQ claim in REPORT_WP2.md and record negative outcome verbatim in LL.md."
+  },
+  "reporting_policy": "Report all 10 paired seeds and any inversions where Arm-B underperforms Arm-A directly in the headline table of REPORT_WP2.md; seal outputs with SHA-256.",
+  "limits": [
+    "This CPU-reproducible pilot validates the algorithmic mechanics of O(r^3) Dual-Scale SVD, matrix-free GGN-SLQ Lanczos quadrature, E8-EF21 quantization, and fail-closed telemetry; full 1.5B QLoRA wall-clock Joule benchmarks require physical NVML+RAPL counters on the RTX 2070 workstation.",
+    "GGN curvature flattening on synthetic/pilot tasks does not imply universal generalization gains on all LLM fine-tuning benchmarks."
+  ]
+}
