@@ -1,0 +1,115 @@
+# Catalogue des Briques Réutilisables — Projet DualScale-OptDL (v1.3 · Elenchus v2.0)
+
+| Champ | Détail |
+|---|---|
+| **Périmètre scanné** | **64 dépôts clonés localement** (`/home/antigravity/xaviercallens/*`, publics + privés), **436 dépôts GitHub** du compte `xaviercallens`, et **l'intégralité du Google Drive** (68 documents techniques filtrés sur mots-clés Dual-Scale / Frustration / Elenchus) |
+| **Date du scan** | 28 décembre 2026 |
+| **Bilan exécutif** | Environ **65 % de l'infrastructure technique** de DualScale-OptDL existe déjà sous forme de briques testées dispersées dans d'autres dépôts du laboratoire (arithmétique d'intervalles pure Rust + 2-jets Hessien dans `frustopt`, sonde Lanczos compensée de Kahan dans `QuantumComputing`, théorèmes Lean 4 de bornes duales de plaquettes $A_2$ et LP dans `QuantumComputing` et `QuantumFluids`, suite complète de linters Elenchus dans `QuantumComputing` et `AgoraSwarmHermes`, harnais NVML Williams dans `OptimalEnergyAI` + `HiveMind`, vérificateur ODE Arb 256-bit dans `SocrateAI-Numerica` et générateur de certificats Lean dans `LeanFlow`). |
+| **Niveaux de maturité** | **`DROP-IN`** : prêt à l'emploi tel quel · **`ADAPT / PORT`** : algorithme déjà codé/testé à adapter ou porter (ex. Python → Rust) · **`BLUEPRINT / DRAFT`** : brouillon Lean/Python ou spécification formelle complète sur Google Drive · **`DO NOT REUSE AS-IS`** : brique contenant `sorry`, `opaque`/`axiom` ou faille connue à éviter |
+
+---
+
+## 1. Vue Synthétique : Ce qui Existe Déjà vs Ce qui Reste Vraiment à Écrire
+
+| Lot | Briques DÉJÀ EXISTANTES à réutiliser (gain de temps massif) | Ce qui reste VRAIMENT NOUVEAU à coder |
+|---|---|---|
+| **Phase 0 (Gouvernance & Portes)** | `prereg_lint.py`, `power_calc.py`, `lean_axioms_gate.py`, `gpu_receipt_check.py` (`QuantumComputing/scripts/`) ; détecteur anti-vacuité *Wind-Egg* `elenchus_gate.py` + `lean4_certificate.py` (`AgoraSwarmHermes`) ; `statement_lock.py` + `axiom_audit.py` (`LeanMaster`) ; `TierCalculus.lean` (`SocrateAI-Lean-Lib`). | Un simple script d'orchestration `tools/gate_dualscale.sh` (~50 lignes) appelant ces outils existants + `MANIFEST_2026.md`. |
+| **WP1 (Lean 4 : Cycles, Born & Hodge $\mathbb{Z}_2$)** | Brouillons Lean complets sur Drive (`BornCHSH.lean` Parties 1–5, `HodgeFrustration/Statements.lean` Parties 1, 3, 4) ; `TraceBound.lean` (`dualScale_ge`) ; **`A2TriangleBracket.lean`** (plancher triangle Ising + borne inférieure duale d'Anderson, `QuantumComputing`) ; `lean_certify.sh` (`FrustratedOptimality`). | Preuve de `SeriesResistanceNecessity.lean` (~60 lignes Lean), clôture de `hodge_decomposition_exists_unique` (~80 lignes Mathlib4), et les 11 fichiers mutants. |
+| **WP2 (DL Moindre Énergie, SVD QLoRA, $E_8$, Joules)** | `lattice_quantizer.py` ($E_8$ Conway–Sloane + EF21, `HiveMind` / `OptimalEnergyAI`) ; `e8_qlora_moe_round.py` & `qwen35_qlora_train.py` (`HiveMind`) ; **harnais NVML Williams** (`OptimalEnergyAI/experiments/poc_energy_e0/`) + thread `pynvml` (`HiveMind/scripts/e15_lib.py`) ; `bee_energy.py` (porte monotone ANSE). | Filtre spectral SVD $\sigma(t)$ sur adaptateurs LoRA (`dualscale_svd.py`), sonde matrix-free **GGN-SLQ** (`ggn_slq_probe.py`), lecteur Linux `/sys/class/powercap/intel-rapl`, et estimateur local de **Shapley** (`local_shapley_energy.py`). |
+| **WP3 (Yukawa 288, Ewald, Kahan & Sonde Hessienne Rust)** | `qf-yukawa-crystal` (40 configs initiales, `dipolar_ewald.rs`, `global_opt.rs` `floor_check`/PT/basin-hopping, `phonon.rs`) ; `sundials-core` (`arkode/rrk.rs`, **`dual.rs` nombres duaux**) ; **`kahan_sum` + `kahan_lanczos_min_eig`** déjà codés en Python (`QuantumComputing`) ; `cholesky_lower`/`det_spd` & profil dual-scale (`FrustratedOptimality/rust/frustopt/`). | Porter `kahan_lanczos_min_eig` + Hutchinson-Occam en Rust par-dessus `sundials-core/src/dual.rs`, et implémenter la boucle d'homotopie $\kappa(t)$ (ouverte + PID sur $S_{\text{frust}}$). |
+| **WP4 (Hodge-PI-GNN $\mathbb{Z}_2$ & Boltzmann Generator Certifié)** | **`frustopt/src/interval.rs` + `cert.rs`** (intervalles `Iv` purs Rust 0-dépendance avec `next_down`/`next_up` + **2-jets Hessien `Jet` & LDL certifié** !) ; **`SocrateAI-Numerica`** (`Ball(arb_struct)` Rust/Arb + `phase3/c1_checker` + `I7Sound.lean`) ; **`LeanFlow`** (`leanflow_mcp.lean.certify`) ; **`GWAYA`** (`ast_audit.py`, `lean_gate.py`) ; **`WassersteinCertificate.lean`** (dualité faible LP en Lean 4, `QuantumFluids`) ; **`xgudhi-devel`** (matrices cobord/Betti) + `equivariant_gnn.py` (`AutoEvolve-K3xT2`). | Couche PyTorch `HodgeProjectionLayer` ($\mathbb{Z}_2$-invariante) + boucle d'entraînement `Hodge-PI-GNN` + baselines Greedy/SA ; couplage d'un flux RealNVP léger aux briques `Iv`/`Arb` + `leanflow_mcp.lean.certify` et correction des 2/4 mutants de `c1_checker`. |
+
+---
+
+## 2. Catalogue Détaillé des Briques Code (Projets Locaux & GitHub)
+
+### 2.1 Gouvernance Épistémique, Pré-enregistrement & Portes Lean 4 (Transverse / Phase 0)
+
+| ID | Brique & Fichier(s) exact(s) | Dépôt (`xaviercallens/*`) | Maturité | Usage direct dans DualScale-OptDL |
+|---|---|---|---|---|
+| **B-GOV-01** | `scripts/prereg_lint.py`, `scripts/power_calc.py`, `scripts/receipt_hygiene_check.py`, `scripts/run_audit_gates.sh` | `SocrateAI-Scientific-QuantumComputing` *(aussi dans `AEGIS-JEPA-X/scripts/`)* | **`DROP-IN`** | Valide mécaniquement `prereg/DSDL-WP*.json` (`--strict` : puissance statistique, distribution d'entrée exécutable, contrôles négatifs, kill criterion) avant tout tag Git. |
+| **B-GOV-02** | `scripts/lean_axioms_gate.py` | `SocrateAI-Scientific-QuantumComputing` | **`DROP-IN`** | Double audit statique (`--static` : rejette `sorry`, `admit`, `native_decide`, `axiom`) et dynamique (`--log` sur `#print axioms`, avec mode `--constructive`). |
+| **B-GOV-03** | `src/agora_control/elenchus_gate.py` & `src/agora_control/integrations/lean4_certificate.py` | `AgoraSwarmHermes` | **`DROP-IN`** | Détecteur anti-vacuité **Wind-Egg** (`def ... : Prop := True`, `theorem ... : True :=`, stubs `todo!`/`unimplemented!`) — remplace exactement le `anti_vacuity_linter.py` manquant dans `LeanMaster` ! |
+| **B-GOV-04** | `tools/statement_lock.py`, `tools/axiom_audit.py`, `tools/sorry_grep.py`, `tools/name_vs_statement.py`, `tools/phrasing_lint.py` | `SocrateAI-Scientific-Agora-LeanMaster` | **`DROP-IN`** | Verrouillage SHA-256 des signatures Lean avant preuve (Gate G0/G2) et lint du vocabulaire interdit. |
+| **B-GOV-05** | `scripts/gpu_receipt_check.py` & `scripts/vm_autostop_guard.sh` & `scripts/external_scope_lint.py` | `SocrateAI-Scientific-QuantumComputing` | **`DROP-IN`** | Audit des reçus GPU WP2/WP4 (détecte tout repli silencieux CPU ou 0 MiB VRAM) et porte de communication externe avant partage Porte 1/2/3. |
+| **B-GOV-06** | `Lean/SocrateAI/Core/TierCalculus.lean` | `SocrateAI-Lean-Lib` | **`DROP-IN`** | Formalisation Lean 4 (Tier A, 0 `sorry`) du treillis `X < C < L < B < A` interdisant à une conclusion de surclasser ses prémisses. |
+| **B-GOV-07** | `rust/aegis_nanoda_ltar.rs` | `AEGIS-JEPA-X` | **`ADAPT`** | Worker Rust pur (`std` uniquement, `< 0.2 ms`) filtrant les actions/candidats par rang de Tier (`Tier B/A >= 2`) et coût lexicographique en Joules. |
+
+### 2.2 Noyaux Formels Lean 4 : Dualité, Frustration & Bornes Duales (WP1 & WP4b)
+
+| ID | Brique & Fichier(s) exact(s) | Dépôt (`xaviercallens/*`) | Maturité | Usage direct dans DualScale-OptDL |
+|---|---|---|---|---|
+| **B-WP1-01** | `DualScaleStream2/DualScale/TraceBound.lean` (`dualScale_ge`, `dualScale_eq_iff`, `circle_effective_scale_ge_two`) | `SocrateAI-Scientific-Agora-LeanMaster` | **`DROP-IN`** | Socle Tier A prouvé ($\operatorname{tr} G + \operatorname{tr} G^{-1} \ge 2d$, égalité ssi $G = I$) de la Couche 3. |
+| **B-WP1-02** | `lean/CatCircuits/A2TriangleBracket.lean` (`antiferro_ising_triangle_frustration_floor`, `a2_triangle_dual_lower_bound`, `a2_two_sided_energy_bracket`) | `SocrateAI-Scientific-QuantumComputing` | **`DROP-IN`** | **Pépite directe pour WP1 & WP4b :** prouve déjà en Lean 4 (0 `sorry`) la frustration du triangle d'Ising antiferromagnétique ($\ge -1 > -3$) ET l'encadrement inférieur dual d'Anderson `[E_bas, E_haut]` par décomposition en plaquettes pondérées ! |
+| **B-WP1-03** | `lean_src/WassersteinCertificate.lean` | `SocrateAI-Scientific-QuantumFluids` | **`DROP-IN`** | **Pépite directe pour WP4b :** théorème Lean 4 général de **dualité faible de programmation linéaire finie** ($u_i + v_j \le C_{ij}$) avec contrôle négatif d'infaisabilité — patron exact pour certifier en Tier A l'écart à l'optimalité d'un QUBO/Ising relaxé ! |
+| **B-WP1-04** | `lean/CatCircuits/FrustrationBridgePruning.lean` | `SocrateAI-Scientific-QuantumComputing` | **`ADAPT`** | Théorèmes Lean 4 (0 `sorry`) d'élagage certifié sans faux rejet par plancher d'énergie et de contraction par cellules $s \cdot E_8$ (utile pour le pont Couche 3 $\to$ Couche 4). |
+| **B-WP1-05** | `repro/lean_certify.sh` + `lean/Controls.lean` (`OptimalEnergyAI`) | `SocrateAI-Scientific-FrustratedOptimality` + `OptimalEnergyAI` | **`DROP-IN`** | Rejeu indépendant `leanchecker` des `.olean` + contrôles plantés `ctl_sorry` / `ctl_cheat` prouvant que la porte détecte toute triche. |
+
+### 2.3 Deep Learning Sobre, Réseau $E_8$, QLoRA/DiLoCo & Télémétrie Joules (WP2)
+
+| ID | Brique & Fichier(s) exact(s) | Dépôt (`xaviercallens/*`) | Maturité | Usage direct dans DualScale-OptDL |
+|---|---|---|---|---|
+| **B-WP2-01** | `src/hivemind/compress/lattice_quantizer.py` & `src/oai_ml/core/{quantise,rate,lattices}.py` | `HiveMind` & `OptimalEnergyAI` | **`DROP-IN`** | Décodeurs rapides de Conway–Sloane pour $\mathbb{Z}^n, A_2, D_n, E_8$ (0 erreur sur $3\times 10^6$ tirs) + calcul de débit entropique factorisé + error-feedback EF21. |
+| **B-WP2-02** | `experiments/poc_energy_{e0,batch,prefix,kernels}/run.py` & `decide.py` | `OptimalEnergyAI` | **`DROP-IN`** | **Protocole NVML de référence** : compteur d'énergie cumulatif GPU, plans croisés équilibrés de Williams, contrôle négatif A/A $\le 3\,\%$ (mesuré 0,36 %, MDE 0,29 %). À compléter uniquement par la lecture Linux RAPL CPU. |
+| **B-WP2-03** | `scripts/e15_lib.py` (lignes 165–185) + `anse/infrastructure/gpu_telemetry.py` | `HiveMind` + `AutoevolveAI` | **`DROP-IN`** | Échantillonneur léger `pynvml` en arrière-plan déjà intégré à `HiveMind` + exception fail-closed `TelemetryUnavailableError` si GPU absent. |
+| **B-WP2-04** | `scripts/e8_qlora_moe_round.py`, `scripts/qwen35_qlora_train.py`, `scripts/qlora_vram_estimate.py`, `lora_configs/train_qwen2.5-coder_1.5b.py` | `HiveMind` + `GWAYA-GwenLayaOpenModel` | **`DROP-IN`** | Boucle d'entraînement QLoRA NF4 + agrégation DiLoCo + estimateur de pic VRAM assurant le respect strict du plafond $\le 8\text{ Go}$ sur RTX 2070. |
+| **B-WP2-05** | `src/hivemind/verification/bee_energy.py` (`HM-S18-AE-02`, `HM-S18-AE-04`) | `HiveMind` | **`ADAPT`** | Détecteur de plateau sur deux splits de validation et cliquet thermodynamique monotone ($\Delta\mathcal{L}_{\text{eval}} \le 0$) rejetant le bruit A/A. |
+| **B-WP2-06** | `lean/OptimalEnergyAI/{Gaussian,PoC1_Jellium,PoC2_Attention,PoC3_HexVQ}.lean` | `OptimalEnergyAI` | **`DROP-IN`** | Preuves Lean 4 propres (`attn_eq_gaussian_kernel`, `gain_bounds` $3{,}7\%\text{–}3{,}8\%$, invariance d'échelle $\Gamma$) reliant formellement attention Transformer, noyau gaussien et quantification sur réseaux. |
+| **B-WP2-07** | `anse/v2/mezo_optimizer.py` | `AutoevolveAI` | **`ADAPT`** | Optimiseur d'ordre zéro économe en mémoire (MeZO), utilisable comme baseline sobre supplémentaire sous 8 Go VRAM. |
+
+### 2.4 Jamming Yukawa/Riesz, Ewald, Sommation Compensée & Sonde Lanczos/Occam (WP3)
+
+| ID | Brique & Fichier(s) exact(s) | Dépôt (`xaviercallens/*`) | Maturité | Usage direct dans DualScale-OptDL |
+|---|---|---|---|---|
+| **B-WP3-01** | `crates/qf-yukawa-crystal/` (`global_opt.rs`, `dipolar_ewald.rs`, `phonon.rs`, `phonon_spectral.rs`, `data/initial/*.csv`, `results/preregistration.json`) | `rusty-SUNDIALS` | **`DROP-IN`** | Banc complet 288 particules Yukawa (`YUK-TRI-1`), 40 conditions initiales figées (`20 hf_oc20 + 20 uniform`), contrôle unilatéral exact `floor_check` avec `tail_bound` + `sum_roundoff`, Ewald dipolaire, baselines `anneal` / `basin_hopping` / `parallel_tempering` et spectre de phonons. |
+| **B-WP3-02** | `crates/sundials-core/src/{dual.rs, arkode/rrk.rs, arkode/imex.rs}` | `rusty-SUNDIALS` | **`DROP-IN`** | **Nombres duaux forward-mode (`dual.rs`)** permettant de calculer les produits Hessien-vecteur exacts sans matérialiser la Hessienne, + intégrateur préservant l'énergie **Ketcheson RRK (`rrk.rs`)** + schémas raides **IMEX (`imex.rs`)**. |
+| **B-WP3-03** | `solvers/astrolabe_qec/axes12_frustration_benchmarks.py` (`kahan_sum`, `kahan_lanczos_min_eig`, lignes 181–221) | `SocrateAI-Scientific-QuantumComputing` | **`ADAPT / PORT`** | **Pépite directe pour WP3 :** sonde **Lanczos matrix-free avec produits scalaires compensés de Kahan** déjà écrite et validée en Python (8–12 pas, extraction de $\lambda_{\min}$). À traduire directement en Rust au-dessus de `sundials-core/src/dual.rs` ! |
+| **B-WP3-04** | `rust/frustopt/src/{linalg.rs, frustration.rs, lattice.rs, nm.rs}` | `SocrateAI-Scientific-FrustratedOptimality` | **`DROP-IN`** | Factorisation `cholesky_lower` + déterminant SPD `det_spd` en Rust pur (calcul direct du facteur d'Occam $\log\det H^+$ sur sous-espaces réduits) + profil de frustration dual-échelle $r_L(\alpha) = r_{L^*}(1/\alpha)$. |
+| **B-WP3-05** | `lean/Triangular/*.lean` + `physics/ubound.py` | `triangular-universal-optimality-lean` | **`DROP-IN`** | Corollaires `Tier A-cond` ($A_2$ Riesz/toute densité) + outil Python `ubound.py` (Voronoï validé + écart au plancher $A_2$ pour Gauss, Riesz, Yukawa). |
+| **B-WP3-06** | `anse/geometry/riemannian_trust_region.py` & `riemannian_sde_engine.py` | `AutoevolveAI` | **`ADAPT`** | Méthode de Newton à région de confiance riemannienne avec contrôle de contraction de Banach ($\gamma_k < 1$) et descente monotone — référence Python pour l'échappement actif de cols en WP3. |
+| **B-WP3-07** | `experiments/V_spontaneous_valency/verify_agy/step1_ewald_yukawa.py` & `dsw_g2_yukawa/e2_yukawa_bain.py` | `SocrateAI-Scientific-FrustratedMatter` | **`ADAPT`** | Scripts indépendants de sommation d'Ewald-Yukawa vérifiés par `agy` (contrôle croisé externe pour le banc Rust WP3). |
+
+### 2.5 Hodge-PI-GNN ($\mathbb{Z}_2$), Intervalles Rust/Arb & Certification Duale (WP4a & WP4b)
+
+| ID | Brique & Fichier(s) exact(s) | Dépôt (`xaviercallens/*`) | Maturité | Usage direct dans DualScale-OptDL |
+|---|---|---|---|---|
+| **B-WP4-01** | **`rust/frustopt/src/interval.rs` (509 l.) & `rust/frustopt/src/cert.rs`** | `SocrateAI-Scientific-FrustratedOptimality` | **`DROP-IN`** | **Découverte majeure pour `sundials-enclose` v0.1 :** arithmétique d'intervalles `Iv` **pure Rust sans dépendance** à arrondi dirigé IEEE-754 (`f64::next_down` / `next_up`, `exp`/`ln`/`pi` par séries avec reste explicite sans `libm`) + **jets d'ordre 2 `Jet { v, g, h }`** (gradient + Hessienne par intervalles + borne de Loewner + LDL certifié) ! |
+| **B-WP4-02** | `phase2/periodic_energy/src/lib.rs` (`Ball(arb_struct)`) + `phase3/c1_checker/` + `phase4/second_system/producer/ph2_enclose.py` + `phase5/i7_verified_kernel/` | `SocrateAI-Numerica` *(Veridials)* | **`DROP-IN` (+ fix 2 mutants)** | Wrapper Rust sécurisé autour de `flint3_sys` (`Arb` haute précision) + vérificateur d'encadrements ODE 256 bits (`1,96 ms/pas`, 35 tests) + noyau Lean `I7Sound.lean` (après correction des 2/4 mutants de barrière en S13–S16). |
+| **B-WP4-03** | `src/leanflow_mcp/lean/{certify,check,claims,axioms,runner}.py` | `SocrateAI-Scientific-Agora-LeanFlow` | **`DROP-IN`** | Pont **fail-closed** `interval claim JSON → fichier Lean 4 → compilation noyau → #print axioms` (~1,7 s) avec double vérification par oracle exact Python `Fraction`. |
+| **B-WP4-04** | `gwaya/ast_audit.py`, `gwaya/lean_gate.py`, `gwaya/sandbox.py`, `anse/formal/lean_runner.py` | `GWAYA-GwenLayaOpenModel` + `AutoevolveAI` | **`DROP-IN`** | Porte fail-closed zéro-stub (`E = 10^6` sur `UNVERIFIED`), isolation Bubblewrap et audit d'axiomes en lot (PR #33 `one-invocation-lean-gate`). |
+| **B-WP4-05** | Bibliothèque C++/Python **GUDHI** + `sim/robustness_betti.py` | `xgudhi-devel` + `SocrateAI-Scientific-Oncology-Epigenetics` | **`ADAPT`** | Construction de complexes simpliciaux/cellulaires, matrices de bord/cobord et nombres de Betti $\beta_1$ pour valider les projecteurs discrets de Hodge en WP4a. |
+| **B-WP4-06** | `src/ml_modules/equivariant_gnn.py` + `scripts/run_phase7_sbi.py` + `crates/diffusion/` | `SocrateAI-Scientific-AutoEvolve-K3xT2` + `Xbrain` | **`ADAPT`** | Squelette PyTorch de couche message-passing masquée par adjacence (`equivariant_gnn.py`), pipeline PyTorch de flux normalisants (`posterior_nn` dans `run_phase7_sbi.py`) et primitives Rust de diffusion (`Xbrain`). |
+
+---
+
+## 3. Briques Documentaires & Brouillons de Code sur Google Drive
+
+| ID Drive | Titre du document Google Drive | Date | Maturité | Contenu directement extractible |
+|---|---|---|---|---|
+| `1eLQb18F3bTi7HMw3BtSwj1Q9CaJ0iHf7rCLxT9pG6jM` | *Géométrie de Born, Frustration CHSH et Formalisation Lean 4 (EPR Double Échelle)* | 2026-12-28 | **`DRAFT CODE`** | Code complet `BornCHSH.lean` (Parties 1–5 : algèbre de Born, $Ci_8[1,4]$, Tsirelson $2\sqrt{2}$, plancher symplectique $8/3 - \delta^4/6$) + script Python complet `born_chsh_phaseA.py` (SLSQP + Qiskit). |
+| `1JTZN94HTvr-3tT-X1Cls-47EEQXI3lvTDWbUv_OtfNI` | *Instructions AGY & Claude Code — Étape 1 (BornCHSH, Cycles Frustrés) & Démonstration Veridials* | 2026-12-28 | **`BLUEPRINT`** | Plan de preuve constructif de `SeriesResistanceNecessity.lean` ($\varepsilon_j = \varepsilon/w_j$), spécification des 6 mutants M1–M6, et protocole V1–V4 sur anneau XY / boucle Josephson à 4 nœuds. |
+| `1SFqbPSPLzQoCbC-DI6uWe6JGD38OV8RiQwbDHYjzzcU` | *Instructions AGY & Claude Code — Module Lean 4 HodgeFrustration (Étape 2)* | 2026-12-28 | **`DRAFT CODE`** | Code source `HodgeFrustration/Statements.lean` (579 lignes : `FiniteComplex`, `grad`, `div`, `curl`, `curlAdj`, `hodgeLaplacian`, adjonctions, `ker L₁ = H¹`, jauge $\mathbb{Z}_2$, témoins $K_3$ et `treeP3`). |
+| `1OEfWUTaVH8Y-1kRXUHsXHzOMMHCNmAX8FVK2Yk1Waog` | *Protocole Maître d'Expérimentation — Optimisation Frustrée, Auto-Entropie, Solveurs Dual-Scale* | 2026-12-12 | **`BLUEPRINT`** | Formule canonique verrouillée de **`S_frust(X)`** (`s_Occam` par Hutchinson–Chebyshev, pénalité de col `P_selle`), **Simulation N1** (asservissement PID de $-\mathrm{d}\sigma/\mathrm{d}t$ sur Yukawa 288) et **Simulation N5-A** (sonde `s_Occam` sur transition de Grokking sous 8 Go VRAM — excellent mini-banc rapide pour WP2 !). |
+| `1mYzfG63fe9b5GTeg1mgA3HRXAurC1CGKx7fBMf1-p7M` | *Spécification Formelle — Auto-Entropie de l'Optimisation Frustrée & Asservissement PID* | 2026-12-11 | **`BLUEPRINT`** | Équations exactes de la loi de contrôle PID de l'homotopie $\sigma(t)$ avec saturation de Lyapunov ($v_\sigma = 0$ si $\lambda_{\min} < 0$) pour WP2/WP3. |
+| `10aqLrEWQ5vwnRpJlEG2lf55KOF6yh6iHMUUQ7vDxkNo` | *MacKay Bayesian Occam Certification & Information-Theoretic Roadmap for rusty-SUNDIALS* | 2026-11-15 | **`BLUEPRINT`** | Dérivations Ch. 27–33 de MacKay adaptées aux solveurs : estimateur Lanczos/Cholesky de $\det(A)^{-1/2}$, HMC symplectique et bornes d'énergie libre variationnelle. |
+| `1vNsymMYsr-DJeayI4rg8iNPIV-S-EEUxPc5937h2G84` | *Feuille de Route Technique — Solveurs Rust & Dual-Scale (Numerica, rusty-SUNDIALS, LeanFlow)* | 2026-12-11 | **`BLUEPRINT`** | Architecture de sommation compensée anti-ULP, moniteur `AtolDominanceMonitor`, sauvetage `f128` et maillages $A_2$/$E_8$. |
+| `1-USxgPKpPmkaEDDKmcSyyipvYXHua25OCVcTo2xM15Q` | *Mémo Technique — Optimisation des IA Privées dans Hivemind (Dual-Scale, DAG, Shapley)* | 2026-12-11 | **`BLUEPRINT`** | Équations du filtrage SVD passe-bas sur QLoRA, routage asynchrone par DAG à conservation de flux, et approximation locale par voisinage des valeurs de Shapley $\eta_i = \phi_i / E_i$. |
+| `1uV3Z3ID24aFhxumBTXD3HKc9yApkb4rVsFR6NoePFHc` | *Document de pont : coefficient de frustration A2, E8, Leech et double échelle (v6, regroupement E8)* | 2026-12-15 | **`BLUEPRINT`** | Compagnon théorique de `FrustrationBridgePruning.lean` (élagage certifié et quantification par cellules $s \cdot E_8$). |
+| `1TlwP_k7usK2_2hxfYTWixaRDCjgwTjch3_FjDQBckoA` | *Astrolabium Symbolicum — Spécification Méthodologique & Outillage Lean 4* | 2026-12-11 | **`BLUEPRINT`** | Norme `AstroLean` en 7 portes, gabarit `AGENTS.md` et 8 skills portables (`freeze-statements`, `prove-tiered`, `independent-verifier`). |
+| `1NYcpq4gAgqn0cxmZbgkfdeI761jmBLRFJFNd8y7z6ZU` | *CADRE v2 — La frustration par étages : double échelle, rapport de désaccord, hypothèses* | 2026-12-19 | **`BLUEPRINT`** | Taxonomie unifiée des étages de frustration (combinatoire, géométrique, arithmétique) et des garde-fous anti-analogie. |
+
+---
+
+## 4. Garde-fous Elenchus : Ce qu'il NE FAUT PAS Réutiliser Tel Quel (`DO NOT REUSE AS-IS`)
+
+1. **`SocrateAI-Scientific-Mensura/lean/CallensDualScale.lean` (`Reff_ge_sqrt`)** : déclare `opaque alpha_prime : ℝ` et `axiom alpha_prime_pos` → **interdit en Tier A** (utiliser exclusivement `DualScaleStream2/DualScale/TraceBound.lean`).
+2. **`SocrateAI-Scientific-TNN-UniversModel/specs/TNN_Invariants.lean`** : contient des `sorry` explicites sur le flot hamiltonien → ne jamais l'importer dans une bibliothèque visant Tier A.
+3. **`rusty-SUNDIALS/proofs/lean4/*.lean`** : 74 fichiers contenant 17 `sorry` et 33 `axiom` (dont deux axiomes d'oracle permettant de dériver `False` dans `audit_unsoundness_demo.lean`) → garder strictement isolés hors de la chaîne de preuve DualScale-OptDL.
+4. **`OptimalEnergyAI/lean/OptimalEnergyAI/Upstream.lean`** : conserve un `sorry` placeholder tant que `openai/math@adc7f124` n'est pas lié (utiliser uniquement les modules prouvés sans `sorryAx` : `Gaussian.lean`, `attn_eq_gaussian_kernel`, `gain_bounds`).
+5. **`SocrateAI-Numerica/phase3/c1_checker` (avant patch)** : 2/4 mutants (`ν` optimiste, défaut tronqué) passent le mode principal sans recoupement producteur → **appliquer le correctif de barrière en S13–S16** avant utilisation en WP4b.
+6. **Hygiène des licences lors des portages inter-dépôts** :
+   - `HiveMind` et `AEGIS-JEPA-X` sont sous **AGPL-3.0** ;
+   - `LeanMaster` est sous **Apache-2.0** ;
+   - `rusty-SUNDIALS` est sous **BSD-3-Clause** (avec obligation d'attribution LLNL) ;
+   - `FrustratedOptimality`, `triangular-universal-optimality-lean`, `GWAYA-GwenLayaOpenModel` et `SocrateAI-Lean-Lib` sont sous **MIT**.
+   - **Règle pratique :** en tant qu'auteur unique (`Xavier Callens`), tout portage d'une brique originale de `HiveMind`/`AEGIS-JEPA-X` vers un dépôt MIT/BSD/Apache-2.0 doit faire l'objet d'un en-tête explicite de double licence par l'auteur (et ne jamais embarquer de dépendance tierce AGPL). Dans le sens MIT/BSD $\to$ AGPL (`HiveMind`), la compatibilité est directe en conservant l'avis de copyright original.

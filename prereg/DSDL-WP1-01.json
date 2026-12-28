@@ -1,0 +1,103 @@
+{
+  "id": "DSDL-WP1-01",
+  "project": "DualScale-OptDL",
+  "work_package": "WP1 (WP1a FrustratedCycles/BornCHSH + WP1b HodgeFrustration)",
+  "version": "1.0.0-draft",
+  "declared": "2026-12-28",
+  "author_t0": "Xavier Callens — SocrateAI Lab (Association Loi 1901)",
+  "governance": "Elenchus v2.0 (X < C < L < B < A; Producer != Verifier; zero new GitHub repos; WIP <= 2)",
+  "tier": "proposed Tier A (awaiting compilation, independent replay, mutant audit, and T0 sign-off)",
+  "target_repositories": {
+    "wp1a": {
+      "repo": "xaviercallens/SocrateAI-Scientific-FrustratedOptimality",
+      "module_path": "lean/FrustratedCycles/",
+      "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "source_draft_drive_id": "1eLQb18F3bTi7HMw3BtSwj1Q9CaJ0iHf7rCLxT9pG6jM"
+    },
+    "wp1b": {
+      "repo": "xaviercallens/SocrateAI-Scientific-Agora-LeanMaster",
+      "module_path": "HodgeFrustration/",
+      "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "source_draft_drive_id": "1SFqbPSPLzQoCbC-DI6uWe6JGD38OV8RiQwbDHYjzzcU"
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1-WP1a",
+      "statement": "BornCHSH.lean (Parties 1-5), FrustratedCycle.lean, FrustratedCycleReal.lean and SeriesResistanceNecessity.lean compile under Lean v4.34.0-rc2 + Mathlib4 with 0 sorry, 0 admit, 0 native_decide, 0 user axioms, and #print axioms restricted to {propext, Classical.choice, Quot.sound}.",
+      "quantitative_target": "100% of locked declarations compile and pass leanchecker replay; 0 non-standard axioms."
+    },
+    {
+      "id": "H2-WP1a",
+      "statement": "SeriesResistanceNecessity.lean constructively proves that for all positive weights w1, w2, w3, w4 > 0 satisfying 1/w4 < 1/w1 + 1/w2 + 1/w3, there exist unit planar/Born vectors achieving a value strictly greater than the sign optimum w1 + w2 + w3 - w4.",
+      "quantitative_target": "Strict inequality witnessed formally; exact series-resistance threshold verified at Phi = pi."
+    },
+    {
+      "id": "H3-WP1b",
+      "statement": "HodgeFrustration/Statements.lean compiles under Lean v4.34.0-rc2 + Mathlib4 including hodge_decomposition_exists_unique (orthogonal decomposition C^1(K) = Im(grad) + Im(curl*) + H^1(K) with uniqueness) and Z2 gauge invariance of Ising frustration energy, with axioms restricted to {propext, Classical.choice, Quot.sound}.",
+      "quantitative_target": "100% of locked declarations compile and pass leanchecker + statement_lock.py --check."
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-WP1a-unfrustrated-cycle",
+      "description": "Unfrustrated 4-cycle (Phi = 0): sign assignment achieves the exact weight sum w1 + w2 + w3 + w4 with zero vector advantage.",
+      "expected_outcome": "Formal equality proved; vector advantage == 0."
+    },
+    {
+      "id": "NC2-WP1a-mutants",
+      "description": "6 counterfactual Lean mutants M1-M6 (M1: replace 2*sqrt(2) by 2 in born_tsirelson_bound; M2: drop H u0 u0 = 1; M3: replace 8/3 - delta^4/6 by 8/3 - delta^2; M4: drop weight positivity in SeriesResistanceNecessity; M5: replace < by <= in 1/w4 < sum 1/wj; M6: replace alpha <= 3 by alpha <= 2 in chsh_graph_frustration).",
+      "expected_outcome": "6/6 mutants MUST fail compilation (100% kill rate; expected false-pass rate = 0)."
+    },
+    {
+      "id": "NC3-WP1b-treeP3",
+      "description": "Acyclic tree graph P3 (3 vertices, 2 edges, 0 faces): H^1(P3) = {0} and every signed edge configuration lies in Im(grad) (zero frustration).",
+      "expected_outcome": "Formal proof of trivial cohomology and zero frustration on treeP3."
+    },
+    {
+      "id": "NC4-WP1b-mutants",
+      "description": "5 counterfactual Lean mutants on HodgeFrustration (drop boundary_closed; flip adjoint sign; weaken Z2 gauge invariance; claim antiferromagnetic K3 is balanced; claim H^1(P3) is nontrivial).",
+      "expected_outcome": "5/5 mutants MUST fail compilation (100% kill rate; expected false-pass rate = 0)."
+    }
+  ],
+  "setup": {
+    "producer_role": "Claude Code (edits .lean files only on dedicated feature branches)",
+    "verifier_role": "Independent model family (Antigravity agy / Gemini) on fresh clone, read-only with respect to .lean proofs",
+    "verification_commands": [
+      "lake build FrustratedCycles",
+      "lake build HodgeFrustration",
+      "python3 tools/statement_lock.py --check",
+      "python3 tools/axiom_audit.py",
+      "python3 tools/sorry_grep.py",
+      "leanchecker replay on all compiled .olean modules"
+    ],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "forbidden_constructs": [
+      "sorry",
+      "admit",
+      "native_decide",
+      "axiom (user-declared)",
+      "opaque",
+      "unsafe",
+      "implemented_by",
+      "Float"
+    ],
+    "seed": 20261228,
+    "input_distribution": "Deterministic formal verification (no stochastic sampling in Tier A proofs). For optional numerical cross-check born_chsh_phaseA.py: deterministic grids w in {0.10, 0.25, 1/3, 0.35, 0.50, 1.00}, Phi in {0, pi/6, pi/3, pi/2, 2*pi/3, pi}, delta in {0.0, 0.05, 0.1, 0.25, 0.5, 0.6}, with 24 seeded normal(0,1) SLSQP restarts using numpy.random.default_rng(20261228).",
+    "sample_size_justification": "Formal Lean 4 proofs are deterministic universal statements (N_trials = 1 exact kernel replay + 11/11 deterministic counterfactual mutants; no statistical power ambiguity). Numerical sanity check born_chsh_phaseA.py is descriptive confirmation against 50-digit mpmath, not a hypothesis test."
+  },
+  "kill_criterion": {
+    "condition": "Any occurrence of sorryAx, native_decide, user axiom, opaque, Float, any axiom outside {propext, Classical.choice, Quot.sound}, any surviving mutant (< 100% kill rate), any signature drift detected by statement_lock.py, or failure of independent leanchecker replay.",
+    "action_on_trigger": "Tier A promotion is blocked immediately; offending claim is retracted or downgraded to Tier C in RESULTS_LOG.md and recorded as a new LL-n entry in LL.md."
+  },
+  "reporting_policy": "All failures, compilation blockers, mutant survivals, and design errors of this preregistration are published openly in RESULTS_LOG.md and LL.md; published receipts are never rewritten.",
+  "limits": [
+    "Unweighted CHSH and Tsirelson bounds already exist in Mathlib (Mathlib/Algebra/Star/CHSH.lean); the weighted 4-cycle threshold at Phi = pi is established in Lawson, Linden & Popescu (arXiv:1011.6245). Novelty here is strictly the unified Born-geometry formalization and symplectic floor -delta^4/6.",
+    "HodgeFrustration proves exact discrete linear-algebraic and Z2 gauge properties on finite 2-complexes; it proves neither P vs NP bounds nor empirical superiority of Hodge-PI-GNN in WP4.",
+    "Formal Tier A success in WP1 does not validate any Tier X empirical claim in WP2, WP3, or WP4."
+  ]
+}
