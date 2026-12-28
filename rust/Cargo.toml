@@ -1,0 +1,12 @@
+[package]
+name = "dualscale-optdl-wp3"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "WP3 pure-Rust compensated summation, outward interval arithmetic, Lanczos Hessian probe, and 2D Yukawa jamming benchmark"
+
+[[bin]]
+name = "run_wp3_benchmark"
+path = "src/bin/run_wp3_benchmark.rs"
+
+[dependencies]

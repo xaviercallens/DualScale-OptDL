@@ -1,0 +1,42 @@
+name: WP3 Rust Compensated Sum, Outward Intervals & Yukawa Jamming Gate
+
+on:
+  push:
+    branches: ["main", "agora/agy/wp3-*"]
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "prereg/DSDL-WP3-01.json"
+      - "rust/**"
+      - ".github/workflows/wp3-rust-jamming.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  wp3-rust-verify:
+    name: Build Pure-Rust Crate, Run Tests, 50-Digit mpmath Check & SHA-256 Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run WP3 Rust unit tests
+        run: cargo test --release --manifest-path rust/Cargo.toml
+
+      - name: Set up Python 3.12 for 50-digit mpmath cross-check
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install mpmath
+        run: python3 -m pip install --upgrade pip mpmath
+
+      - name: Run independent 50-digit mpmath verifier
+        run: python3 rust/scripts/verify_wp3_mpmath.py
+
+      - name: Verify WP3 SHA256SUMS manifest
+        run: sha256sum -c rust/SHA256SUMS.txt
