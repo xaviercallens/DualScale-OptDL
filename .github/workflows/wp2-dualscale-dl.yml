@@ -1,0 +1,36 @@
+name: WP2 Dual-Scale DL, GGN-SLQ & E8-EF21 Gate
+
+on:
+  push:
+    branches: ["main", "agora/agy/wp2-*"]
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "prereg/DSDL-WP2-01.json"
+      - "experiments/wp2_grokking_occam_probe/**"
+      - ".github/workflows/wp2-dualscale-dl.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  wp2-python-verify:
+    name: Run WP2 Unit Tests, Reproducibility & Receipt SHA-256 Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NumPy & Pytest
+        run: python3 -m pip install --upgrade pip numpy pytest
+
+      - name: Run WP2 test suite
+        run: pytest -p no:cacheprovider experiments/wp2_grokking_occam_probe/test_wp2.py -v
+
+      - name: Verify WP2 SHA256SUMS manifest
+        run: sha256sum -c experiments/wp2_grokking_occam_probe/SHA256SUMS.txt
