@@ -29,8 +29,8 @@ jobs:
       - name: Install NumPy & Pytest
         run: python3 -m pip install --upgrade pip numpy pytest
 
-      - name: Run WP5 public use-case unit & integration tests
-        run: pytest -p no:cacheprovider experiments/wp5_public_use_cases/test_public_use_cases.py -v
+      - name: Run WP5 public use-case unit & integration tests (38 tests)
+        run: pytest -p no:cacheprovider experiments/wp5_public_use_cases/ -v
 
       - name: Verify WP5 local SHA256SUMS manifest
         run: sha256sum -c experiments/wp5_public_use_cases/SHA256SUMS.txt
