@@ -199,7 +199,7 @@ def audit_constructive_lean_source(lean_src: str, thm_name: str, sentinel: str, 
     cleaned = strip_lean_comments_and_strings(lean_src)
     if WIND_EGG_PROP_RE.search(cleaned) or VACUOUS_THM_RE.search(cleaned):
         return {"verified": False, "status": "error", "code": "vacuous-wind-egg", "lean_kernel_executed": False, "kernel_sec": 0.0}
-    if LEAN_FORBIDDEN_TOKEN_RE.search(cleaned) or re.search(r"^\s*#exit\b", cleaned, re.MULTILINE):
+    if LEAN_FORBIDDEN_TOKEN_RE.search(cleaned) or re.search(r"^\s*#exit\b|\b(?:Classical\.choice|noncomputable)\b", cleaned, re.MULTILINE):
         return {"verified": False, "status": "error", "code": "forbidden-lean-token", "lean_kernel_executed": False, "kernel_sec": 0.0}
     if len(re.findall(r"^\s*#eval\b", cleaned, re.MULTILINE)) != 1 or not lean_src.rstrip().endswith(f'#eval IO.println "{sentinel}"'):
         return {"verified": False, "status": "error", "code": "sentinel-tamper", "lean_kernel_executed": False, "kernel_sec": 0.0}
