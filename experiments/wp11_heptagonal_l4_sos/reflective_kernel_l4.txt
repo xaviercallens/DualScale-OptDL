@@ -1,0 +1,250 @@
+abbrev Mon := List Nat
+abbrev Poly := List (Mon × Int)
+abbrev SqTerm := Nat × Poly
+def spin (s : Nat → Bool) (i : Nat) : Int := if s i then 1 else -1
+theorem spin_sq (s : Nat → Bool) (i : Nat) : spin s i * spin s i = 1 := by unfold spin; cases s i <;> rfl
+theorem sq_nonneg (x : Int) : 0 ≤ x * x := by
+  cases Int.le_total 0 x with | inl h => exact Int.mul_nonneg h h | inr h => exact Int.mul_nonneg_of_nonpos_of_nonpos h h
+def intIsZero : Int → Bool | Int.ofNat 0 => true | _ => false
+theorem intIsZero_eq (c : Int) (h : intIsZero c = true) : c = 0 := by
+  cases c with
+  | ofNat n => cases n with | zero => rfl | succ _ => contradiction
+  | negSucc _ => contradiction
+def evalMon (s : Nat → Bool) : Mon → Int | [] => 1 | i :: is => spin s i * evalMon s is
+theorem evalMon_sq (s : Nat → Bool) : ∀ (m : Mon), evalMon s m * evalMon s m = 1
+  | [] => rfl
+  | i :: is => by
+    simp only [evalMon]
+    rw [Int.mul_assoc, ← Int.mul_assoc (evalMon s is), Int.mul_comm (evalMon s is) (spin s i), Int.mul_assoc (spin s i), ← Int.mul_assoc (spin s i), spin_sq, Int.one_mul]
+    exact evalMon_sq s is
+def insVar (x : Nat) : Mon → Mon
+  | [] => [x]
+  | y :: ys => if Nat.beq x y then ys else if Nat.ble x y then x :: y :: ys else y :: insVar x ys
+theorem evalMon_insVar (s : Nat → Bool) (x : Nat) (m : Mon) : evalMon s (insVar x m) = spin s x * evalMon s m := by
+  induction m with
+  | nil => simp [insVar, evalMon]
+  | cons y ys ih =>
+    unfold insVar
+    cases hbeq : Nat.beq x y
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases Nat.ble x y <;> simp only [Bool.false_eq_true, ↓reduceIte]
+      · change spin s y * evalMon s (insVar x ys) = spin s x * (spin s y * evalMon s ys)
+        rw [ih, ← Int.mul_assoc, Int.mul_comm (spin s y) (spin s x), Int.mul_assoc]
+      · rfl
+    · simp only [↓reduceIte]
+      have hxy : x = y := Nat.eq_of_beq_eq_true hbeq
+      subst hxy; change evalMon s ys = spin s x * (spin s x * evalMon s ys); rw [← Int.mul_assoc, spin_sq, Int.one_mul]
+def normMon : Mon → Mon | [] => [] | x :: xs => insVar x (normMon xs)
+theorem evalMon_normMon (s : Nat → Bool) : ∀ (m : Mon), evalMon s (normMon m) = evalMon s m
+  | [] => rfl
+  | x :: xs => by simp only [normMon, evalMon, evalMon_insVar, evalMon_normMon s xs]
+def symDiffRight (x : Nat) (xs : Mon) (sdXs : Mon → Mon) : Mon → Mon
+  | [] => x :: xs
+  | y :: ys =>
+    if Nat.beq x y then sdXs ys
+    else if Nat.ble x y then x :: sdXs (y :: ys)
+    else y :: symDiffRight x xs sdXs ys
+def mulMon : Mon → Mon → Mon
+  | [], m2 => m2
+  | x :: xs, m2 => symDiffRight x xs (mulMon xs) m2
+theorem evalMon_symDiffRight (s : Nat → Bool) (x : Nat) (xs : Mon) (sdXs : Mon → Mon)
+    (ih : ∀ m2, evalMon s (sdXs m2) = evalMon s xs * evalMon s m2) :
+    ∀ (m2 : Mon), evalMon s (symDiffRight x xs sdXs m2) = (spin s x * evalMon s xs) * evalMon s m2
+  | [] => by simp [symDiffRight, evalMon]
+  | y :: ys => by
+    unfold symDiffRight
+    cases hxy : Nat.beq x y <;> simp only [Bool.false_eq_true, ↓reduceIte]
+    · cases Nat.ble x y <;> simp only [Bool.false_eq_true, ↓reduceIte]
+      · change spin s y * evalMon s (symDiffRight x xs sdXs ys) = (spin s x * evalMon s xs) * (spin s y * evalMon s ys)
+        rw [evalMon_symDiffRight s x xs sdXs ih ys, ← Int.mul_assoc, Int.mul_comm (spin s y) (spin s x * evalMon s xs), Int.mul_assoc]
+      · change spin s x * evalMon s (sdXs (y :: ys)) = (spin s x * evalMon s xs) * evalMon s (y :: ys)
+        rw [ih (y :: ys), Int.mul_assoc]
+    · have heq : x = y := Nat.eq_of_beq_eq_true hxy
+      subst heq
+      change evalMon s (sdXs ys) = (spin s x * evalMon s xs) * (spin s x * evalMon s ys)
+      rw [ih ys, Int.mul_comm (spin s x) (evalMon s xs), Int.mul_assoc (evalMon s xs), ← Int.mul_assoc (spin s x), spin_sq, Int.one_mul]
+theorem evalMon_mulMon (s : Nat → Bool) : ∀ (m1 m2 : Mon), evalMon s (mulMon m1 m2) = evalMon s m1 * evalMon s m2
+  | [], m2 => by simp [mulMon, evalMon]
+  | x :: xs, m2 => evalMon_symDiffRight s x xs (mulMon xs) (evalMon_mulMon s xs) m2
+def monCmp : Mon → Mon → Ordering
+  | [] => fun m2 => match m2 with | [] => Ordering.eq | _ :: _ => Ordering.lt
+  | x :: xs => fun m2 => match m2 with
+    | [] => Ordering.gt
+    | y :: ys => if Nat.beq x y then monCmp xs ys else if Nat.ble x y then Ordering.lt else Ordering.gt
+theorem monCmp_eq : ∀ (m1 m2 : Mon), monCmp m1 m2 = Ordering.eq → m1 = m2
+  | [], [], _ => rfl
+  | [], _ :: _, h => by contradiction
+  | _ :: _, [], h => by contradiction
+  | x :: xs, y :: ys, h => by
+    simp only [monCmp] at h
+    cases hxy : Nat.beq x y
+    · rw [hxy] at h; simp only [Bool.false_eq_true, ↓reduceIte] at h
+      cases hle : Nat.ble x y <;> rw [hle] at h <;> contradiction
+    · rw [hxy] at h; simp only [↓reduceIte] at h
+      rw [Nat.eq_of_beq_eq_true hxy, monCmp_eq xs ys h]
+def evalPoly (s : Nat → Bool) : Poly → Int | [] => 0 | (m, c) :: rest => c * evalMon s m + evalPoly s rest
+def insTerm (m : Mon) (c : Int) : Poly → Poly
+  | [] => if intIsZero c then [] else [(m, c)]
+  | (m2, c2) :: rest =>
+    match monCmp m m2 with
+    | Ordering.lt => if intIsZero c then (m2, c2) :: rest else (m, c) :: (m2, c2) :: rest
+    | Ordering.eq =>
+      let cs := Int.add c c2
+      if intIsZero cs then rest else (m2, cs) :: rest
+    | Ordering.gt => (m2, c2) :: insTerm m c rest
+theorem evalPoly_insTerm (s : Nat → Bool) (m : Mon) (c : Int) (p : Poly) : evalPoly s (insTerm m c p) = c * evalMon s m + evalPoly s p := by
+  induction p with
+  | nil =>
+    unfold insTerm
+    cases hc : intIsZero c <;> simp only [Bool.false_eq_true, ↓reduceIte, evalPoly]
+    rw [intIsZero_eq c hc, Int.zero_mul, Int.zero_add]
+  | cons hd rest ih =>
+    rcases hd with ⟨m2, c2⟩
+    unfold insTerm
+    cases hcmp : monCmp m m2
+    · cases hc : intIsZero c <;> simp only [Bool.false_eq_true, ↓reduceIte, evalPoly]
+      rw [intIsZero_eq c hc, Int.zero_mul, Int.zero_add]
+    · dsimp only
+      have hm : m = m2 := monCmp_eq m m2 hcmp; subst hm
+      change evalPoly s (if intIsZero (c + c2) then rest else (m, c + c2) :: rest) = c * evalMon s m + (c2 * evalMon s m + evalPoly s rest)
+      cases hs : intIsZero (c + c2) <;> simp only [Bool.false_eq_true, ↓reduceIte, evalPoly]
+      · rw [Int.add_mul, Int.add_assoc]
+      · rw [← Int.add_assoc, ← Int.add_mul, intIsZero_eq (c + c2) hs, Int.zero_mul, Int.zero_add]
+    · simp only [evalPoly, ih]; rw [← Int.add_assoc, Int.add_comm (c2 * evalMon s m2) (c * evalMon s m), Int.add_assoc]
+def mergeRight (m1 : Mon) (c1 : Int) (r1 : Poly) (mergeR1 : Poly → Poly) : Poly → Poly
+  | [] => (m1, c1) :: r1
+  | (m2, c2) :: r2 =>
+    match monCmp m1 m2 with
+    | Ordering.lt => (m1, c1) :: mergeR1 ((m2, c2) :: r2)
+    | Ordering.eq =>
+      let cs := Int.add c1 c2
+      if intIsZero cs then mergeR1 r2 else (m1, cs) :: mergeR1 r2
+    | Ordering.gt => (m2, c2) :: mergeRight m1 c1 r1 mergeR1 r2
+def mergePoly : Poly → Poly → Poly
+  | [], q => q
+  | (m1, c1) :: r1, q => mergeRight m1 c1 r1 (mergePoly r1) q
+theorem evalPoly_mergeRight (s : Nat → Bool) (m1 : Mon) (c1 : Int) (r1 : Poly) (mergeR1 : Poly → Poly)
+    (ih1 : ∀ q, evalPoly s (mergeR1 q) = evalPoly s r1 + evalPoly s q) :
+    ∀ (q : Poly), evalPoly s (mergeRight m1 c1 r1 mergeR1 q) = (c1 * evalMon s m1 + evalPoly s r1) + evalPoly s q
+  | [] => by simp [mergeRight, evalPoly]
+  | (m2, c2) :: r2 => by
+    unfold mergeRight
+    cases hcmp : monCmp m1 m2
+    · change c1 * evalMon s m1 + evalPoly s (mergeR1 ((m2, c2) :: r2)) = (c1 * evalMon s m1 + evalPoly s r1) + (c2 * evalMon s m2 + evalPoly s r2)
+      rw [ih1 ((m2, c2) :: r2)]; simp [evalPoly, Int.add_assoc]
+    · dsimp only
+      have hm : m1 = m2 := monCmp_eq m1 m2 hcmp; subst hm
+      change evalPoly s (if intIsZero (c1 + c2) then mergeR1 r2 else (m1, c1 + c2) :: mergeR1 r2) = (c1 * evalMon s m1 + evalPoly s r1) + (c2 * evalMon s m1 + evalPoly s r2)
+      cases hs : intIsZero (c1 + c2) <;> simp only [Bool.false_eq_true, ↓reduceIte, evalPoly]
+      · rw [ih1 r2, Int.add_mul]
+        simp only [Int.add_assoc, Int.add_left_comm, Int.add_comm]
+      · rw [ih1 r2]
+        have hz : c1 * evalMon s m1 + c2 * evalMon s m1 = 0 := by rw [← Int.add_mul, intIsZero_eq (c1 + c2) hs, Int.zero_mul]
+        rw [Int.add_assoc, ← Int.add_assoc (evalPoly s r1), Int.add_comm (evalPoly s r1) (c2 * evalMon s m1), Int.add_assoc, ← Int.add_assoc (c1 * evalMon s m1), hz, Int.zero_add]
+    · change c2 * evalMon s m2 + evalPoly s (mergeRight m1 c1 r1 mergeR1 r2) = (c1 * evalMon s m1 + evalPoly s r1) + (c2 * evalMon s m2 + evalPoly s r2)
+      rw [evalPoly_mergeRight s m1 c1 r1 mergeR1 ih1 r2, ← Int.add_assoc, Int.add_comm (c2 * evalMon s m2) (c1 * evalMon s m1 + evalPoly s r1), Int.add_assoc]
+theorem evalPoly_mergePoly (s : Nat → Bool) : ∀ (p q : Poly), evalPoly s (mergePoly p q) = evalPoly s p + evalPoly s q
+  | [], q => by simp [mergePoly, evalPoly]
+  | (m1, c1) :: r1, q => evalPoly_mergeRight s m1 c1 r1 (mergePoly r1) (evalPoly_mergePoly s r1) q
+def evalPolyList (s : Nat → Bool) : List Poly → Int | [] => 0 | p :: ps => evalPoly s p + evalPolyList s ps
+def foldMerge : List Poly → Poly | [] => [] | p :: ps => mergePoly p (foldMerge ps)
+theorem evalPoly_foldMerge (s : Nat → Bool) : ∀ (ps : List Poly), evalPoly s (foldMerge ps) = evalPolyList s ps
+  | [] => rfl
+  | p :: ps => by simp only [foldMerge, evalPoly_mergePoly, evalPoly_foldMerge s ps, evalPolyList]
+def mergePairs : List Poly → List Poly
+  | [] => []
+  | p1 :: rest => match rest with | [] => [p1] | p2 :: r2 => mergePoly p1 p2 :: mergePairs r2
+theorem evalPolyList_mergePairs (s : Nat → Bool) : ∀ (ps : List Poly), evalPolyList s (mergePairs ps) = evalPolyList s ps
+  | [] => rfl
+  | [_] => rfl
+  | p1 :: p2 :: r2 => by simp only [mergePairs, evalPolyList, evalPoly_mergePoly, evalPolyList_mergePairs s r2, Int.add_assoc]
+def mergeTree : Nat → List Poly → Poly
+  | 0 => foldMerge
+  | Nat.succ f => fun ps => match ps with
+    | [] => []
+    | p1 :: rest => match rest with | [] => p1 | p2 :: r2 => mergeTree f (mergePoly p1 p2 :: mergePairs r2)
+theorem evalPoly_mergeTree (s : Nat → Bool) : ∀ (f : Nat) (ps : List Poly), evalPoly s (mergeTree f ps) = evalPolyList s ps
+  | 0, ps => evalPoly_foldMerge s ps
+  | Nat.succ _, [] => rfl
+  | Nat.succ _, [p] => by simp [mergeTree, evalPolyList]
+  | Nat.succ f, p1 :: p2 :: r2 => by
+    simp only [mergeTree, evalPoly_mergeTree s f]
+    exact evalPolyList_mergePairs s (p1 :: p2 :: r2)
+def scaleRow (m1 : Mon) (c1 : Int) : Poly → List Poly
+  | [] => []
+  | (m2, c2) :: rest => [(mulMon m1 m2, Int.mul c1 c2)] :: scaleRow m1 c1 rest
+theorem evalPolyList_scaleRow (s : Nat → Bool) (m1 : Mon) (c1 : Int) : ∀ (p : Poly), evalPolyList s (scaleRow m1 c1 p) = c1 * evalMon s m1 * evalPoly s p
+  | [] => by simp [scaleRow, evalPolyList, evalPoly]
+  | (m2, c2) :: rest => by
+    simp only [scaleRow, evalPolyList, evalPoly, Int.add_zero, evalPolyList_scaleRow s m1 c1 rest, evalMon_mulMon]
+    have hm : Int.mul c1 c2 * (evalMon s m1 * evalMon s m2) = (c1 * evalMon s m1) * (c2 * evalMon s m2) := by
+      change (c1 * c2) * (evalMon s m1 * evalMon s m2) = (c1 * evalMon s m1) * (c2 * evalMon s m2)
+      rw [Int.mul_assoc c1 c2, ← Int.mul_assoc c2 (evalMon s m1), Int.mul_comm c2 (evalMon s m1), Int.mul_assoc (evalMon s m1), ← Int.mul_assoc c1]
+    rw [hm, Int.mul_add]
+def sqRows : Poly → Int → List Poly → Int × List Poly
+  | [], dAcc, rows => (dAcc, rows)
+  | (m, c) :: rest, dAcc, rows => sqRows rest (Int.add (Int.mul c c) dAcc) (mergeTree 5 (scaleRow m (Int.add c c) rest) :: rows)
+theorem evalPoly_sqRows (s : Nat → Bool) : ∀ (p : Poly) (dAcc : Int) (rows : List Poly),
+    (sqRows p dAcc rows).1 + evalPolyList s (sqRows p dAcc rows).2 = evalPoly s p * evalPoly s p + (dAcc + evalPolyList s rows)
+  | [], dAcc, rows => by simp [sqRows, evalPoly]
+  | (m, c) :: rest, dAcc, rows => by
+    simp only [sqRows, evalPoly_sqRows s rest, evalPolyList, evalPoly_mergeTree, evalPolyList_scaleRow, evalPoly]
+    have ha : (c * evalMon s m) * (c * evalMon s m) = c * c := by
+      rw [Int.mul_assoc c, ← Int.mul_assoc (evalMon s m) c, Int.mul_comm (evalMon s m) c, Int.mul_assoc c, ← Int.mul_assoc c, evalMon_sq, Int.mul_one]
+    have hcc : Int.add c c * evalMon s m * evalPoly s rest = c * evalMon s m * evalPoly s rest + c * evalMon s m * evalPoly s rest := by
+      change (c + c) * evalMon s m * evalPoly s rest = _; rw [Int.add_mul, Int.add_mul]
+    have hdd : Int.add (Int.mul c c) dAcc = c * c + dAcc := rfl
+    rw [hdd, hcc, Int.add_mul, Int.mul_add, Int.mul_add, ha, Int.mul_comm (evalPoly s rest) (c * evalMon s m)]
+    simp only [Int.add_assoc, Int.add_left_comm, Int.add_comm]
+def scaleSorted (k : Int) : Poly → Poly
+  | [] => []
+  | (m, c) :: rest =>
+    let kc := Int.mul k c
+    if intIsZero kc then scaleSorted k rest else (m, kc) :: scaleSorted k rest
+theorem evalPoly_scaleSorted (s : Nat → Bool) (k : Int) : ∀ (p : Poly), evalPoly s (scaleSorted k p) = k * evalPoly s p
+  | [] => by simp [scaleSorted, evalPoly]
+  | (m, c) :: rest => by
+    unfold scaleSorted
+    change evalPoly s (if intIsZero (k * c) then scaleSorted k rest else (m, k * c) :: scaleSorted k rest) = k * (c * evalMon s m + evalPoly s rest)
+    cases hk : intIsZero (k * c) <;> simp only [Bool.false_eq_true, ↓reduceIte]
+    · change (k * c) * evalMon s m + evalPoly s (scaleSorted k rest) = k * (c * evalMon s m + evalPoly s rest)
+      rw [evalPoly_scaleSorted s k rest, Int.mul_add, Int.mul_assoc]
+    · rw [evalPoly_scaleSorted s k rest, Int.mul_add, ← Int.mul_assoc k c, intIsZero_eq (k * c) hk, Int.zero_mul, Int.zero_add]
+def evalSOS (s : Nat → Bool) : List SqTerm → Int | [] => 0 | (w, p) :: rest => Int.ofNat w * (evalPoly s p * evalPoly s p) + evalSOS s rest
+theorem evalSOS_nonneg (s : Nat → Bool) (sos : List SqTerm) : 0 ≤ evalSOS s sos := by
+  induction sos with | nil => exact Int.le_refl 0 | cons hd rest ih => exact Int.add_nonneg (Int.mul_nonneg (Int.natCast_nonneg hd.1) (sq_nonneg (evalPoly s hd.2))) ih
+def sqScaled (w : Nat) (p : Poly) : Poly :=
+  let r := sqRows p (Int.ofNat 0) []
+  scaleSorted (Int.negOfNat w) (insTerm [] r.1 (mergeTree 5 r.2))
+theorem evalPoly_sqScaled (s : Nat → Bool) (w : Nat) (p : Poly) : evalPoly s (sqScaled w p) = -(Int.ofNat w * (evalPoly s p * evalPoly s p)) := by
+  unfold sqScaled; rw [evalPoly_scaleSorted, evalPoly_insTerm, evalPoly_mergeTree, evalMon, Int.mul_one, evalPoly_sqRows]
+  have hnw : Int.negOfNat w = -Int.ofNat w := rfl
+  have hz0 : Int.ofNat 0 = (0 : Int) := rfl
+  rw [hnw, hz0, evalPolyList, Int.add_zero, Int.add_zero, Int.neg_mul]
+def sosPolys : List SqTerm → List Poly | [] => [] | (w, p) :: rest => sqScaled w p :: sosPolys rest
+theorem evalPolyList_sosPolys (s : Nat → Bool) : ∀ (sos : List SqTerm), evalPolyList s (sosPolys sos) = -evalSOS s sos
+  | [] => rfl
+  | (w, p) :: rest => by simp only [sosPolys, evalPolyList, evalPoly_sqScaled, evalPolyList_sosPolys s rest, evalSOS, Int.neg_add]
+def evalIsing (s : Nat → Bool) : List (Nat × Nat × Int) → Int | [] => 0 | (u, v, j) :: rest => (-j) * (spin s u * spin s v) + evalIsing s rest
+def isingPolys (dScale : Nat) : List (Nat × Nat × Int) → List Poly | [] => [] | (u, v, j) :: rest => [(normMon [u, v], Int.mul (Int.ofNat dScale) (Int.neg j))] :: isingPolys dScale rest
+theorem evalPolyList_isingPolys (s : Nat → Bool) (dScale : Nat) : ∀ (edges : List (Nat × Nat × Int)), evalPolyList s (isingPolys dScale edges) = Int.ofNat dScale * evalIsing s edges
+  | [] => by simp [isingPolys, evalIsing, evalPolyList]
+  | (u, v, j) :: rest => by
+    simp only [isingPolys, evalPolyList, evalPoly, evalMon_normMon, evalPolyList_isingPolys s dScale rest, evalIsing]
+    change (Int.ofNat dScale * (-j)) * evalMon s [u, v] + 0 + Int.ofNat dScale * evalIsing s rest = Int.ofNat dScale * ((-j) * (spin s u * spin s v) + evalIsing s rest)
+    simp only [evalMon, Int.add_zero]; rw [Int.mul_one, Int.mul_add, Int.mul_assoc]
+def isEmptyPoly : Poly → Bool | [] => true | _ :: _ => false
+def checkSOSCert (dScale : Nat) (edges : List (Nat × Nat × Int)) (eNum : Int) (sos : List SqTerm) : Bool :=
+  isEmptyPoly (mergePoly (insTerm [] (Int.neg eNum) (mergeTree 8 (isingPolys dScale edges))) (mergeTree 6 (sosPolys sos)))
+theorem checkSOSCert_sound (dScale : Nat) (edges : List (Nat × Nat × Int)) (eNum : Int) (sos : List SqTerm)
+    (h : checkSOSCert dScale edges eNum sos = true) (s : Nat → Bool) : eNum ≤ Int.ofNat dScale * evalIsing s edges := by
+  have hval : evalPoly s (mergePoly (insTerm [] (Int.neg eNum) (mergeTree 8 (isingPolys dScale edges))) (mergeTree 6 (sosPolys sos))) = 0 := by
+    unfold checkSOSCert isEmptyPoly at h
+    cases hsub : mergePoly (insTerm [] (Int.neg eNum) (mergeTree 8 (isingPolys dScale edges))) (mergeTree 6 (sosPolys sos)) with
+    | nil => rfl
+    | cons _ _ => rw [hsub] at h; contradiction
+  rw [evalPoly_mergePoly, evalPoly_insTerm, evalPoly_mergeTree, evalPoly_mergeTree, evalPolyList_isingPolys, evalPolyList_sosPolys, evalMon, Int.mul_one] at hval
+  change (-eNum + Int.ofNat dScale * evalIsing s edges) + (-evalSOS s sos) = 0 at hval
+  rw [← Int.sub_eq_add_neg] at hval
+  have hdiff : 0 ≤ -eNum + Int.ofNat dScale * evalIsing s edges := by rw [Int.eq_of_sub_eq_zero hval]; exact evalSOS_nonneg s sos
+  have h2 := Int.add_le_add_left hdiff eNum; rw [Int.add_zero, ← Int.add_assoc, Int.add_right_neg, Int.zero_add] at h2; exact h2
