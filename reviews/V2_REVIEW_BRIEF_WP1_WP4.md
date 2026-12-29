@@ -10,15 +10,15 @@ V2 review yet.
 
 ## Where
 
-Repository `xaviercallens/DualScale-OptDL`, branch `main` at commit `cf3860514297076e466147de4e2a9230add3f5d9` (or later).
+Repository `xaviercallens/DualScale-OptDL`, branch `main` at commit `454867b` (or later).
 Under review on `main`:
 - **`WP1` (`PR #1`, merge `d73853a`, Issue `#5`, `prereg/DSDL-WP1-01.json`):** `lean/DualScaleOptDL/` (`DualScaleTrace.lean`, `FrustratedCycles.lean`, `HodgeFrustration.lean`), `lean/scripts/verify_wp1_lean.py`, `lean/receipts/wp1_lean_receipt.json`.
 - **`WP2` (`PR #2`, merge `f685580`, Issue `#6`, `prereg/DSDL-WP2-01.json`):** `experiments/wp2_grokking_occam_probe/` (`dualscale_svd.py`, `ggn_slq_probe.py`, `local_shapley_energy.py`, `energy_meter.py`, `qlora_vram_estimate.py`, `run_wp2_study.py`, `test_wp2.py`, `results/wp2_receipt.json`, `REPORT_WP2.md`).
 - **`WP3` (`PR #3`, merge `23e120f`, Issue `#7`, `prereg/DSDL-WP3-01.json`):** `rust/src/` (`compensated.rs`, `interval.rs`, `hessian_probe.rs`, `ewald_homotopy.rs`, `lib.rs`, `bin/run_wp3_benchmark.rs`), `rust/scripts/verify_wp3_mpmath.py`, `rust/results/wp3_receipt.json`, `rust/REPORT_WP3.md`.
 - **`WP4` (`PR #4`, merge `4ca6ce2`, Issue `#8`, `prereg/DSDL-WP4-01.json`):** `experiments/wp4_frustrated_ising/` (`complex2d.py`, `hodge_pignn.py`, `certified_ising_dual.py`, `run_wp4_study.py`, `test_z2_gauge_invariance.py`, `results/wp4_receipt.json`, `REPORT_WP4.md`).
-- **Cross-layer integration check on `main` (`PR #19`, merge `cf38605`):** `scripts/test_cross_layer_integration.py`.
+- **Cross-layer integration check on `main` (`PR #19`, merge `cf38605`):** `tests/test_cross_layer_end_to_end.py`.
 
- Reference SHA-256 digests on `main` (see root `SHA256SUMS.txt`):
+Reference SHA-256 digests on `main` (see root `SHA256SUMS.txt`):
 - `prereg/DSDL-WP1-01.json`: `756ff113f0cc66b0ddf1997922a7d23aa09b04f0a192752178c4cd2b7628078d`
 - `prereg/DSDL-WP2-01.json`: `d435930006992a132123eb17398454fb8d9fc930acd8aec8123cbd322e69521c`
 - `prereg/DSDL-WP3-01.json`: `f56bcd7f0e59304639c2e77ee1889b4665c2f45de94602a55bfcdc47819043ad`
@@ -49,15 +49,15 @@ Under review on `main`:
    cd DualScale-OptDL
    git checkout main
    nice -n 19 python3 scripts/gate_exploratory.py --strict
-   nice -n 19 python3 -m unittest scripts/test_gate_exploratory.py scripts/test_cross_layer_integration.py -v
+   nice -n 19 python3 -m unittest scripts/test_gate_exploratory.py tests/test_cross_layer_end_to_end.py -v
    nice -n 19 python3 lean/scripts/verify_wp1_lean.py
    nice -n 19 python3 -m unittest experiments/wp2_grokking_occam_probe/test_wp2.py -v
    (cd rust && nice -n 19 cargo test --release)
    nice -n 19 python3 rust/scripts/verify_wp3_mpmath.py
    nice -n 19 python3 -m unittest experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py -v
    ```
-2. **`WP1` Formal Soundness & Statement-Vacuity Audit:** Inspect `DualScaleTrace.lean`, `FrustratedCycles.lean`, and `HodgeFrustration.lean` line by line. Are any definitions tautological or overly narrow (e.g. graph dimension/indexing)? Write at least **2 new counterfactual Lean mutants of your own** and confirm `lake build` rejects them.
+2. **`WP1` Formal Soundness & Statement-Vacuity Audit:** Inspect `DualScaleTrace.lean`, `FrustratedCycles.lean`, and `HodgeFrustration.lean` line by line. Are any definitions tautological or overly narrow? Write at least **2 new counterfactual Lean mutants of your own** and confirm `lake build` rejects them.
 3. **`WP2` Numerical & Analytical Audit:** Independently check the Conway–Sloane $E_8$ vs $\mathbb{Z}^8$ second-moment calculation ($929/1080$), the GGN-SLQ Lanczos trace estimator, and whether `H2` has any hidden hyperparameter asymmetry between Dual-Scale and baseline arms.
-4. **`WP3` Interval Rounding & Rust Audit:** Check `rust/src/interval.rs` outward rounding (`next_up` / `next_down` on `add`, `sub`, `mul`, `div`, `sqrt`, especially across zero-straddling intervals!) and write at least **2 adversarial interval/DdReal mutants of your own** against `mpmath` at 80 digits.
+4. **`WP3` Interval Rounding & Rust Audit:** Check `rust/src/interval.rs` outward rounding (`next_up` / `next_down` on `add`, `sub`, `mul`, `div`, `sqrt`, especially across zero-straddling intervals) and write at least **2 adversarial interval/DdReal mutants of your own** against `mpmath` at 80 digits.
 5. **`WP4` $\mathbb{Z}_2$ Equivariance & Dual Certificate Audit:** Check whether `Hodge-PI-GNN` leaks any gauge orientation through edge ordering or tie-breaking, and try to forge a corrupted certificate that passes `certified_ising_dual.py` without triggering `UNVERIFIED`.
 6. **Wording & Verdict:** Check `README.md`, `RESULTS_LOG.md`, `LL.md`, and `REPORT_WP2..4.md` for any overstatement, and issue an explicit per-WP verdict (`Accept` / `Accept with corrections` / `Reject`).

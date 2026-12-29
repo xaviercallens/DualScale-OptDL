@@ -1,9 +1,9 @@
-# DualScale-OptDL — Exploratory Formal, Numerical & Deep Learning Suite (`v0.1.0-exploratory`)
+# DualScale-OptDL — Exploratory Formal, Numerical & Deep Learning Suite (`v0.1.0-exploratory` + Post-Release Extensions)
 
 > [!IMPORTANT]
-> **Statut (`v0.1.0-exploratory`) : Implémentation Exploratoire Complète des Lots `WP1` à `WP4` — Paliers maintenus en `Proposed Tier A / B / X (awaiting independent cross-model review)`.**
+> **Statut au 29 décembre 2026 (`main` @ `454867b`) : Lots `WP1`–`WP4`, `WP4b` et `WP7`–`WP12` fusionnés sur `main` ; `WP5b`, `WP6` et `WP13` ouverts en PRs — Tous les paliers sont maintenus en `Proposed Tier A / A-arith / B / X (awaiting independent cross-model review)`.**
 >
-> Les quatre lots pré-enregistrés (`DSDL-WP1-01` à `DSDL-WP4-01`) ont été exécutés, vérifiés par CI GitHub Actions et fusionnés dans `main` (PRs `#1` à `#4`). Conformément au protocole Elenchus v2.0 (`Producteur != Vérificateur`), **aucun palier épistémique n'est auto-promu** et les **deux verdicts négatifs de seuil pré-enregistrés (`WP2 H3` et `WP3 H4`) sont rapportés intégralement sans retouche** dans [`RESULTS_LOG.md`](RESULTS_LOG.md) et [`LL.md`](LL.md).
+> Conformément au protocole Elenchus v2.0 (`Producteur = agy` $\ne$ `Vérificateur = claude`), **aucun palier épistémique n'est auto-promu**. Les demandes d'audit contradictoire V2 couvrant `WP1`–`WP4` et `WP4b`–`WP13` sont publiées dans [`reviews/`](reviews/README.md), sur `AgoraSwarmHermes#74` et sur le bus signé AMCP (`--kind doc`). Tous les verdicts négatifs ou réfutations partielles pré-enregistrés (`WP2 H3 FAIL`, `WP3 H4 FAIL`, `WP6 H2-B FAIL/RETRACTED`, `WP13 H2 PARTIAL/REFUTED LL-18`) sont consignés sans retouche dans [`RESULTS_LOG.md`](RESULTS_LOG.md) et [`LL.md`](LL.md).
 
 [![Release: v0.1.0-exploratory](https://img.shields.io/badge/Release-v0.1.0--exploratory-yellow.svg)](RESULTS_LOG.md)
 [![Governance: Elenchus v2.0](https://img.shields.io/badge/Governance-Elenchus_v2.0_(X%3CC%3CL%3CB%3CA)-blue.svg)](AGENTS.md)
@@ -21,85 +21,88 @@
 
 **DualScale-OptDL** explore une chaîne falsifiable en quatre maillons prenant le **Deep Learning** comme laboratoire opérationnel central :
 
-1. **Couche 1 — Paysages de perte en Deep Learning `[Tier L + X]` :** instrumenter la dynamique d'optimisation face aux points selles, aux barrières métastables et aux transitions de jamming sous plafond local `<= 8 Go VRAM`.
-2. **Couche 2 — Moindre effort & énergie libre effective `[Tier L + C + X]` :** pénaliser la courbure locale via la matrice positive semi-définie de Gauss-Newton généralisée $G_{\text{GGN}}(\theta) \succeq 0$ (quadrature stochastique de Lanczos SLQ) et instrumenter l'énergie matérielle en **mode fail-closed (NVML + RAPL, contrôle Williams AB/BA)**.
-3. **Couche 3 — Régularisation Double-Échelle (« bol en U ») `[Proposed Tier A algébrique + Tier X empirique]` :** s'appuyer sur l'identité $\operatorname{tr} G + \operatorname{tr} G^{-1} \ge 2d$ (`dualScaleVec_ge`, qui dépend uniquement de `propext, Classical.choice, Quot.sound`) pour tester l'**homotopie spectrale SVD $\sigma(t)$** (WP2) et l'**homotopie spatiale d'Ewald $\kappa(t)$** (WP3).
-4. **Couche 4 — Descente vers l'optimisation frustrée `[Proposed Tier A + B + X]` :** injecter la décomposition de Hodge discrète et le transport parallèle $\mathbb{Z}_2$ dans un GNN (`Hodge-PI-GNN`, WP4a) et encadrer l'écart à l'optimalité par intervalles sortants `OutwardIv` (`RealNVP` dyadique) et borne inférieure duale rationnelle fail-closed (WP4b).
+1. **Couche 1 — Paysages de perte en Deep Learning `[Tier L + X]` :** instrumenter la dynamique d'optimisation face aux points selles, aux symétries orthogonales de jauge (`DiLoCo-LoRA` `Re-Basin` jusqu'à $K = 8$ travailleurs) et aux transitions de jamming sous plafond local `<= 8 Go VRAM`.
+2. **Couche 2 — Moindre effort & énergie libre effective `[Tier L + C + X]` :** pénaliser la courbure locale via $G_{\text{GGN}}(\theta) \succeq 0$ (quadrature SLQ de Lanczos), optimiser les protocoles de transport $W_2$ à temps fini de Schmiedl–Seifert (`WP8`) et instrumenter l'énergie matérielle en **mode fail-closed (NVML + RAPL, contrôle Williams AB/BA)**.
+3. **Couche 3 — Régularisation Double-Échelle (« bol en U ») `[Proposed Tier A algébrique + Tier X empirique]` :** s'appuyer sur $\operatorname{tr} G + \operatorname{tr} G^{-1} \ge 2d$ (`DualScaleTrace.lean`) pour gouverner l'**homotopie spectrale SVD / `Delta-LoRA` $\sigma(t)$** (`WP2`, `WP5b`, `WP10`) et la **relaxation cristalline d'Ewald / Parrinello–Rahman + $SL(2,\mathbb{Z})$** (`WP3`, `WP10`, `WP13`).
+4. **Couche 4 — Descente vers l'optimisation frustrée `[Proposed Tier A / A-arith + B + X]` :** injecter la décomposition de Hodge discrète $\mathbb{Z}_2$-équivariante dans un GNN creux jusqu'à $N = 512$ (`WP4`, `WP12`) et encadrer l'écart à l'optimalité par **réflexion SOS constructive dans `Lean 4.26.0` (niveaux 1 à 4, degrés 2 à 7 jusqu'à $N = 40$ sous `[propext]` seul : `WP4b`, `WP7`, `WP9`, `WP11`)** et intégration d'intervalles sortants `OutwardIv` (`WP4`, `WP8`).
 
 ---
 
-## 2. Synthèse des Lots Implémentés (`WP1`–`WP4`)
+## 2. Synthèse des Lots Fusionnés sur `main` et des Extensions Ouvertes
 
-| Lot & Pré-inscription | Dossier & Rapport | Résultats Vérifiés (y compris verdicts négatifs intacts) | Statut Épistémique |
+| Lot & Pré-inscription | Emplacement | Résultats Vérifiés & Verdicts Négatifs Intacts | Statut Épistémique |
 |---|---|---|---|
-| **WP1** ([`prereg/DSDL-WP1-01.json`](prereg/DSDL-WP1-01.json)) | [`lean/`](lean/) · [`wp1_lean_receipt.json`](lean/receipts/wp1_lean_receipt.json) | **PASS** — Noyaux Lean `4.26.0` sans dépendance externe (`DualScaleTrace`, `FrustratedCycles`, `HodgeFrustration` incluant `hodge_decomposition_exists_unique` constructif) : `22/22` théorèmes limités à `{propext, Classical.choice, Quot.sound}`, `11/11` mutants contre-factuels tués. | `Proposed Tier A (awaiting review)` |
-| **WP2** ([`prereg/DSDL-WP2-01.json`](prereg/DSDL-WP2-01.json)) | [`experiments/wp2_grokking_occam_probe/`](experiments/wp2_grokking_occam_probe/) · [`REPORT_WP2.md`](experiments/wp2_grokking_occam_probe/REPORT_WP2.md) | **`H1, H2, H4, NC1–NC3` PASS · `H3` FAIL (non retouché)** — Budget VRAM `4 853,83 MiB <= 6 500 MiB` ; `10/10` victoires appariées à budget `480` unités (`p = 0,001953`, aplatissement `75,5 %` de $\lambda_{\max}(G_{\text{GGN}})$) ; `MSE(E8)/MSE(Z8) = 0,855226 < 1,0` (au-dessus du seuil `<= 0,85` à cause de la limite de Conway–Sloane $929/1080 = 0,860185$). | `Proposed Tier X (awaiting review)` |
-| **WP3** ([`prereg/DSDL-WP3-01.json`](prereg/DSDL-WP3-01.json)) | [`rust/`](rust/) · [`REPORT_WP3.md`](rust/REPORT_WP3.md) | **`H1, H2, H3, NC1–NC4` PASS · `H4` FAIL (non retouché)** — Crate Rust `#![forbid(unsafe_code)]` + `mpmath` 50 chiffres (`DdReal` `rel_err = 0,0`, $w_c \in [1/3 \pm 2,22\times 10^{-16}]$, `100/100` séries, `4/4` planchers symplectiques, échappement selle carrée) ; `Arm-D` élimine `100 %` des défauts locaux de coordinence (`1,58 -> 0,00`) et réduit le piégeage combiné de `20/24` à `15/24` (`-0,2083` vs cible `-0,2500`), tandis que le recuit thermique `Arm-B` atteint `0/24` ($E = E_{A_2}$). | `Proposed Tier B/X (awaiting review)` |
-| **WP4** ([`prereg/DSDL-WP4-01.json`](prereg/DSDL-WP4-01.json)) | [`experiments/wp4_frustrated_ising/`](experiments/wp4_frustrated_ising/) · [`REPORT_WP4.md`](experiments/wp4_frustrated_ising/REPORT_WP4.md) | **`H1–H4, NC1–NC3` PASS** — Dérive de jauge $\mathbb{Z}_2$ de `0,0` sur `100` transformations ; sur `50` graphes frustrés (`264` paramètres, `120` itérations), `Hodge_PIGNN` (`-39,98`) bat `Standard_PIGNN` (`-37,90`, `29V/13N/8D`, `p = 0,001587`), publié côte à côte avec `Greedy` (`-40,26`) et `ParallelTempering_SA` (`-42,62`) ; `4/4` encadrements $[E_{\text{dual}}, F_{\text{var,upper}}]$ ($n = 12..24$) et `10/10` certificats corrompus rejetés en fail-closed. | `Proposed Tier B/X (awaiting review)` |
+| **WP1** ([`prereg/DSDL-WP1-01.json`](prereg/DSDL-WP1-01.json)) | [`lean/`](lean/) (`main`) | **PASS** — `22/22` théorèmes `Lean 4.26.0` (`DualScaleTrace`, `FrustratedCycles`, `HodgeFrustration` constructif) sous `{propext, Classical.choice, Quot.sound}`, `11/11` mutants tués. | `Proposed Tier A (awaiting review)` |
+| **WP2** ([`prereg/DSDL-WP2-01.json`](prereg/DSDL-WP2-01.json)) | [`experiments/wp2_grokking_occam_probe/`](experiments/wp2_grokking_occam_probe/) (`main`) | **`H1, H2, H4` PASS · `H3` FAIL (non retouché)** — `10/10` seeds appariés (`p = 0,001953`, ratio GGN `0,245`) ; `MSE(E8)/MSE(Z8) = 0,855226` (> `0,85`, limite de Conway–Sloane $929/1080 = 0,860185$, `LL-05`). | `Proposed Tier X (awaiting review)` |
+| **WP3** ([`prereg/DSDL-WP3-01.json`](prereg/DSDL-WP3-01.json)) | [`rust/`](rust/) (`main`) | **`H1–H3` PASS · `H4` FAIL (non retouché)** — `#![forbid(unsafe_code)]` (`DdReal`, `Iv`, Lanczos + `mpmath` 50 chiffres) ; `Arm-D` élimine `100 %` des défauts locaux (`1,58 -> 0,00`) mais piégeage combiné `-0,2083` vs `-0,2500` (enroulement torique `LL-06`). | `Proposed Tier B/X (awaiting review)` |
+| **WP4 & WP4b** ([`prereg/DSDL-WP4-01.json`](prereg/DSDL-WP4-01.json), `PR #17`) | [`experiments/wp4_frustrated_ising/`](experiments/wp4_frustrated_ising/), [`experiments/wp4b_leanflow_bridge/`](experiments/wp4b_leanflow_bridge/) (`main`) | **PASS + limite `LL-10`** — `0,0` dérive $\mathbb{Z}_2$, `-39,98` vs `-37,90` Std (`p = 0,001587`, comparé à `Greedy = -40,26`, `PT_SA = -42,62`), `10/10` certificats falsifiés rejetés ; pont rationnel Shor SDP-SOS + `RealNVP` (`LL-10` écart $-4/3$ sur $K_3$). | `Proposed Tier A-arith/B/X (awaiting review)` |
+| **WP7, WP9, WP11** (`PRs #21, #27, #33`) | [`wp7_lasserre_reflective_sos/`](experiments/wp7_lasserre_reflective_sos/), [`wp9_hypermetric_l3_sos/`](experiments/wp9_hypermetric_l3_sos/), [`wp11_heptagonal_l4_sos/`](experiments/wp11_heptagonal_l4_sos/) (`main`) | **Escalier SOS réflectif constructif `Lean 4.26.0` (`[propext]` seul, degrés 4, 5, 7 jusqu'à $N = 40$)** — Ferme successivement $K_3$ (`WP7`, `LL-10`), $K_5$ (`WP9`, `LL-11`, `26,27 s`) et $K_7$ (`WP11`, `LL-13`, `62,71 s <= 75 s`), et établit la barrière $K_9$ (`0,5088`, `LL-16`). | `Proposed Tier A-arith/B (awaiting review)` |
+| **WP8** (`PR #22`) | [`experiments/wp8_deborah_c1_flow/`](experiments/wp8_deborah_c1_flow/) (`main`) | **PASS + saturation `LL-12`** — Géodésique $W_2$ à sauts de Schmiedl–Seifert résolvant `LL-08` ($W_{\text{irr}} = \Delta\sigma^2/(\tau+2)$) & `36/36` trajectoires ODE `c1_checker` `OutwardIv`. | `Proposed Tier B/X (awaiting review)` |
+| **WP10** (`PR #28`) | [`experiments/wp10_diloco_jamming_capstone/`](experiments/wp10_diloco_jamming_capstone/) (`main`) | **PASS + barrières `LL-14`/`LL-15`** — $E_8$-EF21 dynamique RMS `0,000005` (`LL-05` clos), `Re-Basin` antipodal `18,28x -> 0,53x` (`LL-14`), `0/60` piégeage Yukawa commensurable (`LL-06` clos) & `20/20` sur tore fixe cisaillé (`LL-15`). | `Proposed Tier B/X (awaiting review)` |
+| **WP12** (`PR #34`) | [`experiments/wp12_gpu_hodge_scale/`](experiments/wp12_gpu_hodge_scale/) (`main`) | **PASS CPU (`0 MiB` VRAM) + limite `LL-17`** — `SparseHodgePIGNN` jusqu'à $N = 512$ (`0,0` dérive $\mathbb{Z}_2$, `+45,10` sur `S1..S3`, `12/12` Mattis 3D `8x8x8`), supériorité honnête `+36,23` de `SA` sur graphes de maille 6 $d=8$ (`LL-17`), et porte `--require-gpu` (`10/10` mutants GPU rejetés). | `Proposed Tier B/X (awaiting review & daytime T4 run)` |
+| **WP5 / WP5b, WP6 & WP13** (`PRs #10, #14/#15, #40/#41, #43`) | Branches PR ouvertes | **`WP5b` (`PR #43`)** : selles Thomson $S^2$ ($N=12,24,32$ à `<= 4,2e-10`, `12` pentagones Gauss–Bonnet & `Delta-LoRA` `LL-19`) ; **`WP6` (`PR #15`)** : `H2-B FAIL/RETRACTED` (`LL-08`) & `SK_24` (`LL-09`) ; **`WP13` (`PR #41`)** : Parrinello–Rahman + $SL(2,\mathbb{Z})$ fermant `LL-15` (`20/20 -> 0/20` sur $N=36$), `20/20` chiral $N=37$, **réfutation honnête `H2 PARTIAL/REFUTED` sur $N=35=5\times 7$ déformé sans défaut (`LL-18`)**, et `0/40` échecs `Re-Basin` $K=8$ équivariant $S_8$. | `Proposed Tier B/X (awaiting review)` |
 
 ---
 
-## 3. Architecture du Dépôt
+## 3. Architecture du Dépôt (`main`)
 
 ```text
 DualScale-OptDL/
-├── README.md                                 # Vue d'ensemble v0.1.0-exploratory, résultats WP1-WP4 et limites
+├── README.md                                 # Vue d'ensemble, résultats WP1-WP13, limites et rejeu à froid
 ├── AGENTS.md                                 # Règles Elenchus v2.0 (Producteur != Vérificateur, axiomes, hygiène)
-├── RESULTS_LOG.md                            # Registre épistémique chronologique (incluant verdicts négatifs)
-├── LL.md                                     # Leçons apprises LL-01 à LL-06 (audits DOI, Conway-Sloane, enroulement)
-├── SHA256SUMS.txt                            # Empreintes SHA-256 globales vérifiées par gate_exploratory.py
+├── RESULTS_LOG.md                            # Registre épistémique chronologique complet (verdicts négatifs inclus)
+├── LL.md                                     # Leçons apprises LL-01 à LL-19 (audits DOI, Conway-Sloane, Loesch, OGP)
+├── SHA256SUMS.txt                            # Empreintes SHA-256 globales vérifiées par gate_exploratory.py --strict
+├── reviews/                                  # Briefs d'audit contradictoire V2 Claude Code (WP1-WP4 & WP5-WP13)
 ├── docs/                                     # Spécification v1.2, Roadmap v1.3, Plan d'implémentation, Audit sources
-├── prereg/                                   # Pré-enregistrements gelés par tags Git (DSDL-WP1-01 .. DSDL-WP4-01)
+├── prereg/                                   # Pré-enregistrements gelés par tags Git avant code
 ├── lean/                                     # WP1 : package Lean 4.26.0 (DualScaleTrace, FrustratedCycles, HodgeFrustration)
 ├── rust/                                     # WP3 : crate Rust #![forbid(unsafe_code)] + recoupement mpmath 50 chiffres
-├── experiments/
-│   ├── wp2_grokking_occam_probe/             # WP2 : Dual-Scale SVD, GGN-SLQ, E8-EF21, télémétrie énergie fail-closed
-│   └── wp4_frustrated_ising/                 # WP4 : Hodge-PI-GNN Z2-équivariant & certificateur dual/intervalle
-├── scripts/                                  # Porte d'hygiène stdlib gate_exploratory.py et autotests
-└── .github/workflows/                        # 5 workflows CI (hygiène globale + WP1 Lean + WP2 + WP3 Rust + WP4)
+├── experiments/                              # WP2, WP4, WP4b, WP7, WP8, WP9, WP10, WP11, WP12 (+ PRs WP5b, WP6, WP13)
+├── tests/                                    # Suite d'intégration inter-couches bout-en-bout (WP1-WP4)
+├── scripts/                                  # Porte fail-closed stdlib gate_exploratory.py et autotests
+└── .github/workflows/                        # Workflows CI GitHub Actions
 ```
 
 ---
 
 ## 4. Ce que ce Dépôt N'Établit Pas (Limites Explicites & Quarantaine)
 
-1. **Aucune auto-promotion de palier épistémique (`v0.1.0-exploratory`) :** tous les modules conservent le statut `Proposed Tier ... (awaiting review)` tant que la revue indépendante inter-familles de modèles (`AgoraSwarmHermes` / `claude`, requête AMCP `amcp-1cd70953cef14fc8`) et la validation formelle de palier par `T0` ne sont pas closes.
+1. **Aucune auto-promotion de palier épistémique :** tous les lots restent en `Proposed Tier ... (awaiting review)` jusqu'au dépôt des rapports contradictoires de `Claude Code` dans [`reviews/`](reviews/README.md) (`AgoraSwarmHermes#74`, AMCP `--kind doc`) et décision humaine `T0`.
 2. **Pas de « Théorie du Tout » ontologique :** relier moindre effort, énergie libre et double échelle constitue un cadre heuristique générateur d'algorithmes testables `[Tier C]`, non une affirmation ontologique sur la physique fondamentale.
-3. **Pas de contournement de $\mathrm{P}$ vs $\mathrm{NP}$ :** les solveurs neuronaux (`Hodge-PI-GNN`, modèles génératifs) restent soumis aux barrières asymptotiques (*Overlap Gap Property*, Gamarnik 2021) ; sur `N <= 36`, le recuit simulé avec échange de répliques (`ParallelTempering_SA`, `-42,62`) surpasse la relaxation différentiable (`Hodge_PIGNN`, `-39,98`), conformément à Angelini & Ricci-Tersenghi (2023). L'apport propre de `WP4b` réside dans l'encadrement déterministe $[E_{\text{dual}}, F_{\text{var,upper}}]$ rejetant `10/10` certificats falsifiés.
-4. **Conditionnalité stricte en dimension 2 (`Tier A-cond`) :** Cohn, Kumar, Miller, Radchenko & Viazovska (2022) couvrent $E_8$ (8D) et $\Lambda_{24}$ (24D), **pas** le réseau triangulaire $A_2$ en 2D (prouvé parmi les réseaux par Montgomery, 1988). La référence $E_{A_2}$ en WP3 est citée strictement comme `Tier A-cond`.
-5. **Étanchéité des paliers & Quarantaine :** un théorème Lean 4 (dont `#print axioms` dépend uniquement de `propext, Classical.choice, Quot.sound`) ne démontre jamais à lui seul un gain empirique en Deep Learning `[Tier X]`. Les pistes cosmologiques ou numérologiques mises en quarantaine ($\alpha' = \ell_P c / H_0$, $L = c/H$, fluide $\leftrightarrow$ K3, sélecteur $M_{24}$, facteur 27720) restent exclues.
+3. **Pas de contournement de $\mathrm{P}$ vs $\mathrm{NP}$ ni des barrières hypermétriques :** les GNN équivariants subissent la myopie locale sur graphes complets sans cohomologie (`SK_24`, `LL-09`) ou graphes réguliers à grande maille sans plaquettes courtes (`LL-17`, Angelini & Ricci-Tersenghi 2023), et tout niveau borné $k$ de SOS hypermétrique rencontre l'obstruction de Laurent–Poljak sur $K_{2k+1}$ ($K_9$ au niveau 4, `LL-16`).
+4. **Conditionnalité stricte en dimension 2 (`Tier A-cond`) & aucun reçu GPU simulé :** Cohn et al. (2022) couvrent $E_8$ (8D) et $\Lambda_{24}$ (24D), non $A_2$ en 2D (prouvé parmi les réseaux par Montgomery 1988). Les exécutions Python/Rust/Lean présentes sur `main` ont tourné sur CPU (`0 MiB` VRAM) ; le pilote matériel Tesla T4 (`--require-gpu`, créneau `07–16 UTC`) est planifié séparément dans `AgoraSwarmHermes#79`.
+5. **Étanchéité des paliers & Quarantaine :** un théorème Lean 4 ne démontre jamais à lui seul un gain empirique en Deep Learning `[Tier X]`. Les pistes cosmologiques ou numérologiques en quarantaine ($\alpha' = \ell_P c / H_0$, $L = c/H$, fluide $\leftrightarrow$ K3, sélecteur $M_{24}$, facteur 27720) restent exclues.
 
 ---
 
-## 5. Reproduction & Vérification Complète en Local
+## 5. Reproduction & Vérification Complète en Local (`main`)
 
 ```bash
-# 0. Porte globale d'hygiène, pré-enregistrement, anti-Wind-Egg, vocabulaire & SHA-256
-python3 -m unittest scripts/test_gate_exploratory.py -v
+# 0. Porte globale d'hygiène, pré-enregistrement, anti-Wind-Egg, vocabulaire & SHA-256 + intégration WP1-WP4
+python3 -m unittest scripts/test_gate_exploratory.py tests/test_cross_layer_end_to_end.py -v
 python3 scripts/gate_exploratory.py --strict
 
-# 1. WP1 — Noyaux formels Lean 4.26.0, audit d'axiomes (22/22) & test de mutation (11/11 tués)
-(cd lean && lake build)
-python3 lean/scripts/verify_wp1_lean.py
-sha256sum -c lean/SHA256SUMS.txt
+# 1. WP1 (Lean 4.26.0, 22 théorèmes, 11/11 mutants) & WP3 (Rust #![forbid(unsafe_code)] + mpmath 50 chiffres)
+(cd lean && lake build) && python3 lean/scripts/verify_wp1_lean.py
+cargo test --release --manifest-path rust/Cargo.toml && python3 rust/scripts/verify_wp3_mpmath.py
 
-# 2. WP2 — Homotopie SVD, sonde GGN-SLQ, E8-EF21 & énergie fail-closed
-pytest -p no:cacheprovider experiments/wp2_grokking_occam_probe/test_wp2.py -v
-sha256sum -c experiments/wp2_grokking_occam_probe/SHA256SUMS.txt
-
-# 3. WP3 — Crate Rust #![forbid(unsafe_code)] & vérificateur indépendant mpmath 50 chiffres
-cargo test --release --manifest-path rust/Cargo.toml
-python3 rust/scripts/verify_wp3_mpmath.py
-sha256sum -c rust/SHA256SUMS.txt
-
-# 4. WP4 — Hodge-PI-GNN Z2-équivariant & porte duale/intervalle fail-closed (10/10 attaques rejetées)
-pytest -p no:cacheprovider experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py -v
-sha256sum -c experiments/wp4_frustrated_ising/SHA256SUMS.txt
+# 2. Suites Python & escalier SOS réflectif Lean 4.26.0 fusionnés sur main (WP2, WP4, WP4b, WP7-WP12)
+pytest -p no:cacheprovider -v \
+  experiments/wp2_grokking_occam_probe/test_wp2.py \
+  experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py \
+  experiments/wp4b_leanflow_bridge/test_leanflow_sdp_sos_bridge.py \
+  experiments/wp7_lasserre_reflective_sos/test_lasserre_reflective_sos.py \
+  experiments/wp8_deborah_c1_flow/test_deborah_c1_flow_study.py \
+  experiments/wp9_hypermetric_l3_sos/test_hypermetric_l3_sos.py \
+  experiments/wp10_diloco_jamming_capstone/test_diloco_jamming_capstone.py \
+  experiments/wp11_heptagonal_l4_sos/test_heptagonal_l4_sos.py \
+  experiments/wp12_gpu_hodge_scale/test_gpu_hodge_scale.py
 ```
 
 ---
 
 ## 6. Transparence IA & Licence
 
-- **Transparence IA :** la spécification, l'audit des sources et l'implémentation des lots `WP1`–`WP4` ont été réalisés avec l'assistance d'agents IA (`Antigravity` / `Gemini` en production, `AgoraSwarmHermes` / `Claude` en vérification croisée) sous la direction scientifique et l'autorité finale (`T0`) de Xavier Callens.
-- **Licence :** code et documentation originale distribués sous licence **[MIT](LICENSE)** (implémentations *clean-room* respectant strictement l'isolation vis-à-vis des dépôts amont `AGPL-3.0`, `Apache-2.0` et `BSD-3-Clause` documentée en §4 de [`docs/REUSABLE_BRICKS_CATALOG.md`](docs/REUSABLE_BRICKS_CATALOG.md)).
+- **Transparence IA :** spécification, audit des sources et implémentations réalisés avec l'assistance d'agents IA (`Antigravity` en production, `Claude Code` via `AgoraSwarmHermes` / `AMCP` demandé en vérification croisée V2) sous la direction scientifique et l'autorité finale (`T0`) de Xavier Callens.
+- **Licence :** code et documentation originale distribués sous licence **[MIT](LICENSE)** (implémentations *clean-room* respectant l'isolation documentée en §4 de [`docs/REUSABLE_BRICKS_CATALOG.md`](docs/REUSABLE_BRICKS_CATALOG.md)).
