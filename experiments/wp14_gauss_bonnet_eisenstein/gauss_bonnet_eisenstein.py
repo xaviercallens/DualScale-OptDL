@@ -26,7 +26,7 @@ E_A2_BASIS = np.array([[1.0, 0.0], [0.5, 0.5 * math.sqrt(3.0)]], dtype=np.float6
 CONSTRUCTIVE_AXIOMS: frozenset[str] = frozenset({"propext", "Quot.sound"})
 CLASSICAL_TOKEN_RE = re.compile(r"\bClassical\s*\.", re.MULTILINE)
 AXIOM_RE = re.compile(r"'(?P<name>[^'\n]+)' (?:depends on axioms: \[(?P<axioms>[^\]]*)\]|does not depend on any axioms)")
-LEAN_PATH = Path(__file__).with_name("GaussBonnetEisenstein.lean")
+LEAN_PATH = Path(__file__).with_name("gauss_bonnet_eisenstein_lean4.txt")
 
 COUNTERFACTUAL_MUTANTS: tuple[tuple[str, str, str], ...] = (
     ("M1_SphereZero", "defectCharge zs = 12 :=", "defectCharge zs = 0 :="),
