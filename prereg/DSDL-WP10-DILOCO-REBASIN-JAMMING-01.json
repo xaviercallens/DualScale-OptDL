@@ -1,0 +1,71 @@
+{
+  "id": "DSDL-WP10-DILOCO-REBASIN-JAMMING-01",
+  "title": "Cross-Layer Distributed DiLoCo-LoRA Dual-Scale Dynamic-E8 Occam-ReBasin & 2D Periodic Yukawa Torus Helmholtz Thermal-Ewald Unjamming (Resolving LL-05 & LL-06, Exposing LL-14 & LL-15)",
+  "declared": "2026-12-29T11:46:00Z",
+  "tier": "proposed Tier X + Tier B-cond (awaiting cross-model Claude Code V2 verification and owner review)",
+  "hypotheses": [
+    {
+      "id": "H1-Distributed-DiLoCo-LoRA-DualScale-DynamicE8-And-Occam-Coherence",
+      "statement": "Across 100 paired 4-worker non-convex DiLoCo-LoRA runs (d_out=12, d_in=12, rank=4, 96 parameters, 5 outer rounds x 12 inner steps = 60 matched inner gradient steps per worker across 4 strata of 25 seeds: moderate UV noise, strong UV noise + high-Joule noisy straggler, non-IID covariate split + straggler, and unaligned antipodal factor-gauge symmetry), coupling Dual-Scale O(r^3) SVD homotopy sigma(t): 2.2 -> 0.35 with dynamic-RMS Conway-Sloane E8-EF21 compression and monotone-ratcheted Shapley-Joule aggregation resolves the LL-05 Voronoi dead-zone (5-step dynamic E8-EF21 residual ratio <= 0.08 vs static-scale E8-EF21 >= 0.84 at target RMS 0.04), assigns straggler peer weight <= 0.04 on >= 70/75 Strata 1-3 runs, lowers merged GGN curvature trace (mean_ggn_trace_ds < mean_ggn_trace_std), and reduces validation failure rate (val_mse > 0.22) from p_fail_std >= 0.72 to p_fail_ds_unaligned <= 0.36 (difference >= 0.36).",
+      "quantitative_target": "dynamic_e8_residual_ratio <= 0.08 AND static_e8_deadzone_ratio >= 0.84 AND straggler_ratcheted_count >= 70 AND mean_ggn_trace_ds < mean_ggn_trace_std AND p_fail_ds_unaligned <= 0.36 AND p_fail_std >= 0.72 AND (p_fail_std - p_fail_ds_unaligned) >= 0.36"
+    },
+    {
+      "id": "H2-LL14-Antipodal-FactorGauge-Barrier-And-Orthogonal-ReBasin-Resolution",
+      "statement": "Delineates and resolves the Layer 1/3 factor-symmetry boundary (LL-14) on Stratum 4 (25 paired 4-worker runs where workers converge in exact antipodal signed-permutation LoRA factor gauges (B, A) vs (B P_flip, P_flip^T A) with P_flip = diag(-1, -1, 1, 1)): (a) naive parameter-space factor averaging WITH Dual-Scale SVD sigma(t) suffers an explicit catastrophic midpoint barrier spike (mean_unaligned_barrier_ratio = val_mse_merged / mean_worker_val_mse >= 1.80, reported verbatim as a stated limitation in the headline table); whereas (b) applying O(r^3) orthogonal Procrustes Re-Basin factor alignment (R_k = U V^T from r x r SVD of A_0 A_k^T) prior to Dual-Scale + Dynamic-E8-EF21 outer averaging collapses the barrier to mean_rebasin_barrier_ratio <= 1.08 and reduces Stratum 4 failure rate from >= 0.88 to <= 0.12.",
+      "quantitative_target": "mean_unaligned_barrier_ratio >= 1.80 AND mean_rebasin_barrier_ratio <= 1.08 AND stratum4_fail_unaligned >= 0.88 AND stratum4_fail_rebasin <= 0.12"
+    },
+    {
+      "id": "H3-LL06-Periodic-Yukawa-Torus-Thermal-Ewald-Unjamming-And-LL15-Incommensurate-Boundary",
+      "statement": "Across 80 paired 2D 36-particle repulsive Yukawa periodic-torus runs (target screening kappa = 2.0, C^2 cutoff R_c = 4.8) at strictly matched budget B = 600 force evaluations per arm across 4 strata of 20 seeds (3 commensurate 6.0 x 3*sqrt(3) A_2 torus strata — dual-cluster void, 90-degree orthogonal torus winding shear targeting E = 17.993044, and 5-7 disclination dipole — plus 1 area-preserving sheared incommensurate 5.44 x 5.7311 torus stratum), coupling Dual-Scale Ewald screening homotopy kappa(t): 0.42 -> 2.00 with Helmholtz free-energy thermal annealing T(t): 0.048 -> 0.0 resolves LL-06 on the commensurate torus (commensurate_trap_rate_thermal_ewald <= 0.10 vs deterministic T=0 Ewald >= 0.48 and direct T=0 quench >= 0.70, with 0/180 commensurate energy-floor violations below E_A2 = 17.872664680951), achieves overall non-A_2 trapping rate p_trap_thermal_ewald <= 0.36 vs p_trap_quench >= 0.72 and p_trap_det_ewald >= 0.56, and exposes the irreducible geometric commensurability barrier on Stratum 4 (incommensurate_trap_rate == 1.00 across all 3 arms, reported verbatim as LL-15).",
+      "quantitative_target": "max_evals_any_arm <= 600 AND commensurate_floor_violations == 0 AND commensurate_trap_rate_thermal_ewald <= 0.10 AND p_trap_thermal_ewald <= 0.36 AND p_trap_det_ewald >= 0.56 AND p_trap_quench >= 0.72 AND (p_trap_quench - p_trap_thermal_ewald) >= 0.36 AND (p_trap_det_ewald - p_trap_thermal_ewald) >= 0.20 AND incommensurate_trap_rate_thermal_ewald == 1.00"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-ConwaySloane-E8-vs-Z8-EqualCovolume-SecondMoment-Control",
+      "description": "Evaluate quantize_e8(x, scale=0.08) against unit-covolume cubic quantize_z8(x, scale=0.08) across 40000 deterministic 8D standard normal vectors (320000 coordinates) at fine scale << 1.",
+      "analytical_expectation": "Exact Conway-Sloane normalized second-moment ratio G(E_8) / G(Z^8) = (929 / 12960) / (1 / 12) = 929 / 1080 ~= 0.860185.",
+      "expected_outcome": "0.835 <= (mse_e8 / mse_z8) <= 0.885."
+    },
+    {
+      "id": "NC2-ZeroSigma-LoRA-Identity-And-Homogeneous-ZeroBarrier-Control",
+      "description": "(a) Verify dualscale_filter_lora(B, A, sigma=0.0) across 20 random rank-4 adapters (12 x 4 and 4 x 12); (b) merge 4 identical noise-free workers under Re-Basin + Dual-Scale at sigma=0.0.",
+      "analytical_expectation": "Exact QR-SVD identity reconstruction ||B_new A_new - B A||_F == 0 up to IEEE-754 float64 precision, and homogeneous worker merge ratio == 1.0.",
+      "expected_outcome": "max_frobenius_err <= 1e-12 AND abs(homogeneous_barrier_ratio - 1.0) <= 1e-12."
+    },
+    {
+      "id": "NC3-Ideal-A2-Torus-Crystal-Stationarity-Control",
+      "description": "Evaluate the 2D periodic Yukawa C^2 energy, force gradient, hexagonal coordination defect counter, and 600-step T=0 relaxation starting directly at the ideal 6 x 6 A_2 lattice on 6.0 x 3*sqrt(3) at kappa = 2.0.",
+      "analytical_expectation": "Exact cross-language energy agreement with Rust WP3 E_A2 = 17.872664680951, zero net force by 6-fold Bravais inversion symmetry, 0 coordination defects, and zero drift.",
+      "expected_outcome": "abs(E_A2 - 17.872664680951) <= 1e-10 AND grad_norm_A2 <= 1e-12 AND defects_A2 == 0."
+    },
+    {
+      "id": "NC4-Six-FailClosed-Energy-Shapley-And-Budget-Telemetry-Mutants",
+      "description": "Submit 6 adversarial telemetry/governance corruptions to verify_wp10_telemetry_gate(): (M1) missing NVML/RAPL counter returning None (must emit status == 'UNMEASURED' with joules == None, never TDP * wall_time), (M2) backward non-wrapped cumulative energy counter e1 < e0, (M3) non-positive peer energy <= 0.0 in Shapley allocator, (M4) loss-degrading peer phi_i <= 0 receiving non-zero weight check, (M5) Yukawa arm exceeding 600 force-evaluation budget cap, and (M6) negative Dual-Scale homotopy scale sigma < 0.",
+      "analytical_expectation": "100% (6/6) fail closed via UNMEASURED receipt, zeroed monotone-ratchet weight, budget-violation rejection, or ValueError.",
+      "expected_outcome": "6/6 rejected fail-closed."
+    }
+  ],
+  "setup": {
+    "seed": 20261234,
+    "trials_per_cell": 100,
+    "h1_diloco_paired_runs": 100,
+    "h2_antipodal_rebasin_runs": 25,
+    "h3_yukawa_torus_paired_runs": 80,
+    "yukawa_force_budget_evals": 600,
+    "nc1_gaussian_blocks_8d": 40000,
+    "nc4_telemetry_mutants": 6,
+    "input_distribution": "Deterministic NumPy PCG64 stream numpy.random.default_rng(20261234 + idx): (1) For H1/H2 (idx in 0..99, d_out=12, d_in=12, rank=4), teacher W_star = B_star @ A_star with true rank-2 singular values diag(3.0, 2.2, 0.0, 0.0) in random Haar orthogonal bases, X_val ~ N(0, I_12)^(64 x 12), and 4 workers each receiving n_loc=24 local samples X_k ~ N(0,Sigma_k) with targets Y_k = X_k W_star^T + Xi_k across 4 equal strata of 25 runs — Stratum 1 (sigma_UV = 0.85 on trailing modes, clean peers), Stratum 2 (sigma_UV = 0.95 + Peer 3 straggler noise sigma_strag = 3.4 at 2.6x energy), Stratum 3 (non-IID block-anisotropic feature covariance diag(1.8, 0.4) + Peer 3 straggler), and Stratum 4 (Peers 0,1 initialized near (+B_0, +A_0) and Peers 2,3 initialized in exact antipodal gauge (B_0 P_flip, P_flip^T A_0) with P_flip = diag(-1,-1,1,1) and sigma_UV = 0.45); (2) For H3 (idx in 0..79, N=36 Yukawa particles, kappa_target=2.0, R_c=4.8, budget=600 force evals), 4 equal strata of 20 initial states — Stratum 1 (dual compressed sub-clusters in [0, 0.56 L_x) U [0.52 L_x, L_x) + Unif(-0.16, 0.16) jitter on 6.0 x 3*sqrt(3)), Stratum 2 (90-degree rotated orthogonal 6x6 winding registry x = p*(6.0/6), y = (q + 0.5*(p mod 2))*(L_y/6) + Unif(-0.12, 0.12) jitter on 6.0 x 3*sqrt(3)), Stratum 3 (ideal A_2 with two swapped interstitial vacancy-dipole pairs + Unif(-0.22, 0.22) jitter on 6.0 x 3*sqrt(3)), and Stratum 4 (sheared area-preserving incommensurate periodic box L_x = 5.44, L_y = 18*sqrt(3)/5.44 with Unif(-0.18, 0.18) jitter).",
+    "sample_size_justification": "Computed beforehand via scripts/power_calc.py: (a) for H1 (--p1 0.22 --p2 0.78 --n 100 --min-expected-errors 20), required_n for 80% two-sided z-test power at alpha=0.05 is 12 per arm, minimum n for >= 20 expected errors per arm (driven by the 25 unaligned antipodal Stratum 4 runs) is 91, and planned n=100 achieves power = 1.000; (b) for H3 (--p1 0.25 --p2 0.75 --n 80 --min-expected-errors 20), required_n for 80% power is 15 per arm, minimum n for >= 20 expected errors per arm (driven by the 20 incommensurate Stratum 4 torus runs) is 80, and planned n=80 achieves power = 1.000."
+  },
+  "kill_criterion": {
+    "condition": "Retract the affected WP10 claim immediately and halt tier-promotion review if ANY of the following occurs: (1) any of the 6 fail-closed telemetry/budget mutants (NC4) is accepted or any commensurate Yukawa run violates E >= E_A2 - 1e-9 or exceeds 600 force evaluations; (2) dynamic-RMS E8-EF21 fails to achieve <= 0.08 residual ratio or Conway-Sloane E8/Z8 MSE ratio falls outside [0.835, 0.885]; (3) Dual-Scale + Dynamic-E8 + Shapley-Occam DiLoCo fails to reduce overall failure rate by >= 0.36 over Standard DiLoCo or Re-Basin fails to reduce Stratum 4 midpoint barrier ratio below 1.08; or (4) Helmholtz Thermal-Ewald homotopy fails to reduce commensurate Yukawa torus trapping to <= 0.10 or overall trapping by >= 0.20 below deterministic T=0 Ewald homotopy at equal 600-eval budget.",
+    "action_on_trigger": "Retract the affected WP10 claim immediately, leave prereg/DSDL-WP10-DILOCO-REBASIN-JAMMING-01.json unedited, and report all failed or inverted metrics verbatim in REPORT_WP10_CAPSTONE_01.md and via AMCP (--kind result)."
+  },
+  "reporting_policy": "Inversions and negative results are published as stated limitations in the headline table; all 4 DiLoCo strata (including the unaligned antipodal factor-symmetry barrier LL-14 where Dual-Scale SVD without Re-Basin spikes >= 1.80x) and all 4 periodic Yukawa torus strata (including the incommensurate sheared-box barrier LL-15 where Thermal-Ewald traps on 20/20 runs) are published verbatim in REPORT_WP10_CAPSTONE_01.md.",
+  "limits": [
+    "H1 and H2 evaluate non-convex low-rank bilinear LoRA teacher-student dynamics (d_out=12, d_in=12, rank=4, 96 parameters) on CPU float64 with calibrated energy streams; scaling Re-Basin + Dual-Scale DiLoCo to multi-billion-parameter Transformers with multi-head attention permutations remains an open Tier X engineering step.",
+    "Orthogonal Procrustes Re-Basin alignment R_k = U V^T resolves continuous O(r) / signed-permutation bilinear LoRA factor degeneracies; in deep MLPs with elementwise ReLU/GELU activations, only discrete permutation matrices P in S_d preserve activation equivariance.",
+    "Universal optimality of the 2D A_2 triangular lattice for repulsive Yukawa potentials is cited strictly as Tier A-cond (conditional on Montgomery 1988 / unreviewed upstream formalization), and finite-temperature Thermal-Ewald annealing does not remove geometric commensurability frustration on aspect-mismatched periodic tori (Stratum 4, LL-15)."
+  ]
+}
