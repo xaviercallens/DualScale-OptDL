@@ -1,0 +1,69 @@
+{
+  "id": "DSDL-WP7-LASSERRE-REFLECT-01",
+  "title": "Unified Lasserre Level-2 Triangle-Parity + Shor Rational SOS & Constructive Lean 4.26.0 Reflective Multilinear Kernel up to N = 24",
+  "declared": "2026-12-29T09:22:00Z",
+  "tier": "proposed Tier A-arith + Tier B (awaiting cross-model Claude Code V2 verification and owner review)",
+  "hypotheses": [
+    {
+      "id": "H1-Unified-Lasserre-Triangle-And-Shor-SOS-Dominance-N12-to-N24",
+      "statement": "Across 100 paired frustrated Ising instances at Roadmap section 5.3 target sizes N in {12, 16, 20, 24} (4 equal strata of 25 instances: 3x4 Edwards-Anderson grid N=12, 4x4 EA grid N=16, 4x5 EA grid N=20, and 4-K5-block chain N=24 under random Z2 vertex gauges and dyadic magnitudes), the unified rational Lasserre triangle-parity + Shor LDL^T sum-of-squares dual lower bound (combining degree-1 linear squares with virtual-chord-triangulated degree-3 parity squares (tau_1 s_i + tau_2 s_j + tau_3 s_k + tau_1 tau_2 tau_3 s_i s_j s_k)^2 >= 0) pairs with OutwardIv DyadicRealNVP upper bounds to produce 100/100 valid brackets E_lasserre_sos <= E_gs_exact <= E_best_spin <= F_var_upper, dominates both standalone Shor SDP-SOS and greedy cycle packing within rational pivot clearance 0.05 on 100/100 instances, achieves mean dual tightening (E_lasserre_sos - E_shor_sos) >= 0.60 energy units, and reduces near-tight (< 94.5% frustration-excess closure) certification failure rate from p_fail_shor >= 0.75 to p_fail_lasserre <= 0.40 (difference >= 0.35).",
+      "quantitative_target": "valid_two_sided_brackets == 100/100 AND dominance_count == 100/100 AND mean_lasserre_over_shor_gain >= 0.60 AND p_fail_lasserre <= 0.40 AND p_fail_shor >= 0.75 AND (p_fail_shor - p_fail_lasserre) >= 0.35"
+    },
+    {
+      "id": "H2-Constructive-Reflective-Lean4-Multilinear-Kernel-Up-To-N24",
+      "statement": "Across 8 canonical and scaled frustrated Ising benchmarks (antiferromagnetic K_3 N=3, frustrated plaquette C_4^- N=4, odd cycle C_5 N=5, Petersen_10 cubic snark N=10, EA_3x4 N=12, EA_4x4 N=16, EA_4x5 N=20, and K5_Chain_24 N=24), standalone Lean 4.26.0 modules embedding the verified reflective multilinear polynomial ring normalizer modulo s_i^2 = 1 compile by constructive kernel reduction (rfl on checkCert = true) in <= 25.0 seconds total without external dependencies, emit the per-run random LEANFLOW_AUDIT_SENTINEL_<hex> token once after #print axioms, depend only on constructive core axioms <= {propext, Quot.sound} without Classical.choice (0 Classical.choice, 0 sorryAx, 0 Lean.ofReduceBool, 0 custom axioms), and achieve 8/8 exact agreement with the independent Python Fraction multilinear SOS oracle.",
+      "quantitative_target": "lean4_reflective_verified == 8/8 AND classical_choice_count == 0 AND custom_or_sorry_axioms == 0 AND oracle_disagreements == 0"
+    },
+    {
+      "id": "H3-LL10-OddCycle-Snark-Closure-And-K5-Pentagonal-Hypermetric-Boundary",
+      "statement": "Resolves LL-10 while delineating the exact Level-2 vs Level-3 Elenchus boundary: (a) virtual-chord degree-3 triangle-parity SOS closes 100% of the Shor degree-2 integrality gap on isolated chordless odd cycles and girth-5 snarks (residual gap (E_gs_exact - E_lasserre_sos) <= 0.03 on antiferromagnetic K_3, C_4^-, C_5, and unit Petersen_10 where Shor alone leaves gaps >= 0.50, >= 0.80, >= 1.00, and >= 0.95 respectively); whereas (b) on symmetric antiferromagnetic K_5 (E_gs_exact = -2.0), the uniform elliptope point X_ij = -1/4 satisfies every triangle metric inequality strictly (1 - 3/4 = +1/4 > 0), leaving an irreducible 5-clique pentagonal hypermetric gap (E_gs_exact - E_lasserre_sos) >= 0.48 reported verbatim in the headline table.",
+      "quantitative_target": "max_gap_k3_c4_c5_petersen <= 0.03 AND k5_hypermetric_gap >= 0.48 AND headline_table_reports_k5_boundary == true"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Unfrustrated-Bipartite-Mattis-N16-N24-ZeroFrustration-Control",
+      "description": "Evaluate the unified Lasserre-Triangle + Shor reflective SOS bridge across 20 unfrustrated Mattis-gauged bipartite grids (10 instances of 4x4 grid N=16 and 10 instances of 4x6 grid N=24) with dyadic magnitudes |J_e| in {1/2, 3/4, 1} masked by random Z2 vertex gauges s in {-1, +1}^N.",
+      "analytical_expectation": "Zero frustrated cycles are activated (sum_c mu_c == 0), exact ground-state energy equals -sum_e |J_e| (0.0000 frustration excess), and Shor rational LDL^T SOS alone certifies E_gs_exact within pivot clearance <= 0.04.",
+      "expected_outcome": "20/20 verified brackets with active_triangle_weight == 0.0 and (E_gs_exact - E_lasserre_sos) <= 0.04."
+    },
+    {
+      "id": "NC2-Six-Multilinear-And-VirtualChord-Algebraic-Corruptions",
+      "description": "Submit 6 adversarial multilinear/interval certificate corruptions to verify_wp7_reflective_bracket(): (M1) non-canceling virtual chord mismatch (+1/64 residual off-graph monomial s_u s_w), (M2) wrong cubic parity sign (-tau_1*tau_2*tau_3*s_i*s_j*s_k breaking (P_t)^2 expansion), (M3) negative triangle multiplier mu_t < 0, (M4) negative Shor LDL^T pivot d_a < 0, (M5) claimed E_num inflated by +1 above integer-scaled identity, and (M6) OutwardIv RealNVP upper bound F_hi < E_best_spin.",
+      "analytical_expectation": "100% (6/6) fail exact multilinear polynomial reduction modulo s_i^2 = 1 or interval bracket ordering.",
+      "expected_outcome": "6/6 rejected fail-closed with verified == False and penalty_energy == 1000000.0."
+    },
+    {
+      "id": "NC3-Six-Reflective-Lean4-And-ClassicalChoice-Audit-Corruptions",
+      "description": "Submit 6 adversarial Lean 4 reflective checker / axiom / sentinel corruptions to the constructive LeanFlow auditor: (M7) sorry token, (M8) user axiom declaration, (M9) native_decide / Lean.ofReduceBool, (M10) Wind-Egg vacuous theorem ': True :=', (M11) '#exit' truncating output prior to trailing sentinel, and (M12) silent Classical.choice axiom injection rejected by the strict constructive axiom filter.",
+      "analytical_expectation": "Static comment-stripped AST scanner, single-report trailing-sentinel parser, and constructive {propext, Quot.sound}-only axiom check reject 6/6 attacks.",
+      "expected_outcome": "6/6 rejected fail-closed with verified == False."
+    },
+    {
+      "id": "NC4-Exact-DP-vs-BruteForce-And-TwoOracle-Disagreement-Control",
+      "description": "(a) Cross-check the O(L * 2^4) exact column/block transfer-matrix ground-state solver against exhaustive 2^N spin enumeration across 16 random gauged instances at N in {12, 16}; (b) inject bidirectional disagreements between the Lean reflective verdict and the Python Fraction multilinear normalizer.",
+      "analytical_expectation": "0.0 exact energy discrepancy between transfer-matrix DP and exhaustive enumeration on all 16 instances, and both oracle mismatch directions fail closed with code == 'oracle-disagreement'.",
+      "expected_outcome": "max_dp_vs_bruteforce_abs_err == 0.0 AND 2/2 oracle disagreements rejected fail-closed."
+    }
+  ],
+  "setup": {
+    "seed": 20261231,
+    "trials_per_cell": 100,
+    "h1_scaled_instances": 100,
+    "h2_lean_reflective_instances": 8,
+    "nc1_bipartite_instances": 20,
+    "nc2_nc3_adversarial_mutants": 12,
+    "input_distribution": "Deterministic NumPy PCG64 stream numpy.random.default_rng(20261231 + idx): 4 equal strata of 25 instances each across Roadmap section 5.3 target sizes — Stratum 1 (3x4 open planar Edwards-Anderson grid, N=12, |E|=17), Stratum 2 (4x4 open planar EA grid, N=16, |E|=24), Stratum 3 (4x5 open planar EA grid, N=20, |E|=31) with signed couplings J_e = xi_e * m_e where xi_e ~ Rademacher({-1, +1}) (resampled if <2 frustrated plaquettes) and m_e ~ Unif({1/2, 3/4, 1}) masked by random Z2 vertex gauges s ~ Unif({-1, +1}^N); and Stratum 4 (4 antiferromagnetic K_5 cliques linked by 3 bridge edges + 1 frustrated 4-cycle plaquette, N=24, |E|=47, block couplings m_e ~ Unif({7/8, 1}) masked by random Z2 vertex gauges s ~ Unif({-1, +1}^24)).",
+    "sample_size_justification": "Computed beforehand via scripts/power_calc.py --p1 0.30 --p2 0.80 --n 100 --min-expected-errors 20: required_n for 80% two-sided z-test power at alpha=0.05 is 15 per arm, minimum n for >= 20 expected errors per arm at p1=0.30 (driven by the 25 non-planar K_5 hypermetric instances in Stratum 4) is 67 per arm, and planned n=100 paired instances achieves power = 1.000 (100.0%)."
+  },
+  "kill_criterion": {
+    "condition": "Retract the WP7 Lasserre-Triangle reflective SOS claim immediately and halt tier-promotion review if ANY of the following occurs: (1) any of the 12 adversarial mutants (M1..M12) or two-oracle disagreements is accepted; (2) any of the 100 rational multilinear SOS lower bounds exceeds E_gs_exact or disagrees with the exact Fraction multilinear normalizer; (3) any of the 8 standalone Lean 4.26.0 reflective modules fails kernel compilation or depends on Classical.choice, sorryAx, Lean.ofReduceBool, or custom axioms; or (4) unified Lasserre-Triangle + Shor SOS fails to achieve mean gain >= 0.60 over Shor SDP-SOS or fails to reduce near-tight (< 94.5%) failure rate by >= 0.35.",
+    "action_on_trigger": "Retract the affected WP7 claim immediately, leave prereg/DSDL-WP7-LASSERRE-REFLECT-01.json unedited, and report all failed or inverted metrics verbatim in REPORT_WP7_LASSERRE_01.md and via AMCP (--kind result)."
+  },
+  "reporting_policy": "Inversions and negative results are published as stated limitations in the headline table; all 4 strata (N = 12, 16, 20, 24), all 8 Lean 4.26.0 reflective kernel benchmarks, all 12 adversarial mutants, and the irreducible K_5 5-clique pentagonal hypermetric integrality gap (where Level-2 triangle-parity SOS cannot improve over -2.50 toward E_gs = -2.00) are published verbatim in REPORT_WP7_LASSERRE_01.md.",
+  "limits": [
+    "Constructive reflective Lean 4.26.0 verification establishes the algebraic inequality D * E(s; J) >= E_num for all s in {-1, +1}^N on each certified instance; it does not bypass the NP-hard hypermetric / higher-level Lasserre hierarchy obstructions exemplified by the K_5 pentagonal clique barrier in Stratum 4.",
+    "Exact ground-state reference values E_gs_exact at N in {12, 16, 20, 24} exploit bounded treewidth <= 4 of the 4xL grids and K_5-block chain via exact dynamic programming (cross-checked against 2^N enumeration at N <= 16 in NC4), not general dense N=100 spin glasses.",
+    "In network-isolated sandboxes where ~/.elan/bin/lean is absent from PATH, the Python Fraction multilinear normalizer, OutwardIv RealNVP verifier, static AST/sentinel/axiom parser, and 12/12 mutant tests run 100% offline while setting lean_kernel_executed=False."
+  ]
+}

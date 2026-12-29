@@ -1,0 +1,80 @@
+{
+  "id": "DSDL-PHYS-FRONTIER-01",
+  "project": "DualScale-OptDL",
+  "work_package": "WP6 Frontier Statistical Physics, Crooks Fluctuation Theorem, Z2 Vortex Confinement & SK Overlap-Gap Boundary",
+  "version": "1.0.0",
+  "declared": "2026-12-28 (committed and git-tagged prereg/DSDL-PHYS-FRONTIER-01 strictly before writing any experiment code)",
+  "author_t0": "Xavier Callens — SocrateAI Lab (Association Loi 1901)",
+  "governance": "Elenchus v2.0 (X < C < L < B < A; pre-registered thresholds & negative-control expectations locked before code; Producer != Verifier; Claude Code + AgoraSwarmHermes review via PRs and signed AMCP)",
+  "tier": "proposed Tier B/X (Tier B for exact Z2 torus Dirac-string duality & exact discrete-time Crooks Markovian fluctuation identities; Tier X for neural jamming/mode-connectivity and Sherrington-Kirkpatrick dense spin-glass boundary; awaiting review)",
+  "hypotheses": [
+    {
+      "id": "H1-Jamming-ModeConnectivity-And-RG-Escape",
+      "statement": "(1A) On 2-layer softplus neural regression fitting P=30 continuous Gaussian targets on S^5 (d=6, trainable parameters N_param = 7*m) across 12 paired seeds, the underparameterized jammed regime (m=2, N_param=14 < P=30) satisfies min_loss >= 0.12 on 12/12 seeds, whereas the overparameterized regime (m=24, N_param=168 > P=30) achieves endpoint loss <= 0.015 on 12/12 pairs, exhibits a non-convex linear midpoint barrier B_lin >= 0.04, and collapses the quadratic Bezier mode-connectivity barrier by >= 4x (B_bezier <= 0.25 * B_lin and B_bezier <= 0.02). (1B) Across n=100 paired multi-frequency disordered landscapes in R^8 (80 gradient evaluations per arm), Dual-Scale Gaussian RG homotopy (sigma: 0.85 -> 0.0) achieves basin-trapping failure rate p_fail(DualScale) <= 0.28 against Mono-Scale (sigma=0) failure rate p_fail(MonoScale) >= 0.55, with paired failure-rate reduction (p_fail(MonoScale) - p_fail(DualScale)) >= 0.27.",
+      "quantitative_target": "jammed_m2_loss_min >= 0.12 AND overparam_m24_loss_max <= 0.015 AND mode_conn_ratio (B_bezier / B_lin) <= 0.25 AND p_fail_dualscale <= 0.28 AND p_fail_monoscale >= 0.55 AND (p_fail_monoscale - p_fail_dualscale) >= 0.27"
+    },
+    {
+      "id": "H2-Crooks-Detailed-Fluctuation-And-Thermodynamic-Metric",
+      "statement": "(2A) Under fast non-equilibrium forward and time-reversed protocols (M=16 steps, dt=0.04, N_traj=25,000 trajectories per direction, T=1.0, beta=1.0) between an isotropic/anisotropic flat harmonic well H_0 = diag(0.5, 0.6, 0.7, 0.8, 0.9, 1.0) and a 5x stiffer sharp well H_1 = 5 * H_0 (where min U_0 = min U_1 = 0 so 100% of Delta F_exact = 3 * ln(5) = 4.8283137373 is pure MacKay Occam entropic curvature free energy), forward and reverse work obey Clausius hysteresis (<W_F> - Delta F_exact >= 0.25 and <W_F> + <W_R> >= 0.48), overlapping histogram log-ratios ln(P_F(W)/P_R(-W)) match linear slope beta_hat in [0.90, 1.10], and the Crooks-Bennett Acceptance Ratio crossing recovers |Delta F_BAR - 3*ln(5)| <= 0.025. (2B) On pure stiffness compression H_0 = 0.4*I_6 -> H_1 = 6.4*I_6 (M=12 steps, dt=0.05, N_traj=20,000), the Sivak-Crooks Riemannian Fisher-Rao geodesic schedule H_geo(s) = H_0 * (H_1/H_0)^s reduces mean dissipated work by >= 25% compared to the naive linear schedule H_lin(s) = (1-s)*H_0 + s*H_1 (<W_diss>_geo <= 0.75 * <W_diss>_lin).",
+      "quantitative_target": "(mean_W_F - 4.8283137373) >= 0.25 AND (mean_W_F + mean_W_R) >= 0.48 AND crooks_slope_beta in [0.90, 1.10] AND |Delta_F_BAR - 4.8283137373| <= 0.025 AND (W_diss_geodesic / W_diss_linear) <= 0.75"
+    },
+    {
+      "id": "H3-Z2-Dirac-String-Confinement-And-Random-Gauge-Disorder",
+      "statement": "(3A) On a 6x6 periodic torus T^2 (|V|=36, |E|=72, |F|=36 unit C_4 plaquettes) with a planted pair of Z2 frustrated plaquettes (Phi_f = -1) separated by torus Manhattan distance r in {1, 2, 3} along an arbitrary deformed Dirac string hidden under random Z2 vertex gauges s in {-1,+1}^36, exact branch-and-bound / transfer ground-state energy obeys the linear Dirac-string confinement law E_gs(r) == -72 + 2*r in {-70, -68, -66} independently of string path deformation and vertex gauge. (3B) Across n=100 paired random-gauge vortex-pair instances at separation r=2 (E_gs = -68.0), HodgePIGNN maintains Z2 gauge energy drift <= 1e-12, achieves mean discrete energy <= -65.5 vs gauge-blind StandardPIGNN, lowers mean discrete energy by >= 2.0 units (mean_E(StandardPIGNN) - mean_E(HodgePIGNN) >= 2.0), and wins or ties on >= 80/100 paired instances.",
+      "quantitative_target": "dirac_confinement_exact == 3/3 (E_gs(1)==-70, E_gs(2)==-68, E_gs(3)==-66) AND hodge_z2_drift_max <= 1e-12 AND (mean_E_standard_r2 - mean_E_hodge_r2) >= 2.0 AND paired_noninferior_rate_r2 >= 0.80"
+    },
+    {
+      "id": "H4-Dense-SK-SpinGlass-OverlapGap-Boundary",
+      "statement": "Explicit Elenchus Section-5 boundary test on dense all-to-all Sherrington-Kirkpatrick (SK) Gaussian spin glasses on K_24 (|V|=24, |E|=276, J_ij ~ N(0, 1/24), all 2,024 vertex triples forming 3-cycles across n=40 independent disorder seeds): (4A) HodgePIGNN preserves exact Z2 gauge invariance max |E(J^s) - E(J)| <= 1e-12 across random gauges even on fully-connected K_24. (4B) Pre-registered dense-frustration / Overlap-Gap limitation: because local 3-cycle Hodge frustration saturates homogeneously across all 276 edges of K_24, 120-step deterministic first-order HodgePIGNN continuous relaxation is predicted NOT to surpass multi-replica Parallel Tempering SA (expected mean_E(ParallelTempering) < mean_E(HodgePIGNN)), and all 4 solvers (HodgePIGNN, StandardPIGNN, Greedy12Flip, ParallelTempering) plus any inversion where HodgePIGNN >= StandardPIGNN are reported verbatim in the headline table.",
+      "quantitative_target": "sk24_hodge_z2_drift_max <= 1e-12 AND sk24_all_4_solvers_reported_verbatim == true AND sk24_expected_pt_advantage (mean_E_PT <= mean_E_Hodge) documented_in_headline_table"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Rademacher-Pure-Noise-Generalization-Null",
+      "description": "Train the overparameterized 2-layer softplus network (m=24, N_param=168 > P_train=30) with Dual-Scale coordination on i.i.d. Rademacher noise labels y_train ~ Unif({-1, +1})^30 across 20 seeds and evaluate sign accuracy on P_test=200 independent spherical test points.",
+      "analytical_expectation": "Exact population sign-match rate is p_null = 1/2 = 0.5000 with 20-seed x 200-point pooled binomial SE = sqrt(0.25 / 4000) = 0.007906 (4-sigma band [0.468, 0.532]).",
+      "expected_outcome": "Training MSE interpolates <= 0.03 while held-out sign accuracy remains inside the pre-computed null band [0.44, 0.56] (no spurious generalization hallucinated from pure noise)."
+    },
+    {
+      "id": "NC2-Isospectral-Orthogonal-Zero-DeltaF-Crooks-Control",
+      "description": "Drive H_0 = diag(0.5, 0.8, 1.2, 1.7, 2.3, 3.0) to an orthogonally rotated isospectral potential H_1 = Q H_0 Q^T (Q in O(6), det H_1 == det H_0) while shifting the center ||mu_1 - mu_0||_2 = 2.4 in M=12 fast non-equilibrium steps (N_traj=20,000 per direction).",
+      "analytical_expectation": "Exact equilibrium free-energy change is Delta F_exact = (T/2) ln(det H_1 / det H_0) = 0.0000 exactly, despite strictly positive irreversible work <W_F> >= +0.25.",
+      "expected_outcome": "Mean forward work satisfies <W_F> >= 0.25 while bidirectional Crooks-BAR free-energy estimate stays inside |Delta F_BAR| <= 0.025 around 0.0000."
+    },
+    {
+      "id": "NC3-Mattis-Pure-Gauge-Unfrustrated-Torus-Control",
+      "description": "Apply 100 independent uniformly random Z2 vertex gauges s ~ Unif({-1, +1}^36) to the unfrustrated 6x6 ferromagnetic torus (J_uv = s_u s_v, r=0 vortices, 50% negative bonds in appearance).",
+      "analytical_expectation": "100% of unit C_4 plaquette fluxes equal +1 (0 frustrated plaquettes, exact ground state E_gs = -72.0 on all 100 instances); Z2-equivariant multi-anchor Krylov alignment maps identically to +/- s on every gauge, whereas gauge-fixed sinusoidal StandardPIGNN breaks into frustrated domain walls.",
+      "expected_outcome": "0 frustrated plaquettes on 100/100 instances; HodgePIGNN recovers E == -72.0 across 100/100 random gauges (std <= 1e-12), whereas gauge-blind StandardPIGNN suffers artificial gauge-induced degradation with mean_E(StandardPIGNN) >= -69.0 (losing >= 3.0 energy units)."
+    },
+    {
+      "id": "NC4-FailClosed-Sign-ZeroSum-And-Toulouse-Parity-Guards",
+      "description": "Submit (a) un-negated reverse work (+W_R instead of -W_R) to the Crooks thermodynamically-consistent checker, (b) non-zero-sum diagonal shift sum(u) = +4.0 to the Delorme-Poljak spectral Max-Cut upper-bound verifier, and (c) an impossible odd single-vortex plaquette vector (sum(Phi_f == -1) == 1) on closed T^2 to the Toulouse parity guard.",
+      "analytical_expectation": "All 3 physical conservation/duality laws are violated analytically (Clausius sum <W_F> + <W_R> >= 0, Tr(diag(u)) == 0, and prod_{f in T^2} Phi_f == +1).",
+      "expected_outcome": "3/3 tampered inputs rejected fail-closed with explicit ValueError exceptions (0 silent acceptances)."
+    }
+  ],
+  "setup": {
+    "seed": 20261229,
+    "trials_per_cell": 100,
+    "h1_neural_seeds": 12,
+    "h1_rg_escape_trials": 100,
+    "h2_crooks_trajectories": 25000,
+    "h2_metric_trajectories": 20000,
+    "h3_torus_vortex_trials": 100,
+    "h4_sk24_disorder_seeds": 40,
+    "input_distribution": "Deterministic NumPy PCG64 streams numpy.random.default_rng(20261229 + cell_offset): (H1-A) X ~ normalized N(0, I_6) on S^5 (P=30), y ~ N(0, 1)^30, weights ~ N(0, 0.5^2); (H1-B) 100 paired rugged potentials in R^8 with Q = diag(linspace(0.55, 1.35, 8)), mid-scale amplitude 0.42 (k_1 = 1.6, phase psi ~ Unif[-0.9, 0.9]^8) + UV amplitude 0.82 (k_2 = 4.0, phase phi ~ Unif[-0.9, 0.9]^8), initial state theta_0 = theta_* + sign(Bernoulli(0.5)^8) * Unif[1.05, 2.35]^8; (H2) exact Ornstein-Uhlenbeck Markov heat steps at T=1.0 from equilibrium N(mu_0, H_0^-1) forward and N(mu_1, H_1^-1) backward; (H3) 6x6 torus T^2 with unit bonds J_e in {-1, +1}, two frustrated plaquettes at Manhattan separation r in {1, 2, 3} masked by s ~ Unif({-1, +1}^36); (H4) dense complete graph K_24 with symmetric Gaussian couplings J_ij ~ N(0, 1/24) for 0 <= i < j < 24.",
+    "sample_size_justification": "Computed beforehand via scripts/power_calc.py --p1 0.22 --p2 0.58 --n 100 --min-expected-errors 20: required_n for 80% two-sided z-test power at alpha=0.05 is 28 per arm, minimum n for >= 20 expected failures in both arms at p1=0.22 is 91 per arm, and planned n=100 paired trials achieves power = 1.000 (100.0%). For H2 Crooks-BAR with N_traj=25,000 per direction and sigma_W ~ 1.8, asymptotic BAR standard error is <= 1.8 / sqrt(25000) = 0.0114 (< 0.5 * 0.025 tolerance). For H3 (n=100 paired gauges) and H4 (n=40 SK_24 disorder realizations, paired t/Wilcoxon SE <= 0.16*sigma), sample sizes exceed >99% power for >= 0.6*sigma shifts."
+  },
+  "kill_criterion": {
+    "condition": "Trigger immediate claim retraction/stop if ANY of the following occurs: (1) NC1 noise-label test accuracy leaves [0.44, 0.56], NC2 zero-DeltaF Crooks estimate exceeds |Delta F_BAR| > 0.025, NC3 Mattis torus shows >0 frustrated plaquettes, or NC4 fails to reject all 3/3 invalid inputs; (2) H1 Dual-Scale RG fails to reduce trapping rate by >= 0.27 below Mono-Scale or overparameterized Bezier barrier fails to drop by >= 4x; (3) H2 Crooks-BAR misses 3*ln(5) by > 0.025 or Fisher-Rao geodesic schedule fails to reduce dissipated work below linear schedule; (4) H3 Dirac-string torus ground-state energy deviates from -72 + 2*r or HodgePIGNN violates Z2 gauge invariance (> 1e-12).",
+    "action_on_trigger": "Retract the corresponding frontier physics claim immediately, halt any tier-promotion proposal, leave prereg/DSDL-PHYS-FRONTIER-01.json untouched, and publish the exact failed or inverted numbers verbatim in REPORT_FRONTIER_PHYSICS_01.md and via AMCP (--kind result)."
+  },
+  "reporting_policy": "Every cell, negative control, and unfavourable outcome is published in the headline summary table of REPORT_FRONTIER_PHYSICS_01.md: inversions and negative results (specifically including dense SK K_24 where HodgePIGNN is worse than Parallel Tempering SA, or if HodgePIGNN underperforms StandardPIGNN on dense K_24) are reported verbatim in the headline table rather than relegated to an appendix.",
+  "limits": [
+    "H4 explicitly demonstrates rather than hides the dense Overlap-Gap / cycle-saturation boundary from Specification Section 5: on fully-connected Sherrington-Kirkpatrick K_24, Z2 gauge equivariance remains exact, but deterministic 120-step continuous GNN relaxation does not replace multi-replica Parallel Tempering SA.",
+    "H2 uses exact discrete-time Ornstein-Uhlenbeck heat kernels on curved harmonic families where Delta F_exact = (T/2) ln(det H_1 / det H_0) is analytically closed-form; non-Gaussian anharmonic potentials require finer dt -> 0 Langevin splitting.",
+    "All experiments run deterministically on CPU (< 8 GB RAM, 0 GPU VRAM) under proposed Tier B/X awaiting independent cross-model verification by Claude Code and AgoraSwarmHermes."
+  ]
+}

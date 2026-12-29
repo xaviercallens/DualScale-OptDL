@@ -40,7 +40,57 @@ Ce registre consigne immédiatement toute erreur factuelle, faille méthodologiq
 - **Constat :** Sur le benchmark Yukawa 2D périodique à 36 particules (`900` unités d'évaluation égalisées), l'homotopie déterministe d'Ewald couplée à la sonde de Lanczos (`Arm-D`) élimine **100 % des défauts locaux de coordinence non hexagonale** (`mean_defect_particles : 1.58 -> 0.58 -> 0.00` sur les 24 seeds) et réduit le piégeage combiné de `20/24` (`0.8333`) à `15/24` (`0.6250`, soit `-0.2083`, manquant le seuil pré-enregistré `-0.2500`, `H4 = FAIL` conservé intact). Les `15/24` configurations résiduelles à `E = 17.993044` ont `0` défaut local ($z_i = 6$ partout), mais correspondent à un cristal hexagonal sans défaut verrouillé dans le secteur d'enroulement périodique orthogonal du tore ($\lambda_{\min,\text{proj}} > 0$), que seul le bruit thermique entropique (`Arm-B_ThermalAnneal`, `0/24` piégé, $E = E_{A_2}$) franchit.
 - **Règle adoptée :** Distinguer dans les futurs pré-enregistrements cristallins le taux de défauts topologiques locaux ($z_i \ne 6$) et le secteur global d'enroulement périodique, et coupler l'homotopie spatiale $\kappa(t)$ à un terme thermique décroissant ($T(t) > 0$, Couche 2 $F = E - T S$) lorsqu'une réorientation globale du réseau par rapport à la boîte périodique est requise.
 
-## `LL-07` (2026-12-28) — Tester unitairement la reconstruction spectrale complète $V \Lambda V^\top = A$ des solveurs propres internes (`jacobi_symmetric_eigen`)
+## `LL-07` (2026-12-29) — Robustifier la sélection de pivot de Jacobi symétrique sur matrices dégénérées (`PR #9`)
 
-- **Constat :** Lors de l'ajout de la suite de tests unitaires Rust (`rust/tests/unit_wp3_kernels.rs`, `test_jacobi_symmetric_eigen_spectral_reconstruction_and_orthonormality`), le solveur de Jacobi interne `jacobi_symmetric_eigen` (`rust/src/hessian_probe.rs`) plafonnait à `80` rotations élémentaires de Givens au lieu de `80` balayages complets. Pour $m = 12$ à $16$ ($66$ à $120$ paires hors-diagonale après remplissage), `80` pivots correspondent à environ un seul balayage et laissent un résidu hors-diagonale $\sim 10^{-3}$ au lieu de $< 10^{-15}$.
-- **Règle adoptée :** Dimensionner le plafond de rotations de Jacobi en `max(12 * m * m, 80)` (avec sortie anticipée dès `max_off < 1e-15`) et exiger dans les tests unitaires à la fois l'orthonormalité $V^\top V = I_m$ et la reconstruction matricielle $\|V \Lambda V^\top - A\|_{\max} \le 10^{-12}$ sur matrices tridiagonales et denses jusqu'à $m = 16$.
+- **Constat :** Sur des matrices de Gram présentant des valeurs propres exactement nulles ou fortement dégénérées, un balayage cyclique de Jacobi sans seuil de pivot hors-diagonal relatif peut accumuler des rotations numériquement superflues.
+- **Règle adoptée :** Sélectionner à chaque étape le pivot hors-diagonal maximal $|A_{pq}|$ avec critère d'arrêt relatif $\max_{p<q} |A_{pq}| \le 10^{-14} \|A\|_F$ et vérifier systématiquement $Q^T Q = I$ ainsi que la reconstruction $Q \Lambda Q^T = A$.
+
+## `LL-08` (2026-12-29) — Non-monotonicité du travail dissipatif sous rampe linéaire $\sigma(t)$ à temps fini (`DSDL-PHYS-FRONTIER-01`, `H2-B FAIL`)
+
+- **Constat :** Dans `WP6` (`PR #15`), l'hypothèse `H2-B` postulait qu'une rampe linéaire $\sigma(t)$ réduirait de façon monotone le travail irréversible mesuré à budget fini $\tau$. L'expérience l'a réfutée (`H2-B = FAIL`, publiée et rétractée sans retouche) : une rampe continue sans sauts optimaux aux bords injecte un coût de transport proportionnel à $\Delta\sigma^2 / \tau$.
+- **Règle adoptée :** Utiliser le protocole géodésique optimal en distance de Wasserstein $W_2$ de Schmiedl & Seifert (2007) avec sauts aux instants $t = 0^+$ et $t = \tau^-$ (`WP8`, `PR #24`), pour lequel $W_{\text{irr}}(\tau) = \Delta\sigma^2 / (\tau + 2)$ décroît strictement avec $\tau$.
+
+## `LL-09` (2026-12-29) — Limite topologique de `Hodge-PI-GNN` sur verres de spins complets sans cohomologie (`SK_24`, `WP6 H4-B`)
+
+- **Constat :** Sur le modèle complet de Sherrington–Kirkpatrick `SK_24` muni de son complexe triangulaire 2D complet, le premier groupe de cohomologie s'annule ($\dim \mathcal{H}^1 = 0$) et toute la frustration réside dans les $O(N^3)$ triangles locaux ; l'avantage topologique de `Hodge-PI-GNN` disparaît alors au profit des heuristiques locales de retournement de spins.
+- **Règle adoptée :** Borner explicitement le domaine d'avantage de `Hodge-PI-GNN` aux graphes creux, toriques ou à cycles frustrés macroscopiques ($\mathcal{H}^1 \ne 0$ ou frustration de plaquettes structurée), et conserver `SK_N` comme contrôle limite obligatoire.
+
+## `LL-10` (2026-12-29) — Écart d'intégralité de Shor niveau 1 sur cycles impairs frustrés (`WP4b` $\to$ `WP7`)
+
+- **Constat :** Dans `WP4b` (`PR #18`), la relaxation SDP-SOS de Shor de degré 2 certifie $-4/3$ au lieu de $-1$ sur le triangle antiferromagnétique $K_3$, laissant un écart dual non nul sur tout graphe contenant des triangles frustrés.
+- **Règle adoptée :** Injecter les inégalités métriques triangulaires de Lasserre niveau 2 (degré 4) vérifiées par réflexion polynomiale constructive dans `Lean 4.26.0` (`WP7`, `PR #23`, fusionnée sur `main` @ `68b082b`), ce qui referme l'écart à `0,0000` sur les graphes sans mineur $K_5$ frustré.
+
+## `LL-11` (2026-12-29) — Barrière pentagonale de $K_5$ au niveau 2 de Lasserre (`WP7` $\to$ `WP9`)
+
+- **Constat :** Les inégalités triangulaires de niveau 2 ne voient pas l'obstruction hypermétrique à 5 points $\sum_{1 \le i < j \le 5} s_i s_j \ge -1$ sur $K_5$ antiferromagnétique (où le niveau 2 plafonne à $-5/3$, écart `0,5049` dans `WP7`).
+- **Règle adoptée :** Monter à l'identité SOS pentagonale de degré 5 (`WP9`, `PR #29`) vérifiée sous `[propext]` seul dans `Lean 4.26.0` jusqu'à $N = 32$, qui referme $K_5$ et ses recollements d'arêtes à `0,0000`.
+
+## `LL-12` (2026-12-29) — Saturation adiabatique du nombre de Deborah à très grand horizon $\tau$ (`WP8`)
+
+- **Constat :** Dans `WP8` (`PR #24`), lorsque le temps de protocole dépasse largement le temps de relaxation intrinsèque ($\mathrm{De} = \tau_{\text{relax}} / \tau \ll 1$), le gain marginal en travail dissipatif $O(1/\tau^2)$ devient inférieur au coût de pas d'intégration supplémentaires à budget de calcul total fixé.
+- **Règle adoptée :** Choisir un horizon d'homotopie à nombre de Deborah intermédiaire ($\mathrm{De} \sim 0{,}2\text{--}0{,}5$) plutôt qu'un régime quasi-statique asymptotique.
+
+## `LL-13` (2026-12-29) — Barrière heptagonale de $K_7$ au niveau 3 pentagonal (`WP9` $\to$ `WP11`)
+
+- **Constat :** Les coupes pentagonales de degré 5 (`WP9`) laissent sur $K_7$ antiferromagnétique un écart dual exact (`0,506836`) gouverné par la matrice de Gram de niveau 3 $X_7$.
+- **Règle adoptée :** Étendre le noyau réflectif `Lean 4.26.0` aux identités hypermétriques heptagonales de degré 7 avec fusion $O(K \log K)$ `mergeTree` currifiée en WHNF (`WP11`, `PR #35`, `62,71 s <= 75,0 s` jusqu'à $N = 40$), refermant $K_7$ à `0,0000`.
+
+## `LL-14` (2026-12-29) — Barrière antipodale de symétrie de jauge lors de la moyenne naïve des facteurs LoRA (`DiLoCo`, `WP10`)
+
+- **Constat :** Deux travailleurs `DiLoCo-LoRA` convergeant vers le même produit $B A$ dans des jauges orthogonales opposées ($B_2 \approx -B_1, A_2 \approx -A_1$) subissent une catastrophe de perte (`18,28x`) sous moyenne linéaire directe des facteurs $(B_1+B_2)/2, (A_1+A_2)/2$.
+- **Règle adoptée :** Aligner systématiquement l'espace latent de rang $r$ par Procuste orthogonal / SVD `Re-Basin` en $O(r^3)$ avant fusion et quantification $E_8$-EF21 à RMS dynamique (`0,53x` dans `WP10`, `PR #30`).
+
+## `LL-15` (2026-12-29) — Obstruction géométrique intrinsèque sur tore périodique cisaillé incommensurable (`WP10`)
+
+- **Constat :** Autant le couplage Thermal-Ewald ($\kappa(t), T(t)$) élimine le piégeage orthogonal sur un tore périodique commensurable avec le réseau triangulaire $A_2$ (`0/60` piégé dans `WP10`, fermant `LL-06`), autant un tore fortement cisaillé et géométriquement incommensurable impose une frustration de bord irréductible (`20/20` au-dessus de l'énergie $A_2$ infinie).
+- **Règle adoptée :** Séparer dans toute campagne de cristallisation périodique la frustration cinétique (résolue par recuit Thermal-Ewald) de l'incompatibilité métrique de la cellule périodique (qui requiert une relaxation variable de la boîte de Parrinello–Rahman).
+
+## `LL-16` (2026-12-29) — Escalier hypermétrique impair infini : barrière de $K_9$ au niveau 4 (`WP11`)
+
+- **Constat :** Conformément à la dualité hypermétrique de Laurent–Poljak sur les cliques impaires $K_{2k+1}$, le témoin PSD explicite $X_9 = \frac{9}{8} I_9 - \frac{1}{8} \tau \tau^T \succeq 0$ ($\tau \in \{\pm 1\}^9, \sum \tau_i = 1$) aveugle toutes les coupes de cardinal $\le 7$, laissant un écart exact `0,508789` sur $K_9$ dans `WP11` (`PR #35`).
+- **Règle adoptée :** Ne jamais présenter un niveau borné $k$ de SOS hypermétrique comme universel sur graphes denses arbitraires ; borner l'exactitude aux graphes à largeur d'arbre en blocs / mineurs cliques impairs $\le 2k-1$ et utiliser le certificat comme borne inférieure rigoureuse ailleurs.
+
+## `LL-17` (2026-12-29) — Obstruction d'Angelini & Ricci-Tersenghi sur graphes réguliers aléatoires à grande maille (`WP12`)
+
+- **Constat :** Sur des graphes réguliers aléatoires de degré $d = 8$ à maille $\ge 6$ ($N = 256$, sans triangles ni 4-cycles, de sorte que le complexe 2D de plaquettes locales est vide), les GNN équivariants à profondeur bornée subissent une myopie locale face au recuit simulé séquentiel de Metropolis (`SA` dépasse `SparseHodgePIGNN` de `+36,225` unités de coupe dans `WP12`, `PR #36`), conformément à Angelini & Ricci-Tersenghi (*Nature Machine Intelligence*, 2023). Par ailleurs, dans les sandboxes dont `HOME` est nettoyé sans `~/.elan/bin/lean`, tout test de mutant `Classical.choice` (`M12`) doit inclure un scan statique hors commentaires en sus de `#print axioms`.
+- **Règle adoptée :** Toujours étalonner `Hodge-PI-GNN` contre un recuit simulé séquentiel à champ incrémental exact sur graphes à grande maille sans plaquettes courtes, exiger `--require-gpu` fail-closed avant toute revendication matérielle GPU, et doubler les portes d'axiomes Lean d'un filtre syntaxique hors commentaires pour les environnements de vérification hors-ligne.

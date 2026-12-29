@@ -1,0 +1,68 @@
+{
+  "id": "DSDL-UC-PUBLIC-01",
+  "project": "DualScale-OptDL",
+  "work_package": "WP5 Public Benchmark Validation (3 Real Public Datasets across Hugging Face, Zenodo, and Stanford Gset)",
+  "version": "1.0.0",
+  "declared": "2026-12-28",
+  "author_t0": "Xavier Callens — SocrateAI Lab (Association Loi 1901)",
+  "governance": "Elenchus v2.0 (X < C < L < B < A; pinned SHA-256 dataset manifest; no pickle deserialization; environment-authenticated HF_TOKEN / ZENODO_TOKEN fetch with public HTTPS fallback; Producer != Verifier)",
+  "tier": "proposed Tier B/X (Tier B for exact rational dual & dyadic OutwardIv certification on real HF BCQS/16 spin-glass instances; Tier X for federated HF optdigits, Zenodo Thomson N=5000 + saddle/jamming benchmarks, and HF BCQS/36 + Stanford Gset G14 benchmarks; awaiting review)",
+  "hypotheses": [
+    {
+      "id": "H1-UC1-HF-Optdigits-Federated",
+      "statement": "On the UCI Optical Recognition of Handwritten Digits public dataset from Hugging Face (mstz/optdigits, 3,823 images of 8x8 pixels across 10 classes: 3,000 train / 223 validation / 600 held-out test) across 5 paired seeds and M=4 federated rank-8 LoRA peers (20 outer sync rounds x 20 local mini-batch steps = 400 steps), DualScale-SVD (sigma: 1.6 -> 0.25) + dynamic E8-EF21 + Local Shapley Ratchet achieves held-out test accuracy >= 0.90, reduces clean-run GGN top curvature lambda_max compared to mono-scale sigma=0, and under 1-of-4 Byzantine sign-flip attack excludes the Byzantine peer on >= 95% of rounds with >= +0.10 higher held-out test accuracy than unratcheted FedAvg LoRA.",
+      "quantitative_target": "mean_test_acc_clean >= 0.90 AND mean_ggn_lambda_max(DualScale) < mean_ggn_lambda_max(MonoScale) AND byzantine_exclusion_rate >= 0.95 AND (mean_test_acc_byz_ratcheted - mean_test_acc_byz_unratcheted) >= 0.10"
+    },
+    {
+      "id": "H2-UC2-Zenodo-Thomson-Sphere",
+      "statement": "(2A) On the published N=5,000 Thomson sphere equilibrium configuration from Zenodo (DOI 10.5281/zenodo.22748040, 5000.txt, 12,497,500 pairwise interactions), chunked float64 Neumaier summation verifies unit-sphere normalization max_i | ||r_i||_2 - 1 | <= 1e-12, per-particle normalized tangential force equilibrium RMS(||g_i^perp||_2)/N <= 1e-5, agreement with the Kuijlaars-Saff (1998) analytical asymptotic formula within relative error <= 1e-4, and catastrophic float32 naive accumulation drift |E_f64_neumaier - E_f32_naive| >= 0.1. (2B) On Cambridge Cluster Database Thomson benchmarks N in {12, 24, 32} initialized at exact unstable symmetry saddles (cuboctahedron / stacked antiprisms / equatorial rings where g^perp == 0 traps pure first-order projected gradient descent), the Tangent-Plane Hessian Lanczos Saddle Probe detects negative Riemannian curvature and converges within 1e-6 of exact global optima (E_12* = 49.1652530579, E_24* = 223.3470740518, E_32* = 412.2612746509). (2C) On short-range screened Yukawa-Thomson jamming on S^2 (N=64, kappa_target=4.5, 12 paired seeds at equal evaluation budget), Dual-Scale Screening Homotopy kappa(t): 0 -> 4.5 + Tangent-Plane Saddle Probe achieves lower mean final energy than Direct kappa=4.5 Quench.",
+      "quantitative_target": "zenodo_5000_rel_err_ks <= 1e-4 AND |E_f64_neumaier - E_f32_naive| >= 0.1 AND saddle_escape_exact_optima == 3/3 (|E - E_N*| <= 1e-6) AND mean_energy_yukawa64(DualScale_Homotopy) < mean_energy_yukawa64(Direct_Quench)"
+    },
+    {
+      "id": "H3-UC3-HF-Ising-And-Gset-MaxCut",
+      "statement": "(3A) Across all 10 real 2D frustrated spin-glass instances N16_seed0..9.txt from Hugging Face SecureFinAI-Lab/Ising_Model_Instances (BCQS/16, |V|=16, |E|=28, dyadic couplings J_e in Z * 2^-7), exact rational frustrated-cycle packing + dyadic RealNVP OutwardIv produces 10/10 VERIFIED certificates (penalty_energy == 0.0) satisfying E_dual <= E_gs_exact <= E_best_spin <= F_var_upper. (3B) Across all 10 real BCQS/36 instances (N36_seed0..9.txt, |V|=36, |E|=66) and the canonical Stanford Gset G14 Max-Cut benchmark (|V|=800, |E|=4,694, literature best-known cut 3,064), Hodge-PI-GNN preserves Z2 spin-gauge invariance within <= 1e-12 across 20 random vertex gauges, achieves lower mean discrete Ising energy on BCQS/36 and larger cut on G14 than matched-parameter gauge-blind Standard PI-GNN, and reaches Cut(G14) / 3064 >= 0.90 (exceeding the 0.87856 Goemans-Williamson ratio), with Greedy (1+2-flip) and Parallel Tempering SA reported side-by-side.",
+      "quantitative_target": "bcqs16_verified == 10/10 AND bcqs36_mean_energy(Hodge_PIGNN) < bcqs36_mean_energy(Standard_PIGNN) AND g14_gauge_drift(Hodge_PIGNN) <= 1e-12 AND g14_cut(Hodge_PIGNN) > g14_cut(Standard_PIGNN) AND g14_cut(Hodge_PIGNN) >= 2758"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Dataset-SHA256-Tamper",
+      "description": "Corrupt 1 byte in a cached public dataset payload and invoke load_verified_dataset().",
+      "expected_outcome": "Fail-closed DatasetIntegrityError raised immediately (0 tampered payloads parsed)"
+    },
+    {
+      "id": "NC2-UC1-Unratcheted-Byzantine-And-MonoScale",
+      "description": "Run Standard FedAvg LoRA without Shapley ratchet under the identical 1-of-4 Byzantine sign-flip stream, and Mono-Scale LoRA (sigma=0) on clean shards.",
+      "expected_outcome": "Unratcheted FedAvg suffers >= 10 percentage-point accuracy degradation vs Shapley-ratcheted DualScale; Mono-Scale exhibits higher GGN lambda_max curvature than DualScale"
+    },
+    {
+      "id": "NC3-UC2-FirstOrder-Saddle-Stagnation",
+      "description": "Run pure first-order Riemannian projected gradient descent (no Hessian Lanczos saddle probe) from the exact N in {12, 24, 32} symmetric saddle configurations at matched iteration budget.",
+      "expected_outcome": "First-order projected gradient descent remains trapped at the unstable saddle (|E - E_N*| > 0.1 on 3/3 sizes) where g^perp == 0"
+    },
+    {
+      "id": "NC4-UC3-Adversarial-Certs-And-GaugeBlind-G14",
+      "description": "Submit all 10 adversarial corruptions of real Hugging Face BCQS/16_seed0 certificate to verify_dual_certificate(), and evaluate Standard PI-GNN across 20 random Z2 gauge transformations of BCQS/36 and Gset G14.",
+      "expected_outcome": "10/10 corrupted BCQS/16 certificates rejected with status=='UNVERIFIED' and penalty_energy==1e6; Standard PI-GNN exhibits Z2 gauge energy/cut spread > 1e-2"
+    }
+  ],
+  "setup": {
+    "seed": 20261228,
+    "uc1_seeds": 5,
+    "uc2_yukawa_seeds": 12,
+    "uc3_bcqs16_instances": 10,
+    "uc3_bcqs36_instances": 10,
+    "uc3_gauge_trials": 20,
+    "input_distribution": "23 pinned plain-text public files fetched over HTTPS (using $HF_TOKEN Bearer header on huggingface.co and $ZENODO_TOKEN Bearer header on zenodo.org when set, with public HTTPS fallback and mandatory SHA-256 check): (1) Hugging Face mstz/optdigits/resolve/main/optdigits.data (563,639 B, sha256=e1b683cc211604fe8fd8c4417e6a69f31380e0c61d4af22e93cc21e9257ffedd; rows 0..2999 train split across 3 honest shards of 1,000 rows, rows 3000..3222 validation/calibration, rows 3223..3822 held-out test); (2) Zenodo record 22748040 files/5000.txt/content (357,499 B, sha256=efa3ea70df74888aa1b276291f67990b78016bc1fb9d759cf773bd9b3a8ba448; 5,000 unit-sphere triples) plus deterministic symmetry saddles for N in {12, 24, 32} and 12 seeded spherical polar-cap initializations for N=64 Yukawa-Thomson (default_rng(20261228 + s)); (3) Hugging Face SecureFinAI-Lab/Ising_Model_Instances data/2D/Classic/BCQS/16/N16_seed0..9.txt (10 files, pinned SHA-256 in dataset_loader.py) and BCQS/36/N36_seed0..9.txt (10 files, pinned SHA-256 in dataset_loader.py); (4) Stanford Gset https://web.stanford.edu/~yyye/yyye/Gset/G14 (43,043 B, sha256=dc769b978a40d458f693d5bd2cf8b8cceabd430b8e976204746696179c3d5945; 800 vertices, 4,694 edges mapped to antiferromagnetic Ising J_e = -1.0).",
+    "sample_size_justification": "UC1 evaluates 600 held-out real digits across 5 paired seeds (SE of a 0.92 accuracy proportion on n=600 is sqrt(0.92*0.08/600)=0.011, giving >8 sigma separation for the >=0.10 Byzantine ratchet margin across 5x20=100 rounds). UC2 evaluates all 12,497,500 pairs of the published N=5,000 Zenodo configuration deterministically, 3 exact global optima (N=12,24,32), and 12 paired seeds on N=64 Yukawa-Thomson (paired sign test sensitivity 2^-11 < 0.001 for consistent ordering). UC3 evaluates 100% of the 10 published BCQS/16 and 10 published BCQS/36 seeds (20 real instances total) plus the canonical 800-vertex, 4,694-edge Gset G14 benchmark across 20 random Z2 gauges."
+  },
+  "kill_criterion": {
+    "condition": "Any pinned dataset SHA-256 verification fails or tamper test is bypassed; OR UC1 DualScale+Shapley accuracy < 0.90 or fails to beat unratcheted FedAvg under Byzantine attack; OR UC2 Zenodo N=5,000 deviates from unit sphere / force equilibrium / Kuijlaars-Saff asymptotics or fails to escape N in {12, 24, 32} saddles; OR UC3 produces < 10/10 VERIFIED BCQS/16 brackets, accepts any corrupted certificate, violates Z2 gauge invariance (> 1e-10), or underperforms gauge-blind Standard PI-GNN on BCQS/36 or Gset G14.",
+    "action_on_trigger": "Report every failed or inverted metric verbatim in REPORT_PUBLIC_USE_CASES.md without editing prereg/DSDL-UC-PUBLIC-01.json, and record the root cause in the experimental post-mortem."
+  },
+  "reporting_policy": "All arms — including classical Greedy (1+2-flip) and Parallel Tempering SA on BCQS/36 and Gset G14 (where local search / PT reaches closer to the 3,064 best-known G14 cut than 120-step first-order GNN relaxation) and Thermal Anneal on Yukawa-Thomson — are reported side-by-side in the headline tables.",
+  "limits": [
+    "Consistent with Angelini & Ricci-Tersenghi (2023), classical Greedy (1+2-flip) and Parallel Tempering SA typically achieve higher raw cuts on Gset G14 (approaching 3,030-3,060 / 3,064) than a 120-iteration continuous GNN relaxation; UC3 specifically tests Z2 gauge invariance, superiority of Hodge-PI-GNN over gauge-blind Standard PI-GNN at matched neural budget, and exact two-sided dual certification on BCQS/16.",
+    "Exact exhaustive ground-state comparison and OutwardIv RealNVP certification are restricted to BCQS/16 (|V|=16); larger graphs (BCQS/36, Gset G14) are evaluated as Tier X empirical benchmarks."
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "DSDL-WP4B-LEANFLOW-01",
+  "project": "DualScale-OptDL",
+  "work_package": "WP4b Certified Rational SDP-SOS -> Lean 4.26.0 Kernel Sentinel Bridge & Dyadic RealNVP Two-Sided Bracket",
+  "version": "1.0.0",
+  "declared": "2026-12-29 (committed and git-tagged prereg/DSDL-WP4B-LEANFLOW-01 strictly before writing any WP4b bridge code)",
+  "author_t0": "Xavier Callens — SocrateAI Lab (Association Loi 1901)",
+  "governance": "Elenchus v2.0 (X < C < L < B < A; two-oracle LeanFlow agreement: exact Python Fraction LDL^T oracle + Lean 4.26.0 kernel with cryptographic sentinel #print axioms; Producer != Verifier)",
+  "tier": "proposed Tier A-arith/B (Tier A-arith for Lean 4.26.0 kernel-checked rational SDP-SOS lower-bound theorems on stated instances; Tier B for OutwardIv dyadic RealNVP variational upper bounds and exact Fraction LDL^T oracle; awaiting review)",
+  "hypotheses": [
+    {
+      "id": "H1-Rational-SDP-SOS-Tightness-And-TwoSided-Bracket",
+      "statement": "Across n=100 paired overlapping-cycle frustrated spin-glass instances (25 frustrated K_5, 25 frustrated K_6, 25 chorded Mobius-8, and 25 generalized Petersen-10 dyadic instances with J_e in {-1, -3/4, -1/2, +1/2, +3/4, +1} masked under random Z2 vertex gauges), exact Python Fraction LDL^T decomposition of shifted SDP dual matrices S = diag(gamma) - (1/2)*J_sym produces 100/100 algebraically exact SOS certificates satisfying E_SDP_SOS <= E_gs_exact <= E_Hodge <= F_RealNVP_hi, achieves mean dual tightening mean(E_SDP_SOS - E_cycle_packing) >= +0.80 energy units over greedy edge-disjoint frustrated-cycle packing, and reduces the gap-closure failure rate (closing < 72% of true frustration excess E_gs_exact - (-sum |J_e|)) from p_fail_cycle >= 0.60 down to p_fail_sdp <= 0.25 (paired reduction >= 0.35).",
+      "quantitative_target": "valid_two_sided_brackets == 100/100 AND mean_sdp_over_cycle_gain >= 0.80 AND p_fail_sdp <= 0.25 AND p_fail_cycle >= 0.60 AND (p_fail_cycle - p_fail_sdp) >= 0.35"
+    },
+    {
+      "id": "H2-Lean4-Kernel-And-Cryptographic-Sentinel-Axiom-Audit",
+      "statement": "Across all 6 stratified canonical frustrated benchmarks (antiferromagnetic K_3, C_5, K_5, K_6, chorded Mobius_8, and Petersen_10 snark), standalone zero-dependency Lean 4.26.0 Rat SOS modules rendered by the WP4b emitter compile with rc == 0, emit the per-run random LEANFLOW_AUDIT_SENTINEL_<hex> token exactly once after #print axioms, depend exclusively on standard whitelist axioms <= {propext, Classical.choice, Quot.sound} (0 sorryAx, 0 native_decide, 0 custom axioms), and achieve 6/6 exact agreement with the independent Python Fraction LDL^T polynomial identity oracle.",
+      "quantitative_target": "lean4_kernel_verified == 6/6 AND custom_or_sorry_axioms == 0 AND oracle_disagreements == 0"
+    },
+    {
+      "id": "H3-Explicit-GoemansWilliamson-Snark-Integrality-Gap-Boundary",
+      "statement": "Explicit Elenchus boundary test on non-bipartite odd-cycle and cubic snark graphs (antiferromagnetic K_3, C_5, K_5, and Petersen_10): even at the exact semidefinite dual optimum, vector-vs-spin relaxation exhibits a strict integrality gap (E_gs_exact - E_SDP_SOS) >= 0.45 on all 4 canonical frustrated structures (analytical gaps: 0.50 on K_3, >= 0.50 on K_5, >= 0.95 on Petersen_10), reported verbatim in the headline table to separate certified dual lower bounds from exact NP-hard ground-state equality.",
+      "quantitative_target": "min_integrality_gap_k3_c5_k5_petersen >= 0.45 AND all_4_integrality_gaps_reported_in_headline_table == true"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Unfrustrated-Bipartite-Mattis-ZeroGap-Control",
+      "description": "Evaluate the rational SDP-SOS + RealNVP bridge across 20 unfrustrated bipartite graphs (P_8, C_8, K_{3,3}, and 2x4 grid) scrambled under random Z2 vertex gauges J_uv = s_u s_v |J_uv|.",
+      "analytical_expectation": "Exact ground-state energy equals -sum_e |J_e| (0.0000 frustration excess), and exact SDP dual optimum equals -sum_e |J_e| with 0 integrality gap (differing only by the positive rational Cholesky pivot clearance <= 0.05).",
+      "expected_outcome": "20/20 verified brackets with 0.0000 true frustration excess and (E_gs_exact - E_SDP_SOS) <= 0.05."
+    },
+    {
+      "id": "NC2-Six-Algebraic-And-Interval-Certificate-Corruptions",
+      "description": "Submit 6 adversarial algebraic/interval mutations to verify_wp4b_bracket(): (M1) E_dual inflated by +1/512 above -Tr(S), (M2) negative LDL^T pivot d_k < 0, (M3) off-diagonal S_uv != -(1/2)*J_uv, (M4) inverted OutwardIv [hi, lo], (M5) variational upper bound F_hi < E_best_spin, and (M6) non-dyadic RealNVP weight drift (+1e-9).",
+      "analytical_expectation": "100% (6/6) violate exact Fraction polynomial identity or outward interval inclusion.",
+      "expected_outcome": "6/6 rejected fail-closed with verified == False and penalty_energy == 1000000.0."
+    },
+    {
+      "id": "NC3-Six-Lean4-Proof-Axiom-And-Sentinel-Spoofing-Attacks",
+      "description": "Submit 6 adversarial Lean 4 source/output corruptions to the LeanFlow static & sentinel auditor: (M7) sorry tactic, (M8) user axiom cheat, (M9) native_decide / Lean.ofReduceBool, (M10) Wind-Egg vacuous 'def ... : Prop := True', (M11) '#exit' truncating execution before appended '#print axioms', and (M12) forged '#eval IO.println' printing a duplicate fake axiom report.",
+      "analytical_expectation": "Static AST comment-stripped scanner and LeanFlow single-report + trailing-sentinel parser detect all 6/6 proof/audit bypass attempts.",
+      "expected_outcome": "6/6 rejected fail-closed with verified == False (0 spoofed certificates accepted)."
+    },
+    {
+      "id": "NC4-TwoOracle-Disagreement-FailClosed-Guard",
+      "description": "Simulate a rendering/translator discrepancy where the Lean verdict claims 'ok' on a false statement that the exact Python Fraction LDL^T oracle evaluates to False (and vice versa).",
+      "analytical_expectation": "Per LeanFlow two-oracle rule, any mismatch lean_ok != fraction_oracle_ok must fail closed with code == 'oracle-disagreement'.",
+      "expected_outcome": "Both disagreement directions return status == 'error', code == 'oracle-disagreement', and verified == False."
+    }
+  ],
+  "setup": {
+    "seed": 20261230,
+    "trials_per_cell": 100,
+    "h1_overlapping_instances": 100,
+    "h2_lean_kernel_instances": 6,
+    "nc1_bipartite_instances": 20,
+    "nc2_nc3_adversarial_mutants": 12,
+    "input_distribution": "Deterministic NumPy PCG64 stream numpy.random.default_rng(20261230 + idx): 4 equal strata of 25 instances each (K_5 N=5 |E|=10, K_6 N=6 |E|=15, Mobius_8 + 4 frustration chords N=8 |E|=16, and Petersen_10 N=10 |E|=15) with antiferromagnetic base couplings perturbed by dyadic magnitudes |J_e| ~ Unif({1/2, 3/4, 1}) and masked by random Z2 vertex gauges s ~ Unif({-1, +1}^N).",
+    "sample_size_justification": "Computed beforehand via scripts/power_calc.py --p1 0.20 --p2 0.75 --n 100 --min-expected-errors 20: required_n for 80% two-sided z-test power at alpha=0.05 is 12 per arm, minimum n for >= 20 expected failures at p1=0.20 is 100 per arm, and planned n=100 paired instances achieves power = 1.000 (100.0%)."
+  },
+  "kill_criterion": {
+    "condition": "Retract the WP4b LeanFlow SDP-SOS bridge claim immediately and halt tier-promotion review if ANY of the following occurs: (1) any of the 12 adversarial mutants (M1..M12) or two-oracle disagreement controls is accepted; (2) any of the 100 rational LDL^T SOS lower bounds exceeds E_gs_exact or disagrees between Lean 4.26.0 and the exact Fraction oracle; (3) any of the 6 canonical Lean 4.26.0 certificates fails kernel compilation or depends on sorryAx, native_decide, or custom axioms; or (4) rational SDP-SOS fails to reduce gap-closure failure rate by >= 0.35 below greedy edge-disjoint cycle packing.",
+    "action_on_trigger": "Retract the affected WP4b claim immediately, leave prereg/DSDL-WP4B-LEANFLOW-01.json unedited, and publish all failed or inverted metrics verbatim in REPORT_WP4B_LEANFLOW_01.md and via AMCP (--kind result)."
+  },
+  "reporting_policy": "All 4 graph strata, all 12 adversarial mutants, unfrustrated bipartite controls, and all unfavourable outcomes (inversions / negative results, as well as the irreducible Goemans-Williamson / Petersen snark SDP integrality gap E_gs - E_SDP_SOS > 0) are published directly in the headline table of REPORT_WP4B_LEANFLOW_01.md.",
+  "limits": [
+    "Tier A-arith covers the universally quantified rational polynomial inequality E(s; J) >= E_SDP_SOS over s_i^2 = 1 for each stated instance; it does not eliminate the NP-hard Goemans-Williamson SDP integrality gap documented in H3.",
+    "Standalone Lean 4.26.0 grind compilation scales polynomially for small-to-medium dense/cubic certificates (N <= 12 in < 35 s without external imports); scaling to N >= 100 requires compiled reflective ring checkers in Lean 4.",
+    "In network-isolated Python sandboxes without an installed elan/lean binary on PATH, the exact Python Fraction LDL^T SOS oracle, static Wind-Egg/sentinel parser, OutwardIv RealNVP verifier, and 12/12 mutant tests run 100% offline while flagging lean_kernel_executed=False rather than spoofing a kernel run."
+  ]
+}

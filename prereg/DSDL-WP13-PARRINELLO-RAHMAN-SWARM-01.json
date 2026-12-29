@@ -1,0 +1,55 @@
+{
+  "id": "DSDL-WP13-PARRINELLO-RAHMAN-SWARM-01",
+  "title": "WP13 — Dual-Scale U-Bowl Parrinello-Rahman Variable-Cell Periodic Jamming (Closing LL-15 & Loeschian Law LL-18) and Permutation-Equivariant K=8 Spectral-Medoid DiLoCo-LoRA Re-Basin",
+  "declared": "2026-12-29T21:55:00Z",
+  "tier": "proposed Tier B/X (awaiting cross-model Claude Code V2 review)",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "Closing LL-15 via Area-Preserving Dual-Scale Parrinello-Rahman + SL(2,Z) Variable-Cell Thermal-Ewald on N=36 Sheared Periodic Tori: Across 20 randomized strongly sheared/anisotropic 2D periodic Yukawa boxes at fixed A2 density (N = 36, det(L) = 18 * sqrt(3), kappa = 2.0, initial U_DS(G) = tr(G) + tr(G^-1) in [5.4, 9.5]) under matched 650 force/stress evaluations, Dual-Scale U-Bowl regularized Parrinello-Rahman variable-cell Thermal-Ewald + Lagrange-Gauss SL(2,Z) reduction lowers glassy/geometric trapping (defect particles > 0 or energy excess > 1.5e-3 per cell above E_A2 = 17.872664680951) from >= 0.85 under fixed-cell Thermal-Ewald down to <= 0.15, while maintaining SL(2,Z)-reduced cell metric within 4.0 <= U_DS(G) <= 4.75."
+    },
+    {
+      "id": "H2",
+      "claim": "Loeschian Arithmetic Commensurability Law on 2D Periodic Tori (LL-18: Chiral Prime N=37 = 3^2 + 3*4 + 4^2 vs Non-Loeschian N=35 = 5*7): Under the same 650-evaluation variable-cell Dual-Scale Parrinello-Rahman protocol with 2D U-Bowl aspect guard U_DS(G_reduced) <= 6.5 (preventing degenerate 1D strip collapse), chiral Loeschian prime N = 37 spontaneously discovers the twisted (3,4) equilateral A2 supercell with defect-free hexagonal coordination (z_i = 6 for all 37 particles) on >= 0.80 (16/20) of runs, whereas non-Loeschian N = 35 (where a^2 + a*b + b^2 = 35 has 0 integer solutions) exhibits persistent topological disclination defects (defect_particles >= 2) on 1.00 (20/20) of runs and mean per-particle energy strictly exceeding N=37 by >= 0.0025."
+    },
+    {
+      "id": "H3",
+      "claim": "Permutation-Equivariant K=8 Haar-O(8) Federated DiLoCo-LoRA Spectral-Medoid Generalized Procrustes Re-Basin under Corrupted Worker-0 Attack: Across 40 paired 8-worker federated trials (d = 16, rank r = 8, independent random improper orthogonal gauges Q_k in O(8) with det(Q_k) in {-1, +1}, and worker k = 0 corrupted with adversarial sign-flipped gradients on 20/40 trials), naive unaligned factor averaging incurs mean merge barrier ratio >= 4.0x, Anchor-0 Re-Basin fails (validation MSE > 0.25) on >= 0.75 of corrupted-worker-0 trials, whereas Spectral-Medoid Generalized Procrustes Re-Basin + WP2 Shapley-Energy + Dynamic-RMS E8-EF21 achieves <= 0.10 failure rate overall, assigns <= 0.02 weight to the corrupted worker on >= 18/20 attacked trials, and exhibits <= 1e-12 worker-permutation drift."
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1",
+      "description": "WP1 Dual-Scale U-Bowl Floor & Unimodular Identity Check: Evaluate U_DS(G) = tr(G) + tr(G^-1) across 200 random 2x2 positive-definite unimodular cell metrics (det(G) = 1) and after Lagrange-Gauss SL(2,Z) reduction.",
+      "expected_outcome": "Every metric satisfies U_DS(G) >= 4.0 - 1e-12 (attaining 4.000000000000 at G = I_2 and 8/sqrt(3) = 4.618802153517 at the 60-degree rhombic A2 cell), and SL(2,Z) reduction preserves det(L) to <= 1e-12 and exact periodic minimum-image Yukawa energy on well-conditioned cells to <= 1e-11."
+    },
+    {
+      "id": "NC2",
+      "description": "Unregularized / Unreduced Variable-Cell Shear Drift Ablation: Run variable-cell stress descent on 12 sheared boxes with U-Bowl regularization disabled and SL(2,Z) basis reduction disabled under anisotropic shear perturbation.",
+      "expected_outcome": "Confirm that removing SL(2,Z) reduction allows raw basis metric U_DS(L^T L / V_0) to exceed the 4.75 reduced fundamental-domain bound (mean raw U_DS >= 5.5), validating the necessity of modular SL(2,Z) + U-Bowl control."
+    },
+    {
+      "id": "NC3",
+      "description": "Exact Worker-Permutation Equivariance & Homogeneous-Swarm Identity Control on K=8 Consensus Re-Basin: Randomly permute the 8 worker indices pi in S_8 across 16 corrupted-worker-0 trials and test 8 identical noiseless workers.",
+      "expected_outcome": "Spectral-Medoid Consensus Re-Basin merged product B_merged @ A_merged varies by <= 1e-11 in Frobenius norm under arbitrary S_8 worker permutation (whereas Anchor-0 Re-Basin shifts by >= 0.25 when the corrupted worker moves into/out of slot 0), and homogeneous noiseless merge has barrier ratio 1.000000 +/- 1e-9."
+    },
+    {
+      "id": "NC4",
+      "description": "Fail-Closed Area-Conservation, Compute-Budget & Degenerate-Cell Mutants: Inject 6 corrupted variable-cell / telemetry states (det(L) area drift > 1e-6, negative metric determinant, U_DS < 4.0 spoof, evaluation count 651 > 650 budget, zero-Joule counter, and non-orthogonal Procrustes transform R^T R != I).",
+      "expected_outcome": "6/6 corrupted mutants are rejected fail-closed."
+    }
+  ],
+  "setup": {
+    "seed": 20261239,
+    "input_distribution": "Periodic 2D Yukawa potential V(r) = exp(-kappa r)/r (kappa = 2.0, cutoff r_c = 4.6) at fixed A2 atomic area sqrt(3)/2 per particle for N in {35, 36, 37} with initial cell matrices L_0 = sqrt(V_0) * [[alpha, gamma], [0, 1/alpha]] (alpha ~ Uniform(1.18, 1.48), gamma ~ Uniform(0.28, 0.62)); K = 8 federated rank-8 LoRA adapters (16x8 and 8x16) under Haar O(8) random gauges and 1 adversarial sign-flipped high-Joule worker on 50% of trials.",
+    "sample_size_justification": "n = 20 independent sheared seeds per particle number N in {35, 36, 37} (60 variable-cell crystal relaxations total) provides > 99% exact binomial power at alpha = 0.01 to separate <= 0.15 from >= 0.85 trapping (H1) and 0.00 vs >= 0.80 defect-free crystallization between non-Loeschian N=35 and Loeschian prime N=37 (H2); n = 40 paired 8-worker federated trials (20 clean, 20 worker-0 attacked) gives > 99% power on paired Wilcoxon/sign tests at alpha = 0.01 (H3)."
+  },
+  "kill_criterion": {
+    "condition": "Kill WP13 claim if Dual-Scale Parrinello-Rahman + SL(2,Z) fails to lower N=36 sheared-torus trapping below 0.35 at matched 650-eval budget, OR if non-Loeschian N=35 unexpectedly achieves 0 coordination defects inside U_DS <= 6.5 (which would refute arithmetic obstruction LL-18), OR if Spectral-Medoid K=8 Re-Basin fails to beat Anchor-0 Re-Basin under corrupted worker 0, OR if any of the 6 fail-closed mutants in NC4 survives."
+  },
+  "limits": [
+    "2D constant-area (NVE/NAT) classical Yukawa torus relaxation at N in {35, 36, 37} does not establish 3D NPT polymorphic phase diagrams or unconditional 2D universal optimality beyond Montgomery (1988) lattice optimality [Tier A-cond].",
+    "Loeschian arithmetic obstruction (a^2 + a*b + b^2 != N, e.g. N = 35) applies to single-crystal equilateral A2 tilings of a flat 2D torus under bounded aspect ratio (U_DS <= 6.5); curved manifolds (such as S^2 Thomson shells, where Euler characteristic chi = 2 forces 12 pentagonal disclinations for all N) obey distinct topological Gauss-Bonnet rules.",
+    "CPU-only deterministic NumPy execution (0 MiB GPU VRAM); real multi-GPU DiLoCo wall-clock communication speedup requires dedicated hardware runs."
+  ]
+}

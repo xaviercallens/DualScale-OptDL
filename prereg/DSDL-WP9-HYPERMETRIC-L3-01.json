@@ -1,0 +1,69 @@
+{
+  "id": "DSDL-WP9-HYPERMETRIC-L3-01",
+  "title": "Level-3 Pentagonal-Hypermetric Degree-5 Rational SOS & Constructive Lean 4.26.0 Reflective Kernel up to N = 32 (Closing LL-11 & Proving K7 Level-3 Barrier)",
+  "declared": "2026-12-29T10:58:00Z",
+  "tier": "proposed Tier A-arith + Tier B (awaiting cross-model Claude Code V2 verification and owner review)",
+  "hypotheses": [
+    {
+      "id": "H1-Level3-Pentagonal-Hypermetric-SOS-Dominance-N16-to-N32",
+      "statement": "Across 100 paired non-planar frustrated Ising instances up to N = 32 (4 equal strata of 25 instances: K5_Bridge_16 N=16, K5_Chain_24 N=24, K5_Star_28 N=28, and K5_K7_Hybrid_32 N=32 under random Z2 vertex gauges, dyadic block couplings, and disjoint matching boosts), the unified rational Level-3 pentagonal-hypermetric + virtual-chord triangle-parity + Shor LDL^T sum-of-squares dual lower bound — implementing the exact 2-square degree-5 identity 2 + sum_{0<=a<b<=4} tau_a tau_b s_{i_a} s_{i_b} = (1/4)(e1_tilde - e5_tilde)^2 + (1/32)(e1_tilde + e3_tilde + e5_tilde)^2 mod (s_i^2 = 1) — pairs with OutwardIv DyadicRealNVP upper bounds to produce 100/100 valid brackets E_l3_sos <= E_gs_exact <= E_best_spin <= F_var_upper, dominates Level-2 (triangle-parity + Shor SDP-SOS) within rational pivot clearance 0.05 on 100/100 instances, achieves mean dual tightening (E_l3_sos - E_l2_sos) >= 1.20 energy units, and reduces near-exact certification failure rate ((E_gs_exact - E_sos) > 0.15) from p_fail_l2 >= 0.78 to p_fail_l3 <= 0.38 (difference >= 0.40).",
+      "quantitative_target": "valid_two_sided_brackets == 100/100 AND dominance_over_l2_count == 100/100 AND mean_l3_over_l2_gain >= 1.20 AND p_fail_l3 <= 0.38 AND p_fail_l2 >= 0.78 AND (p_fail_l2 - p_fail_l3) >= 0.40"
+    },
+    {
+      "id": "H2-Constructive-Reflective-Lean4-Degree5-Kernel-Up-To-N32",
+      "statement": "Across 7 canonical and scaled non-planar K_5-containing frustrated Ising benchmarks (antiferromagnetic K_5 N=5, edge-pasted double clique K5_EdgePaste_8 N=8, K5_TwoBlock_10 N=10, K5_Bridge_16 N=16, K5_Chain_24 N=24, K5_Star_28 N=28, and K5_SixBlock_32 N=32), standalone Lean 4.26.0 modules embedding the constructive pure-Bool reflective multilinear polynomial ring normalizer modulo s_i^2 = 1 compile degree-5 hypermetric + degree-3 parity + degree-1 Shor certificates by kernel reduction (rfl on checkSOSCert = true) in <= 28.0 seconds total without external dependencies, emit the per-run random LEANFLOW_AUDIT_SENTINEL_<hex> token once after #print axioms, depend only on constructive core axioms <= {propext, Quot.sound} without Classical.choice (0 Classical.choice, 0 sorryAx, 0 Lean.ofReduceBool, 0 custom axioms), and achieve 7/7 exact agreement with the independent Python Fraction multilinear SOS oracle.",
+      "quantitative_target": "lean4_reflective_verified == 7/7 AND classical_choice_count == 0 AND custom_or_sorry_axioms == 0 AND oracle_disagreements == 0"
+    },
+    {
+      "id": "H3-LL11-K5-Hypermetric-Closure-And-K7-Heptagonal-Level3-Boundary",
+      "statement": "Resolves LL-11 while delineating the exact Level-3 vs Level-4 Elenchus hierarchy boundary: (a) the 2-square degree-5 pentagonal hypermetric SOS closes 100% of the Level-2 integrality gap on antiferromagnetic K_5 and edge-pasted K5_EdgePaste_8 (residual gap (E_gs_exact - E_l3_sos) <= 0.02 where Level-2 triangle+Shor SOS leaves gaps >= 0.48 and >= 0.96 respectively); whereas (b) on symmetric antiferromagnetic K_7 (E_gs_exact = -3.0), the PSD elliptope matrix X = (7/6) I_7 - (1/6) tau tau^T >= 0 satisfies every signed triangle inequality (>= +1/2 > 0) and every signed 5-clique pentagonal hypermetric inequality (>= +1/3 > 0) strictly, trapping any nonnegative combination of Shor degree-1, triangle degree-3, and 5-clique degree-5 squares at <= -3.0 - (1/2) and leaving an irreducible heptagonal gap (E_gs_exact - E_l3_sos) >= 0.48 reported verbatim in the headline table.",
+      "quantitative_target": "max_gap_k5_and_edgepaste8 <= 0.02 AND k7_heptagonal_l3_gap >= 0.48 AND headline_table_reports_k7_boundary == true"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Unfrustrated-Mattis-CliqueTree-N32-ZeroHypermetric-Control",
+      "description": "Evaluate the unified Level-3 pentagonal-hypermetric + triangle-parity + Shor reflective SOS bridge across 20 unfrustrated Mattis-gauged K_5/K_7 clique-tree instances at N = 32 (|E| = 88, J_ij = +m_e tau_i tau_j with ferromagnetic pre-gauge signs masked by random Z2 vertex gauges tau in {-1, +1}^32 and dyadic magnitudes m_e in {3/4, 7/8, 1}).",
+      "analytical_expectation": "Zero frustrated 5-cliques or frustrated triangles are activated (active_pentagonal_weight == 0.0 and active_triangle_weight == 0.0), exact ground-state energy equals -sum_e |J_e|, and Shor rational LDL^T SOS alone certifies E_gs_exact within pivot clearance <= 0.04.",
+      "expected_outcome": "20/20 verified brackets with active_pentagonal_weight == 0.0 AND active_triangle_weight == 0.0 AND (E_gs_exact - E_l3_sos) <= 0.04."
+    },
+    {
+      "id": "NC2-Six-Degree5-Hypermetric-And-Interval-Algebraic-Corruptions",
+      "description": "Submit 6 adversarial multilinear/interval certificate corruptions to verify_wp9_l3_bracket(): (M1) flipped degree-5 quintic parity sign (+e5_tilde instead of -e5_tilde in (e1_tilde - e5_tilde)^2 creating spurious degree-4 cross-terms), (M2) corrupted cubic elementary symmetric coefficient in (e1_tilde + e3_tilde + e5_tilde)^2, (M3) negative 5-clique hypermetric weight nu_q < 0, (M4) negative Shor or triangle weight w_r < 0, (M5) claimed E_num inflated by +1 above integer-scaled identity, and (M6) OutwardIv RealNVP upper bound F_hi < E_best_spin.",
+      "analytical_expectation": "100% (6/6) fail exact multilinear polynomial reduction modulo s_i^2 = 1 (up to degree 10 before multilinear collapse) or fail interval bracket ordering.",
+      "expected_outcome": "6/6 rejected fail-closed with verified == False and penalty_energy == 1000000.0."
+    },
+    {
+      "id": "NC3-Six-Reflective-Lean4-And-ClassicalChoice-Audit-Corruptions",
+      "description": "Submit 6 adversarial Lean 4 reflective checker / axiom / sentinel corruptions to the constructive LeanFlow auditor: (M7) sorry token, (M8) user axiom declaration, (M9) native_decide / Lean.ofReduceBool, (M10) Wind-Egg vacuous theorem ': True :=', (M11) '#exit' truncating output prior to trailing sentinel, and (M12) silent Classical.choice axiom injection rejected by the strict constructive axiom filter.",
+      "analytical_expectation": "Static comment-stripped AST scanner, single-report trailing-sentinel parser, and constructive {propext, Quot.sound}-only axiom check reject 6/6 attacks.",
+      "expected_outcome": "6/6 rejected fail-closed with verified == False."
+    },
+    {
+      "id": "NC4-Exact-CliqueTree-DP-vs-BruteForce-And-TwoOracle-Disagreement-Control",
+      "description": "(a) Cross-check the exact block-tree dynamic programming ground-state solver against exhaustive 2^16 = 65536 spin enumeration across 12 random gauged non-planar K5_Bridge_16 instances (N = 16, |E| = 33); (b) inject bidirectional disagreements between the Lean reflective verdict and the Python Fraction multilinear normalizer.",
+      "analytical_expectation": "0.0 exact energy discrepancy between block-tree DP and exhaustive 2^16 enumeration on all 12 instances, and both oracle mismatch directions fail closed with code == 'oracle-disagreement'.",
+      "expected_outcome": "max_dp_vs_bruteforce_abs_err == 0.0 AND 2/2 oracle disagreements rejected fail-closed."
+    }
+  ],
+  "setup": {
+    "seed": 20261233,
+    "trials_per_cell": 100,
+    "h1_scaled_instances": 100,
+    "h2_lean_reflective_instances": 7,
+    "nc1_mattis_instances": 20,
+    "nc2_nc3_adversarial_mutants": 12,
+    "input_distribution": "Deterministic NumPy PCG64 stream numpy.random.default_rng(20261233 + idx): 4 equal strata of 25 non-planar frustrated Ising instances each up to N = 32 — Stratum 1 (K5_Bridge_16: 3 antiferromagnetic K_5 cliques + 3 bridge edges, N=16, |E|=33), Stratum 2 (K5_Chain_24: 4 K_5 cliques + 1 frustrated C_4^- plaquette + 4 bridge edges, N=24, |E|=48), Stratum 3 (K5_Star_28: 5 K_5 cliques + 1 frustrated K_3 triangle + 5 star bridge edges, N=28, |E|=58), and Stratum 4 (K5_K7_Hybrid_32: 2 K_5 cliques + 3 antiferromagnetic K_7 cliques + 5 bridge edges, N=32, |E|=88), where each clique block b draws base dyadic coupling m_b ~ Unif({3/4, 7/8, 1}), two (for K_5) or three (for K_7) random vertex-disjoint intra-clique matching edges receive boosts delta ~ Unif({0, 1/8, 1/4}), bridge edges draw |J_e| ~ Unif({3/4, 1}), and all couplings are masked by random Z2 vertex gauges tau ~ Unif({-1, +1}^N).",
+    "sample_size_justification": "Computed beforehand via scripts/power_calc.py --p1 0.25 --p2 0.85 --n 100 --min-expected-errors 20: required_n for 80% two-sided z-test power at alpha=0.05 is 10 per arm, minimum n for >= 20 expected errors per arm at p1=0.25 (driven by the 25 K_7-containing instances in Stratum 4) is 80 per arm, and planned n=100 paired instances achieves power = 1.000 (100.0%)."
+  },
+  "kill_criterion": {
+    "condition": "Retract the WP9 Level-3 pentagonal-hypermetric SOS claim immediately and halt tier-promotion review if ANY of the following occurs: (1) any of the 12 adversarial mutants (M1..M12) or two-oracle disagreements is accepted; (2) any of the 100 rational Level-3 multilinear SOS lower bounds exceeds E_gs_exact or disagrees with the exact Fraction multilinear normalizer; (3) any of the 7 standalone Lean 4.26.0 reflective modules up to N = 32 fails kernel compilation or depends on Classical.choice, sorryAx, Lean.ofReduceBool, or custom axioms; or (4) Level-3 pentagonal-hypermetric SOS fails to close K_5 to <= 0.02 gap, fails to achieve mean gain >= 1.20 over Level-2 SOS, or fails to reduce near-exact failure rate by >= 0.40.",
+    "action_on_trigger": "Retract the affected WP9 claim immediately, leave prereg/DSDL-WP9-HYPERMETRIC-L3-01.json unedited, and report all failed or inverted metrics verbatim in REPORT_WP9_HYPERMETRIC_L3_01.md and via AMCP (--kind result)."
+  },
+  "reporting_policy": "Inversions and negative results are published as stated limitations in the headline table; all 4 strata (N = 16, 24, 28, 32), all 7 Lean 4.26.0 reflective kernel benchmarks up to N = 32, all 12 adversarial mutants, and the irreducible K_7 7-clique heptagonal Level-3 integrality gap (where Level-3 pentagonal+triangle+Shor SOS cannot exceed -3.0 - 1/2 toward E_gs = -3.0) are published verbatim in REPORT_WP9_HYPERMETRIC_L3_01.md.",
+  "limits": [
+    "Constructive reflective Lean 4.26.0 verification establishes D * E(s; J) >= E_num for all s in {-1, +1}^N via explicit degree-5, degree-3, and degree-1 multilinear squares; as proven by the X = (7/6) I_7 - (1/6) tau tau^T PSD witness in H3(b), Level-3 cannot close 7-clique heptagonal frustration on K_7 (requiring Level-4 degree-7 squares) and does not circumvent worst-case NP-hard Lasserre hierarchy lower bounds.",
+    "Exact ground-state reference values E_gs_exact at N in {16, 24, 28, 32} exploit the bounded-clique-size block-tree topology (clique width <= 7, <= 128 states per block) via exact tree dynamic programming cross-checked against exhaustive 2^16 enumeration in NC4, rather than unstructured dense N=100 spin glasses.",
+    "In network-isolated sandboxes where ~/.elan/bin/lean is absent from PATH, the Python Fraction degree-5 multilinear normalizer, OutwardIv RealNVP verifier, static AST/sentinel/axiom parser, and 12/12 mutant tests run 100% offline while setting lean_kernel_executed=False."
+  ]
+}

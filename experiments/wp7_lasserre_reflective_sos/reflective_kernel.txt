@@ -1,0 +1,107 @@
+abbrev Mon := List Nat
+abbrev Poly := List (Mon × Int)
+abbrev SqTerm := Nat × Poly
+def spin (s : Nat → Bool) (i : Nat) : Int := if s i then 1 else -1
+theorem spin_sq (s : Nat → Bool) (i : Nat) : spin s i * spin s i = 1 := by unfold spin; cases s i <;> rfl
+theorem sq_nonneg (x : Int) : 0 ≤ x * x := by
+  cases Int.le_total 0 x with | inl h => exact Int.mul_nonneg h h | inr h => exact Int.mul_nonneg_of_nonpos_of_nonpos h h
+def evalMon (s : Nat → Bool) : Mon → Int | [] => 1 | i :: is => spin s i * evalMon s is
+def insVar (x : Nat) : Mon → Mon
+  | [] => [x]
+  | y :: ys => if Nat.beq x y then ys else if Nat.ble x y then x :: y :: ys else y :: insVar x ys
+theorem evalMon_insVar (s : Nat → Bool) (x : Nat) (m : Mon) : evalMon s (insVar x m) = spin s x * evalMon s m := by
+  induction m with
+  | nil => simp [insVar, evalMon]
+  | cons y ys ih =>
+    unfold insVar
+    cases hbeq : Nat.beq x y
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      cases Nat.ble x y <;> simp only [Bool.false_eq_true, ↓reduceIte]
+      · change spin s y * evalMon s (insVar x ys) = spin s x * (spin s y * evalMon s ys)
+        rw [ih, ← Int.mul_assoc, Int.mul_comm (spin s y) (spin s x), Int.mul_assoc]
+      · rfl
+    · simp only [↓reduceIte]
+      have hxy : x = y := Nat.eq_of_beq_eq_true hbeq
+      subst hxy; change evalMon s ys = spin s x * (spin s x * evalMon s ys); rw [← Int.mul_assoc, spin_sq, Int.one_mul]
+def mulMon : Mon → Mon → Mon | [], m2 => m2 | x :: xs, m2 => insVar x (mulMon xs m2)
+theorem evalMon_mulMon (s : Nat → Bool) (m1 m2 : Mon) : evalMon s (mulMon m1 m2) = evalMon s m1 * evalMon s m2 := by
+  induction m1 with | nil => simp [mulMon, evalMon] | cons x xs ih => simp only [mulMon, evalMon, evalMon_insVar, ih, Int.mul_assoc]
+def monEq : Mon → Mon → Bool
+  | [], [] => true | x :: xs, y :: ys => Nat.beq x y && monEq xs ys | _, _ => false
+theorem monEq_eq : ∀ (m1 m2 : Mon), monEq m1 m2 = true → m1 = m2
+  | [], [], _ => rfl
+  | x :: xs, y :: ys, h => by
+    simp only [monEq, Bool.and_eq_true] at h
+    rw [Nat.eq_of_beq_eq_true h.1, monEq_eq xs ys h.2]
+def monLt : Mon → Mon → Bool
+  | [], [] => false | [], _ :: _ => true | _ :: _, [] => false
+  | x :: xs, y :: ys => if Nat.beq x y then monLt xs ys else Nat.ble x y
+def evalPoly (s : Nat → Bool) : Poly → Int | [] => 0 | (m, c) :: rest => c * evalMon s m + evalPoly s rest
+def insTerm (m : Mon) (c : Int) : Poly → Poly
+  | [] => if c == 0 then [] else [(m, c)]
+  | (m2, c2) :: rest =>
+    if c == 0 then (m2, c2) :: rest
+    else if monEq m m2 then
+      if (c + c2) == 0 then rest else (m2, c + c2) :: rest
+    else if monLt m m2 then (m, c) :: (m2, c2) :: rest
+    else (m2, c2) :: insTerm m c rest
+theorem evalPoly_insTerm (s : Nat → Bool) (m : Mon) (c : Int) (p : Poly) : evalPoly s (insTerm m c p) = c * evalMon s m + evalPoly s p := by
+  induction p with
+  | nil =>
+    unfold insTerm; cases hc : (c == 0) <;> simp only [Bool.false_eq_true, ↓reduceIte]
+    · rfl
+    · rw [beq_iff_eq.mp hc, Int.zero_mul, Int.zero_add]
+  | cons hd rest ih =>
+    rcases hd with ⟨m2, c2⟩; unfold insTerm
+    cases hc : (c == 0) <;> simp only [Bool.false_eq_true, ↓reduceIte]
+    · cases hm : monEq m m2 <;> simp only [Bool.false_eq_true, ↓reduceIte]
+      · cases monLt m m2 <;> simp only [Bool.false_eq_true, ↓reduceIte]
+        · change c2 * evalMon s m2 + evalPoly s (insTerm m c rest) = c * evalMon s m + (c2 * evalMon s m2 + evalPoly s rest)
+          rw [ih, ← Int.add_assoc, Int.add_comm (c2 * evalMon s m2) (c * evalMon s m), Int.add_assoc]
+        · rfl
+      · rw [← monEq_eq m m2 hm]
+        cases hs : ((c + c2) == 0) <;> simp only [Bool.false_eq_true, ↓reduceIte]
+        · change (c + c2) * evalMon s m + evalPoly s rest = c * evalMon s m + (c2 * evalMon s m + evalPoly s rest); rw [← Int.add_assoc, ← Int.add_mul]
+        · change evalPoly s rest = c * evalMon s m + (c2 * evalMon s m + evalPoly s rest)
+          rw [← Int.add_assoc, ← Int.add_mul, beq_iff_eq.mp hs, Int.zero_mul, Int.zero_add]
+    · rw [beq_iff_eq.mp hc, Int.zero_mul, Int.zero_add]
+def normMon : Mon → Mon := fun m => mulMon m []
+theorem evalMon_normMon (s : Nat → Bool) (m : Mon) : evalMon s (normMon m) = evalMon s m := by unfold normMon; rw [evalMon_mulMon]; simp [evalMon]
+def addNorm : Poly → Poly → Poly | [], acc => acc | (m, c) :: rest, acc => addNorm rest (insTerm (normMon m) c acc)
+theorem evalPoly_addNorm (s : Nat → Bool) (p acc : Poly) : evalPoly s (addNorm p acc) = evalPoly s p + evalPoly s acc := by
+  induction p generalizing acc with | nil => simp [addNorm, evalPoly] | cons hd rest ih => simp only [addNorm, ih, evalPoly, evalPoly_insTerm, evalMon_normMon]; rw [Int.add_comm (evalPoly s rest)]; exact Int.add_right_comm _ _ _
+def scaleTerm (m1 : Mon) (c1 : Int) : Poly → Poly → Poly | [], acc => acc | (m2, c2) :: rest, acc => scaleTerm m1 c1 rest (insTerm (mulMon m1 m2) (c1 * c2) acc)
+theorem evalPoly_scaleTerm (s : Nat → Bool) (m1 : Mon) (c1 : Int) (p acc : Poly) : evalPoly s (scaleTerm m1 c1 p acc) = c1 * evalMon s m1 * evalPoly s p + evalPoly s acc := by
+  induction p generalizing acc with
+  | nil => simp [scaleTerm, evalPoly]
+  | cons hd rest ih =>
+    rcases hd with ⟨m2, c2⟩; simp only [scaleTerm, ih, evalPoly, evalPoly_insTerm, evalMon_mulMon]
+    have hm : (c1 * c2) * (evalMon s m1 * evalMon s m2) = (c1 * evalMon s m1) * (c2 * evalMon s m2) := by
+      rw [Int.mul_assoc c1 c2, ← Int.mul_assoc c2 (evalMon s m1), Int.mul_comm c2 (evalMon s m1), Int.mul_assoc (evalMon s m1), ← Int.mul_assoc c1]
+    rw [hm, Int.mul_add, Int.add_comm (c1 * evalMon s m1 * evalPoly s rest)]; exact Int.add_right_comm _ _ _
+def mulPolyAcc : Poly → Poly → Poly → Poly | [], _, acc => acc | (m1, c1) :: rest, q, acc => mulPolyAcc rest q (scaleTerm m1 c1 q acc)
+theorem evalPoly_mulPolyAcc (s : Nat → Bool) (p q acc : Poly) : evalPoly s (mulPolyAcc p q acc) = evalPoly s p * evalPoly s q + evalPoly s acc := by
+  induction p generalizing acc with | nil => simp [mulPolyAcc, evalPoly] | cons hd rest ih => simp only [mulPolyAcc, ih, evalPoly, evalPoly_scaleTerm]; rw [Int.add_mul, Int.mul_assoc, Int.add_comm (evalPoly s rest * evalPoly s q)]; exact Int.add_right_comm _ _ _
+def evalSOS (s : Nat → Bool) : List SqTerm → Int | [] => 0 | (w, p) :: rest => Int.ofNat w * (evalPoly s p * evalPoly s p) + evalSOS s rest
+theorem evalSOS_nonneg (s : Nat → Bool) (sos : List SqTerm) : 0 ≤ evalSOS s sos := by
+  induction sos with | nil => exact Int.le_refl 0 | cons hd rest ih => exact Int.add_nonneg (Int.mul_nonneg (Int.natCast_nonneg hd.1) (sq_nonneg (evalPoly s hd.2))) ih
+def subSOS : List SqTerm → Poly → Poly | [], acc => acc | (w, p) :: rest, acc => subSOS rest (scaleTerm [] (-Int.ofNat w) (mulPolyAcc p p []) acc)
+theorem evalPoly_subSOS (s : Nat → Bool) (sos : List SqTerm) (acc : Poly) : evalPoly s (subSOS sos acc) = evalPoly s acc - evalSOS s sos := by
+  induction sos generalizing acc with | nil => simp [subSOS, evalSOS] | cons hd rest ih => simp only [subSOS, ih, evalSOS, evalPoly_scaleTerm, evalPoly_mulPolyAcc, evalMon, evalPoly]; rw [Int.mul_one, Int.add_zero, Int.neg_mul, Int.sub_eq_add_neg, Int.sub_eq_add_neg, Int.neg_add, ← Int.add_assoc, Int.add_comm (evalPoly s acc)]
+def evalIsing (s : Nat → Bool) : List (Nat × Nat × Int) → Int | [] => 0 | (u, v, j) :: rest => (-j) * (spin s u * spin s v) + evalIsing s rest
+def isingPoly (dScale : Nat) : List (Nat × Nat × Int) → Poly | [] => [] | (u, v, j) :: rest => ([u, v], Int.ofNat dScale * (-j)) :: isingPoly dScale rest
+theorem evalPoly_isingPoly (s : Nat → Bool) (dScale : Nat) (edges : List (Nat × Nat × Int)) : evalPoly s (isingPoly dScale edges) = Int.ofNat dScale * evalIsing s edges := by
+  induction edges with | nil => simp [isingPoly, evalIsing, evalPoly] | cons hd rest ih => simp only [isingPoly, evalIsing, evalPoly, evalMon, ih]; rw [Int.mul_one, Int.mul_add, Int.mul_assoc]
+def isEmptyPoly : Poly → Bool | [] => true | _ :: _ => false
+def checkSOSCert (dScale : Nat) (edges : List (Nat × Nat × Int)) (eNum : Int) (sos : List SqTerm) : Bool :=
+  isEmptyPoly (subSOS sos (addNorm (([], -eNum) :: isingPoly dScale edges) []))
+theorem checkSOSCert_sound (dScale : Nat) (edges : List (Nat × Nat × Int)) (eNum : Int) (sos : List SqTerm)
+    (h : checkSOSCert dScale edges eNum sos = true) (s : Nat → Bool) : eNum ≤ Int.ofNat dScale * evalIsing s edges := by
+  have hval : evalPoly s (subSOS sos (addNorm (([], -eNum) :: isingPoly dScale edges) [])) = 0 := by
+    unfold checkSOSCert isEmptyPoly at h
+    cases hsub : subSOS sos (addNorm (([], -eNum) :: isingPoly dScale edges) []) with
+    | nil => rfl
+    | cons _ _ => rw [hsub] at h; contradiction
+  rw [evalPoly_subSOS, evalPoly_addNorm] at hval; simp only [evalPoly, evalMon, evalPoly_isingPoly, Int.mul_one, Int.add_zero] at hval
+  have hdiff : 0 ≤ -eNum + Int.ofNat dScale * evalIsing s edges := by rw [Int.eq_of_sub_eq_zero hval]; exact evalSOS_nonneg s sos
+  have h2 := Int.add_le_add_left hdiff eNum; rw [Int.add_zero, ← Int.add_assoc, Int.add_right_neg, Int.zero_add] at h2; exact h2
