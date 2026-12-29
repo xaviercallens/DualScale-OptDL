@@ -1,0 +1,70 @@
+{
+  "id": "DSDL-WP8-DEBORAH-C1FLOW-01",
+  "title": "Finite-Time Wasserstein-2 Jump-Geodesic Resolution of LL-08 Deborah Breakdown & c1_checker-Hardened OutwardIv Probability-Flow Liouville ODE Enclosure (Roadmap §5.2 Voie A)",
+  "declared": "2026-12-29T10:13:30Z",
+  "tier": "proposed Tier B + Tier X (awaiting cross-model Claude Code V2 verification and owner review)",
+  "hypotheses": [
+    {
+      "id": "H1-LL08-Deborah-Regime-Crossover-And-W2-SchmiedlSeifert-Rescue",
+      "statement": "Across 100 paired stochastic Langevin ensemble batches (64 paired Brownian trajectories per batch = 6400 trajectories per schedule, k_0 = 0.20 -> k_1 = 12.80, T_bath = 1.0, exact Delta_F = (1/2) ln 64 = 2.079442): (a) in the slow low-Deborah regime (T_tot = 8.0, De_0 = 0.3125), relaxation-weighted continuous Sivak-Crooks geodesic k_SC(s) = ((1-s) k_0^{-1/2} + s k_1^{-1/2})^{-2} strictly improves over both Linear and Fisher-Rao log-linear schedules (W_diss_SC / W_diss_Lin <= 0.35 and W_diss_SC / W_diss_FR <= 0.90); (b) at the exact fast-quench Deborah regime that triggered the WP6 H2-B retraction in LL-08 (T_tot = 1.20, De_0 = 2.0833), finite-time Wasserstein-2 Schmiedl-Seifert jump-geodesic k_SS(t) restores major dissipation reduction (W_diss_SS / W_diss_Lin <= 0.58 and W_diss_SS / W_diss_FR <= 0.75) and reduces batch excess-dissipation failure rate (batch W_diss > 3.55) from p_fail_FR >= 0.75 to p_fail_SS <= 0.35 (difference >= 0.40); and (c) Jarzynski free-energy estimator -ln <exp(-W)> remains unbiased within |Delta_F_Jarz - (1/2) ln 64| <= 0.08 across all 4 schedules at De_0 = 2.0833.",
+      "quantitative_target": "ratio_sc_over_lin_slow <= 0.35 AND ratio_sc_over_fr_slow <= 0.90 AND ratio_ss_over_lin_de2 <= 0.58 AND ratio_ss_over_fr_de2 <= 0.75 AND (p_fail_fr_de2 - p_fail_ss_de2) >= 0.40 AND max_jarzynski_bias_de2 <= 0.08"
+    },
+    {
+      "id": "H2-Explicit-LinearResponse-Inversion-And-Ballistic-SuddenSwitch-Boundaries",
+      "statement": "Explicit Elenchus boundary tests across ultra-fast horizons (T_tot = 0.25 with De_0 = 10.0, and ballistic T_tot = 0.04 with De_0 = 62.5): (a) at De_0 = 10.0, continuous non-jump Sivak-Crooks geodesic inverts sharply above naive Linear ramp (W_diss_SC / W_diss_Lin >= 1.25, confirming LL-08 breakdown of continuous linear-response metrics when boundary jumps are forbidden) while W_2 Schmiedl-Seifert jump-geodesic remains < 0.85 of Linear; and (b) at ballistic De_0 = 62.5 (T_tot << tau_rel(k_1)), even W_2 Schmiedl-Seifert hits the irreducible sudden-switch floor (W_diss_SS / W_diss_Lin >= 0.88), both reported verbatim in the headline table.",
+      "quantitative_target": "ratio_sc_over_lin_de10 >= 1.25 AND ratio_ss_over_lin_de10 <= 0.85 AND ratio_ss_over_lin_ballistic >= 0.88 AND headline_table_reports_both_boundaries == true"
+    },
+    {
+      "id": "H3-Roadmap-VoieA-c1checker-Hardened-OutwardIv-ProbabilityFlow-Liouville-Enclosure",
+      "statement": "For the 2D continuous frustrated double-well Probability Flow ODE dx/dt = f(x,t), d(ell)/dt = -tr(nabla_x f(x,t)) on [0, T] (f_i(x,t) = (1 - 2 s(t)) x_i - s(t)(x_i^3 + gamma_frust x_{3-i}), gamma_frust = 0.35, T = 0.60), the OutwardIv Taylor-2 step-certificate checker equipped with SocrateAI-Numerica c1_checker redundancy gates (C2b 5-point direct residual lower bound, C2c independent defect sum, C3b 4-point symmetric Jacobian Rayleigh lower bound on logarithmic norm nu, C4 tube inclusion, C5 Gronwall radius propagation, C6 chaining, and interval Liouville trace) certifies 100% (36/36) of latent Gauss-Hermite grid trajectories, encloses every high-precision RK4 reference terminal state (x_ref(T), ell_ref(T)) with 0 violations, and certifies a variational Helmholtz free-energy upper bound F_var_iv.hi >= F_exact_quadrature within gap (F_var_iv.hi - F_exact_quadrature) <= 2.50.",
+      "quantitative_target": "certified_trajectories == 36/36 AND reference_enclosure_violations == 0 AND f_var_upper_ge_f_exact == true"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Exact-Analytical-2D-Anisotropic-OrnsteinUhlenbeck-Liouville-Control",
+      "description": "Run the c1_checker-hardened OutwardIv Probability-Flow Liouville ODE checker on an analytically solvable 2D anisotropic time-dependent linear flow dx_i/dt = -a_i(t) x_i (a_1 = 0.6, a_2 = 1.1, T = 0.80) across 25 latent initial states.",
+      "analytical_expectation": "Exact analytical solution x_i(T) = x_i(0) exp(-a_i T) and exact Liouville log-density shift Delta_ell = (a_1 + a_2) T = +1.360000000000 must lie strictly inside the certified OutwardIv ball and interval [ell_lo, ell_hi] on all 25 trajectories with interval width <= 0.02.",
+      "expected_outcome": "25/25 trajectories certified, 0 analytical state or log-density enclosure violations, and max_ell_interval_width <= 0.02."
+    },
+    {
+      "id": "NC2-Six-c1checker-And-Liouville-ODE-StepCertificate-Mutants",
+      "description": "Submit 6 adversarial step-certificate corruptions mirroring SocrateAI-Numerica/phase3/c1_checker/mutation to verify_c1_liouville_flow(): (M1) truncated Taylor defect bound d_claim * 0.15 caught by C2b/C2c direct residual sampling, (M2) step continuity chaining break (+1e-4 shift between step k end and step k+1 start) caught by C6, (M3) shrunk tube box radius rho_claim * 0.20 caught by C4, (M4) optimistic smaller-eigenvalue logarithmic norm nu_claim = lambda_min(S) - 0.5 caught by C3b Rayleigh quotient lower bound, (M5) underestimated Gronwall terminal radius eps_end * 0.5 caught by C5, and (M6) omitted Liouville Jacobian divergence trace (Delta_ell = 0 on contracting flow) caught by trace enclosure.",
+      "analytical_expectation": "100% (6/6) violate DERIVE/CLAIMS outward interval inequalities or C2b/C2c/C3b redundancy lower-bound gates.",
+      "expected_outcome": "6/6 rejected fail-closed with certified == False and penalty_energy == 1000000.0."
+    },
+    {
+      "id": "NC3-Static-Isothermal-ZeroWork-And-ZeroDissipation-Control",
+      "description": "Run all 4 Langevin protocol engines (Linear, Fisher-Rao, Sivak-Crooks, Schmiedl-Seifert) with static endpoints k_1 == k_0 == 0.80 across 640 trajectories.",
+      "analytical_expectation": "Exact protocol derivatives and boundary jumps vanish identically, yielding W == 0.0, W_diss == 0.0, and Delta_F_Jarzynski == 0.0.",
+      "expected_outcome": "max_abs_work == 0.0 AND max_abs_jarzynski_df == 0.0 across all 4 schedules."
+    },
+    {
+      "id": "NC4-Exact-Moment-ODE-vs-Stochastic-Ensemble-Consistency-Control",
+      "description": "Compare empirical stochastic Langevin mean dissipated work across all 6400 paired trajectories per schedule at De_0 = 2.0833 against the independent deterministic variance moment ODE d(Sigma)/dt = -2 k(t) Sigma + 2 T_bath.",
+      "analytical_expectation": "Empirical stochastic mean work agrees with deterministic Gaussian variance ODE integration within 3 standard errors (<= 0.14 k_B T) across all 4 schedules.",
+      "expected_outcome": "max_abs_stochastic_vs_moment_ode_diff <= 0.14 across all 4 schedules."
+    }
+  ],
+  "setup": {
+    "seed": 20261232,
+    "trials_per_cell": 100,
+    "paths_per_batch": 64,
+    "total_paths_per_schedule": 6400,
+    "h3_gauss_hermite_nodes": 36,
+    "nc1_ou_trajectories": 25,
+    "nc2_c1_mutants": 6,
+    "input_distribution": "Deterministic NumPy PCG64 stream numpy.random.default_rng(20261232 + batch_idx): for H1/H2/NC4, initial states x(0) ~ N(0, T_bath / k_0) with k_0 = 0.20, k_1 = 12.80, T_bath = 1.0 integrated via exact conditional Ornstein-Uhlenbeck transition kernels over M = 80 equal time sub-intervals per horizon T_tot in {8.0, 1.20, 0.25, 0.04} using common random numbers across all 4 schedules; for H3, 6x6 tensor-product 2D Gauss-Hermite quadrature nodes z in R^2 under standard normal prior N(0, I_2) integrated over K = 24 certified Taylor-2 steps on [0, 0.60].",
+    "sample_size_justification": "Computed beforehand via scripts/power_calc.py --p1 0.22 --p2 0.84 --n 100 --min-expected-errors 20: required_n for 80% two-sided z-test power at alpha=0.05 is 9 batches per arm, minimum n for >= 20 expected excess-dissipation batches at p1=0.22 (B=64 paths per batch at De_0=2.0833) is 91 batches per arm, and planned n=100 paired batches (6400 trajectories per schedule) achieves power = 1.000 (100.0%)."
+  },
+  "kill_criterion": {
+    "condition": "Retract the WP8 finite-time jump-geodesic or c1_checker Probability-Flow ODE claim immediately and halt tier-promotion review if ANY of the following occurs: (1) any of the 6 c1_checker / Liouville ODE mutants (M1..M6) is accepted; (2) any RK4 reference or analytical OU trajectory falls outside its certified OutwardIv tube or log-density interval; (3) Schmiedl-Seifert jump-geodesic fails to achieve W_diss_SS / W_diss_Lin <= 0.58 or fails to reduce excess-dissipation batch failure rate by >= 0.40 at De_0 = 2.0833; or (4) stochastic Langevin mean work disagrees with the independent deterministic moment ODE by > 0.14.",
+    "action_on_trigger": "Retract the affected WP8 claim immediately, leave prereg/DSDL-WP8-DEBORAH-C1FLOW-01.json unedited, and report all failed or inverted outcomes verbatim in REPORT_WP8_DEBORAH_C1FLOW_01.md and via AMCP (--kind result)."
+  },
+  "reporting_policy": "Inversions and negative results are published as stated limitations in the headline table, specifically including the De_0 = 10.0 inversion of continuous Sivak-Crooks geodesic above naive Linear ramp (SC / Lin >= 1.25) and the De_0 = 62.5 ballistic sudden-switch boundary where even W_2 Schmiedl-Seifert exceeds 0.88 of Linear dissipation.",
+  "limits": [
+    "Exact Schmiedl-Seifert boundary-jump optimality holds in closed form for quadratic harmonic stiffness modes (and locally in Gaussian/GGN second-order approximations); strongly non-Gaussian multi-well barriers lack closed-form W_2 jump formulas and require learned transport (Voie A / Voie B).",
+    "The Python OutwardIv c1_checker implementation uses IEEE-754 float64 outward rounding (math.nextafter) with C2b/C2c/C3b/C5 redundancy gates; it is an unverified Python reference checker (proposed Tier B), not a Lean-kernel-proved ODE solver.",
+    "Continuous Probability-Flow ODE interval wrapping grows exponentially with Lipschitz integral int nu(t) dt, restricting tight Taylor-2 OutwardIv enclosures without spatial subdivision to moderate horizons and dimensions (2D, T <= 1.0)."
+  ]
+}
