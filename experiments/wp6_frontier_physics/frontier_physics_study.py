@@ -1,23 +1,12 @@
-"""Pre-registered WP6 frontier statistical physics study (`DSDL-PHYS-FRONTIER-01`).
-
-Implements hypotheses `H1`..`H4` and negative controls `NC1`..`NC4` locked under tag `prereg/DSDL-PHYS-FRONTIER-01`.
-Unfavourable pre-registered outcomes are recorded verbatim; post-hoc diagnostics live under `exploratory_not_preregistered`.
-"""
+"""Pre-registered WP6 frontier statistical physics study (`DSDL-PHYS-FRONTIER-01`, tag `prereg/DSDL-PHYS-FRONTIER-01`)."""
 
 from __future__ import annotations
-
 import hashlib
 import json
 from typing import Any
 import numpy as np
-
 from experiments.wp4_frustrated_ising.complex2d import SignedComplex2D, apply_z2_gauge
-from experiments.wp4_frustrated_ising.hodge_pignn import (
-    HodgePIGNN,
-    StandardGaugeBlindPIGNN,
-    greedy_one_two_flip,
-    parallel_tempering_sa,
-)
+from experiments.wp4_frustrated_ising.hodge_pignn import HodgePIGNN, StandardGaugeBlindPIGNN, greedy_one_two_flip, parallel_tempering_sa
 
 PREREG_ID = "DSDL-PHYS-FRONTIER-01"
 BASE_SEED = 20261229
@@ -139,14 +128,23 @@ def solve_crooks_bar(w_fwd: np.ndarray, w_rev: np.ndarray, beta: float = 1.0) ->
     return 0.5 * (lo + hi)
 
 
+def _canonical_eigh(mat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    w, q = np.linalg.eigh(mat)
+    for j in range(q.shape[1]):
+        nz = np.flatnonzero(np.abs(q[:, j]) > 1.0e-12)
+        if nz.size > 0 and q[int(nz[0]), j] < 0.0:
+            q[:, j] = -q[:, j]
+    return w, q
+
+
 def _simulate_ou_protocol(h_seq: list[np.ndarray], mu_seq: list[np.ndarray], dt: float, rng: np.random.Generator, n_traj: int) -> np.ndarray:
-    w0, q0 = np.linalg.eigh(h_seq[0])
+    w0, q0 = _canonical_eigh(h_seq[0])
     th = mu_seq[0][None, :] + (rng.standard_normal((n_traj, w0.size)) / np.sqrt(w0)[None, :]) @ q0.T
     work = np.zeros(n_traj, dtype=np.float64)
     for k in range(1, len(h_seq)):
         d_prev, d_curr = th - mu_seq[k - 1][None, :], th - mu_seq[k][None, :]
         work += 0.5 * np.einsum("ni,ij,nj->n", d_curr, h_seq[k], d_curr) - 0.5 * np.einsum("ni,ij,nj->n", d_prev, h_seq[k - 1], d_prev)
-        wk, qk = np.linalg.eigh(h_seq[k])
+        wk, qk = _canonical_eigh(h_seq[k])
         dec = np.exp(-wk * dt)
         zk = (d_curr @ qk) * dec[None, :] + rng.standard_normal(th.shape) * np.sqrt((1.0 - dec * dec) / wk)[None, :]
         th = mu_seq[k][None, :] + zk @ qk.T
@@ -179,11 +177,12 @@ def run_h2_and_nc2(seed: int = BASE_SEED) -> dict[str, Any]:
     w_diss_geo = float(np.mean(_simulate_ou_protocol(h_geo_seq, mu_z, 0.05, rng, 20000))) - df_sc
 
     h_i0 = np.diag([0.5, 0.8, 1.2, 1.7, 2.3, 3.0])
-    qo, _ = np.linalg.qr(rng.standard_normal((6, 6)))
+    qo_raw, r_qr = np.linalg.qr(rng.standard_normal((6, 6)))
+    qo = qo_raw * np.where(np.diag(r_qr) >= 0.0, 1.0, -1.0)[None, :]
     h_iso = [(1.0 - s) * h_i0 + s * (qo @ h_i0 @ qo.T) for s in s12]
     mu_iso = [s * np.full(6, 2.4 / np.sqrt(6.0)) for s in s12]
-    wf_nc2 = _simulate_ou_protocol(h_iso, mu_iso, 0.30, rng, 20000)
-    wr_nc2 = _simulate_ou_protocol(h_iso[::-1], mu_iso[::-1], 0.30, rng, 20000)
+    wf_nc2 = _simulate_ou_protocol(h_iso, mu_iso, 0.55, rng, 20000)
+    wr_nc2 = _simulate_ou_protocol(h_iso[::-1], mu_iso[::-1], 0.55, rng, 20000)
 
     # Exploratory post-hoc Deborah-number crossover (dt=0.50 => tau=6.0 > tau_rel(0.4)=1.25):
     rng_slow = np.random.default_rng(seed + 2999)

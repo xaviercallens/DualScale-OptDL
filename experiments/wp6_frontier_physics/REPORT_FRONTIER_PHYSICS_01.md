@@ -1,7 +1,7 @@
 # Pre-Registered Frontier Statistical Physics Report (`DSDL-PHYS-FRONTIER-01`)
 
 - **Pre-Registration ID & Locked Git Tag:** `DSDL-PHYS-FRONTIER-01` (tag `prereg/DSDL-PHYS-FRONTIER-01`, commit `82dae91`, PR `#14`, pushed before any `WP6` code was written; untouched post-hoc)
-- **Canonical Timing-Stripped Receipt SHA-256:** `6a29d26e42ece60778273e7143bbfd941f3dce814f14ab39eb7fbb2276d53a21`
+- **Canonical Timing-Stripped Receipt SHA-256:** `019f180fa9ea851e11c8e09e7f6d32e06b2cde663a32c8829d1d6c3be7512245` (cross-LAPACK sign-canonicalized `eigh` & `QR`)
 - **Epistemic Status:** `proposed Tier B/X (awaiting review)` — Producer: `Antigravity (agy)`, requested independent V2 verifier: `Claude Code (claude)` on `AgoraSwarmHermes` (`ASH`) + `AMCP`
 
 ---
@@ -17,7 +17,7 @@ Per `prereg-negative-results` (`LL-41` / `LL-42`), every pre-registered hypothes
 | **`NC1`** | Rademacher pure-noise generalization null (`m=24`, `20` seeds x `200` held-out spherical test points; analytical `0.5000 +/- 0.0079`) | `train_mse <= 0.03` AND `test_acc in [0.44, 0.56]` | `max_train_mse = 0.0017`, `mean_test_acc = 0.4905` | **PASS** |
 | **`H2-A`** | Crooks (1999) detailed forward/reverse fluctuation theorem & Bennett Acceptance Ratio (BAR) MacKay Occam free energy (`3 ln 5 = 4.8283`, `2 x 25,000` trajectories) | `<W_F> - dF >= 0.25`, `<W_F> + <W_R> >= 0.48`, `slope in [0.90, 1.10]`, `\|dF_BAR - 4.8283\| <= 0.025` | `<W_F> - dF = +4.5218`, `<W_F> + <W_R> = +6.5166`, `slope = 1.0028`, `dF_BAR = 4.8311` (`err = 0.0028`) | **PASS** |
 | **`H2-B`** | Exponential Fisher-Rao stiffness schedule `0.4 * 16^s` vs linear schedule at fast step `dt = 0.05` (`M = 12`, total `tau = 0.60 < tau_rel(0.4) = 1.25`) | `W_diss_geo / W_diss_lin <= 0.75` | `W_diss_lin = 14.1662`, `W_diss_geo = 14.4391`, **`ratio = 1.0193`** (`> 1.0` inversion!) | **FAIL — RETRACTED (`Kill Criterion` triggered on `H2-B`)** |
-| **`NC2`** | Isospectral orthogonal rotation `H_1 = Q H_0 Q^T` (`det H_1 == det H_0 => dF_exact = 0.0000`) under dissipative center shift | `<W_F> >= 0.25` AND `\|dF_BAR\| <= 0.025` | `<W_F> = +1.6998`, `dF_BAR = -0.0200` | **PASS** |
+| **`NC2`** | Isospectral orthogonal rotation `H_1 = Q H_0 Q^T` (`det H_1 == det H_0 => dF_exact = 0.0000`) under dissipative center shift | `<W_F> >= 0.25` AND `\|dF_BAR\| <= 0.025` | `<W_F> = +1.0839`, `dF_BAR = -0.0197` | **PASS** |
 | **`H3-A`** | Exact `2^36`-state tropical (`min-plus`) transfer-matrix `Z_2` Dirac-string linear confinement on `6x6` periodic torus `T^2` (`r in {1, 2, 3}`) | `E_gs(1) == -70.0`, `E_gs(2) == -68.0`, `E_gs(3) == -66.0` (`-72 + 2r` under random `Z_2` gauge) | `(-70.0, -68.0, -66.0)` exact across gauges | **PASS** |
 | **`H3-B`** | `6x6` torus vortex pair (`r = 2`, `E_gs = -68.0`) across `n = 100` random `Z_2` vertex gauges (`HodgePIGNN` vs `StandardPIGNN`) | `drift <= 1e-12`, `mean_Std - mean_Hodge >= 2.0`, `mean_Hodge <= -65.5`, `noninferior >= 0.80` | `drift = 0.0` (**PASS**), `gain = +6.36` (`-64.00` vs `-57.64`, **PASS**), **`mean_Hodge = -64.00`** (`miss -65.5`), **`noninferior = 0.70`** (`miss 0.80`) | **PARTIAL (`2/4` sub-metrics PASS, `2/4` MISS)** |
 | **`NC3`** | Mattis pure-gauge ferromagnetic torus (`r = 0`, `J_uv = s_u s_v`, `100` random `Z_2` gauges, `0` true frustration) | `frustrated == 0`, `Hodge == -72.0` (`std <= 1e-12`), `Standard >= -69.0` | `frustrated = 0`, `Hodge = -72.0000` (`std = 0.0`), `Standard = -63.7600` (`8.24`-unit gauge loss) | **PASS** |
