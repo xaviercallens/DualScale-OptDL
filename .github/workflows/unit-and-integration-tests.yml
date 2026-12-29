@@ -1,0 +1,57 @@
+name: Unified Unit & Cross-Layer Integration Test Suite
+
+on:
+  push:
+    branches: ["main", "agora/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  unified-unit-and-integration:
+    name: Full Lean 4 + Rust + Python Unit & Cross-Layer Integration Pyramid
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python scientific & test packages
+        run: python3 -m pip install --upgrade pip numpy mpmath pytest
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Lean 4 toolchain via elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4 kernels (WP1)
+        working-directory: lean
+        run: lake build
+
+      - name: Run all Rust unit & Cargo integration tests (WP3)
+        run: cargo test --release --manifest-path rust/Cargo.toml
+
+      - name: Run all Python unit & cross-layer integration tests (WP1..WP4)
+        run: |
+          pytest -p no:cacheprovider \
+            scripts/test_gate_exploratory.py \
+            experiments/wp2_grokking_occam_probe/test_wp2.py \
+            experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py \
+            tests/ -v
+
+      - name: Verify all SHA256SUMS manifests & exploratory gate
+        run: |
+          sha256sum -c lean/SHA256SUMS.txt
+          sha256sum -c experiments/wp2_grokking_occam_probe/SHA256SUMS.txt
+          sha256sum -c rust/SHA256SUMS.txt
+          sha256sum -c experiments/wp4_frustrated_ising/SHA256SUMS.txt
+          python3 scripts/gate_exploratory.py --strict

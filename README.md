@@ -95,6 +95,12 @@ sha256sum -c rust/SHA256SUMS.txt
 # 4. WP4 — Hodge-PI-GNN Z2-équivariant & porte duale/intervalle fail-closed (10/10 attaques rejetées)
 pytest -p no:cacheprovider experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py -v
 sha256sum -c experiments/wp4_frustrated_ising/SHA256SUMS.txt
+
+# 5. Suite unifiée de tests unitaires & d'intégration inter-couches (Lean 4 <-> Rust <-> Python)
+pytest -p no:cacheprovider scripts/test_gate_exploratory.py \
+  experiments/wp2_grokking_occam_probe/test_wp2.py \
+  experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py \
+  tests/ -v
 ```
 
 ---
