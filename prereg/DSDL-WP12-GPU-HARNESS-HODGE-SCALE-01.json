@@ -1,0 +1,69 @@
+{
+  "id": "DSDL-WP12-GPU-HARNESS-HODGE-SCALE-01",
+  "title": "Sparse CSR Z2-Equivariant Hodge-PI-GNN Scale-Up up to N = 512 (2D/3D Edwards-Anderson & Angelini-Ricci-Tersenghi d=8 Test) + Turnkey Fail-Closed RTX 2070 / Tesla T4 Campaign & Receipt Gate",
+  "declared": "2026-12-29T12:36:00Z",
+  "tier": "proposed Tier B + Tier X (awaiting cross-model Claude Code V2 verification and owner review)",
+  "hypotheses": [
+    {
+      "id": "H1-Sparse-Z2-HodgePIGNN-ScaleUp-N256-to-N512-And-GaugeExactness",
+      "statement": "Across 80 paired large-graph frustrated Ising / spin-glass instances up to N = 512 (4 equal strata of 20 instances: EA2D_Torus_256 16x16 N=256 |E|=512, EA3D_Torus_512 8x8x8 N=512 |E|=1536, CubicPlaquette_256 N=256, and Reg8_HighGirth_512 N=512 d=8 |E|=2048 under random Z2 vertex gauges) at strictly matched parameter count (264 params, d_hidden=8) and iteration budget (110 steps), the sparse CSR Z2-equivariant SparseHodgePIGNN (O(|E| d_hidden) memory/FLOPs, dual-backend NumPy CSR / torch.cuda) preserves exact discrete-energy Z2 gauge invariance max |E(J^(s)) - E(J)| <= 1e-12 across 40 random gauge transformations at N = 512 (whereas gauge-blind StandardPIGNN exhibits mean gauge drift >= 8.0 energy units), achieves lower mean discrete Ising energy than StandardPIGNN on 100% (3/3) of the plaquette-structured strata (S1..S3) with overall paired win rate >= 0.72 and mean energy improvement (E_std - E_hodge) >= 18.0 energy units across S1..S3.",
+      "quantitative_target": "max_hodge_z2_gauge_drift_n512 <= 1e-12 AND mean_std_z2_gauge_drift_n512 >= 8.0 AND s1_s3_mean_energy_gain_over_std >= 18.0 AND overall_win_rate_over_std >= 0.72"
+    },
+    {
+      "id": "H2-Angelini-RicciTersenghi-HighGirth-Reg8-Boundary-LL17",
+      "statement": "Direct Roadmap §5.1 Angelini & Ricci-Tersenghi (2023) stress test against matched-step classical local search (Greedy 1-flip + vectorised Simulated Annealing at matched 110 sweeps): on random d=8 regular graphs at N = 512 (Stratum 4 Reg8_HighGirth_512, |E| = 2048) where elementary 3-cycle and 4-cycle plaquettes are sparse (mean plaquette frustration coverage <= 0.15), local Hodge 2-cell curl attenuation loses structural leverage — Simulated Annealing achieves strictly lower mean energy than SparseHodgePIGNN ((E_hodge - E_sa) >= 15.0 energy units on Stratum 4), and this OGP / high-girth GNN limitation (LL-17) is reported prominently in the headline table alongside SparseHodgePIGNN's gain over gauge-blind StandardPIGNN.",
+      "quantitative_target": "s4_reg8_mean_plaquette_coverage <= 0.15 AND (s4_mean_e_hodge - s4_mean_e_sa) >= 15.0 AND headline_table_reports_ll17_ogp_boundary == true"
+    },
+    {
+      "id": "H3-Turnkey-FailClosed-RTX2070-And-TeslaT4-Campaign-Planner-And-Receipt-Gate",
+      "statement": "Prepares turnkey fail-closed GPU campaign manifests and receipt validators ready to execute once the currently busy RTX 2070 (XAVGAMSRV) or GCP Tesla T4 (socreateai-agora-hermes-node1) is released: (a) both hardware profiles satisfy strict memory/coexistence invariants (RTX 2070 8192 MiB: QLoRA NF4 r=16 + E8-EF21 + GGN-SLQ + Re-Basin peak <= 6500 MiB with Williams AB/BA NVML+RAPL drift gate <= 0.03; Tesla T4 15360 MiB: FP16+NF4 bf16=False peak <= 4800 MiB leaving >= 4300 MiB free VRAM within 07:00-16:59 UTC lease window); (b) invoking --require-gpu on a CPU-only host fails closed with GpuUnavailableError (0 silent CPU fallbacks, LL-43); and (c) validate_gpu_campaign_receipt() accepts calibrated self-sealed RTX 2070 and T4 reference receipts while rejecting 10/10 adversarial GPU receipt/lease/telemetry corruptions fail-closed.",
+      "quantitative_target": "rtx2070_plan_within_6500_mib == true AND t4_plan_leaves_ge_4300_mib_free == true AND require_gpu_on_cpu_host_fails_closed == true AND adversarial_gpu_receipts_rejected == 10/10"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Unfrustrated-Mattis-3D-Torus-N512-ExactGroundState-Recovery",
+      "description": "Evaluate SparseHodgePIGNN and vectorised Simulated Annealing on 12 unfrustrated Mattis-gauged 3D 8x8x8 cubic torus instances (N = 512, |E| = 1536, J_uv = +m_e tau_u tau_v with m_e in {0.75, 1.0} masked by random Z2 vertex gauges tau in {-1, +1}^512).",
+      "analytical_expectation": "Every 4-cycle plaquette has frustration 0.0 (mean_plaquette_frustration == 0.0), exact ground-state energy equals -sum_e |J_e|, and SparseHodgePIGNN preserves Z2 gauge invariance <= 1e-12 while achieving >= 98.5% of the exact ferromagnetic Mattis ground-state energy.",
+      "expected_outcome": "mean_plaquette_frustration == 0.0 AND hodge_mattis_energy_ratio >= 0.985."
+    },
+    {
+      "id": "NC2-Ten-Adversarial-GPU-Receipt-Fallback-And-Coexistence-Mutants",
+      "description": "Submit 10 corrupted GPU receipts to validate_gpu_campaign_receipt(): (M1) silent CPU fallback marker 'cpu_exact_p0_fallback' (LL-42-e), (M2) peak_vram_mib == 0 masked by plan field vram_ceiling_gb == 8 (LL-46), (M3) dry_run / smoke mode marker, (M4) cuda_active == False, (M5) unsealed wall_clock_s tampering breaking self-seal SHA-256, (M6) Tesla T4 free_vram_after_mib == 3900 < 4300 MiB guard, (M7) Tesla T4 launch at 19:30 UTC outside 07:00-16:59 UTC daytime lease window, (M8) Tesla T4 bf16 == True on SM 7.5, (M9) RTX 2070 peak_vram_mib == 7100 > 6500 MiB hard cap, and (M10) Williams A/A NVML+RAPL drift 0.075 > 0.03 or UNMEASURED status claimed as Joule-calibrated.",
+      "analytical_expectation": "100% (10/10) fail closed with verified == False and non-empty problem codes.",
+      "expected_outcome": "10/10 corrupted GPU receipts rejected fail-closed."
+    },
+    {
+      "id": "NC3-Dense-vs-Sparse-CSR-HodgePIGNN-Bitwise-Equivalence-Check",
+      "description": "Compare SparseHodgePIGNN (CSR edge-gather operator) against origin/main dense HodgePIGNN at identical weight seed, anchor set, iteration count, and learning rate on 6 random gauged frustrated 6x6 2D torus instances (N = 36).",
+      "analytical_expectation": "Sparse CSR matrix-vector multiplication reproduces dense HodgePIGNN magnetization trajectories to IEEE-754 floating-point precision (max ||m_sparse - m_dense||_inf <= 1e-11) and identical discrete energies.",
+      "expected_outcome": "max_magnetization_inf_diff <= 1e-11 AND discrete_energy_mismatches == 0."
+    },
+    {
+      "id": "NC4-Matched-Parameter-And-Iteration-Budget-Audit",
+      "description": "Verify that SparseHodgePIGNN and StandardSparsePIGNN use identical trainable parameter count (4*d^2 + d = 264 at d=8) and identical gradient iteration count (110) across all 80 benchmark instances, and that corrupting either budget triggers fail-closed rejection.",
+      "analytical_expectation": "0 parameter/iteration budget mismatches on clean runs; 2/2 tampered budget audits rejected fail-closed.",
+      "expected_outcome": "clean_budget_mismatches == 0 AND tampered_budget_rejections == 2/2."
+    }
+  ],
+  "setup": {
+    "seed": 20261236,
+    "trials_per_cell": 80,
+    "h1_large_graph_instances": 80,
+    "z2_gauge_trials_n512": 40,
+    "nc1_mattis_3d_instances": 12,
+    "nc2_gpu_receipt_mutants": 10,
+    "input_distribution": "Deterministic NumPy PCG64 stream numpy.random.default_rng(20261236 + idx): 4 equal strata of 20 frustrated large-graph Ising instances each — Stratum 1 (EA2D_Torus_256: 16x16 periodic square torus, N=256, |E|=512, 256 4-cycle plaquettes, J_e ~ Unif({-1, -3/4, +3/4, +1})), Stratum 2 (EA3D_Torus_512: 8x8x8 periodic 3D cubic torus, N=512, |E|=1536, 1536 elementary 4-cycle plaquettes, J_e ~ Unif({-1, -3/4, +3/4, +1})), Stratum 3 (CubicPlaquette_256: 64 frustrated K_4/C_4^- clusters linked on a 4-regular ring-chord backbone, N=256, |E|=512), and Stratum 4 (Reg8_HighGirth_512: random d=8 regular antiferromagnetic graph via paired permutation matchings, N=512, |E|~2048, sparse short-cycle coverage), all masked by independent random Z2 vertex gauges s ~ Unif({-1, +1}^N).",
+    "sample_size_justification": "Computed beforehand via scripts/power_calc.py --p1 0.28 --p2 0.78 --n 80 --min-expected-errors 20: required_n for 80% two-sided z-test power at alpha=0.05 is 15 per arm, minimum n for >= 20 expected errors per arm at p1=0.28 (driven by the 20 high-girth Reg8_HighGirth_512 instances in Stratum 4) is 72 per arm, and planned n=80 paired instances achieves power = 1.000 (100.0%)."
+  },
+  "kill_criterion": {
+    "condition": "Retract the WP12 scale-up / GPU-harness claim immediately and halt tier-promotion review if ANY of the following occurs: (1) SparseHodgePIGNN exhibits Z2 gauge drift > 1e-12 on any of 40 random gauge transforms at N = 512 or diverges > 1e-11 from dense HodgePIGNN on N = 36; (2) any of the 10 adversarial GPU fallback/coexistence/self-seal receipt mutants is accepted or --require-gpu silently falls back to CPU on a CPU-only machine; or (3) SparseHodgePIGNN fails to improve mean energy over StandardPIGNN on plaquette-structured strata S1..S3.",
+    "action_on_trigger": "Retract the affected WP12 claim immediately, leave prereg/DSDL-WP12-GPU-HARNESS-HODGE-SCALE-01.json unedited, and report all failed or inverted metrics verbatim in REPORT_WP12_GPU_HODGE_SCALE_01.md and via AMCP (--kind result)."
+  },
+  "reporting_policy": "Inversions and negative results are published as stated limitations in the headline table; all 4 strata (EA2D_Torus_256, EA3D_Torus_512, CubicPlaquette_256, and Reg8_HighGirth_512), all classical baselines (Greedy 1-flip and Simulated Annealing), the Stratum 4 high-girth OGP/SA superiority over GNN relaxation (LL-17), and explicit CPU-only execution status (0 MiB GPU VRAM used while RTX 2070 and Tesla T4 leases are busy) are published verbatim in REPORT_WP12_GPU_HODGE_SCALE_01.md.",
+  "limits": [
+    "All numerical benchmarks executed in this PR run on CPU (0 MiB GPU VRAM) while RTX 2070 (XAVGAMSRV) and Tesla T4 (socreateai-agora-hermes-node1) are occupied by active peer workloads; no GPU result is claimed, and --require-gpu is armed fail-closed for the subsequent physical GPU campaign.",
+    "As confirmed on Stratum 4 (Reg8_HighGirth_512, LL-17), 2-cell Hodge curl attenuation requires short elementary cycles (triangles / 4-cycles); on high-girth random regular graphs, classical Simulated Annealing outperforms continuous GNN relaxations in accordance with Angelini & Ricci-Tersenghi (2023).",
+    "GPU VRAM figures in plan_gpu_campaign() are analytical pre-launch bounds (marked as plan ceilings, rejected as measured usage by validate_gpu_campaign_receipt() until physical NVML / torch.cuda.max_memory_allocated counters are recorded under an acquired GPU lease)."
+  ]
+}

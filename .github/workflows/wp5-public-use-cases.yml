@@ -1,0 +1,36 @@
+name: WP5 Public Dataset Use Cases (Hugging Face, Zenodo & Stanford Gset) Gate
+
+on:
+  push:
+    branches: ["main", "agora/agy/wp5-*"]
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "prereg/DSDL-UC-PUBLIC-01.json"
+      - "experiments/wp5_public_use_cases/**"
+      - ".github/workflows/wp5-public-use-cases.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  wp5-public-benchmarks-verify:
+    name: Verify 23 Pinned Public Files (SHA-256) & Run UC1-UC3 Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NumPy & Pytest
+        run: python3 -m pip install --upgrade pip numpy pytest
+
+      - name: Run WP5 public use-case unit & integration tests (38 tests)
+        run: pytest -p no:cacheprovider experiments/wp5_public_use_cases/ -v
+
+      - name: Verify WP5 local SHA256SUMS manifest
+        run: sha256sum -c experiments/wp5_public_use_cases/SHA256SUMS.txt
