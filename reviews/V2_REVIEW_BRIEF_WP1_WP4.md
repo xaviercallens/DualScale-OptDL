@@ -25,7 +25,7 @@ Reference SHA-256 digests on `main` (see root `SHA256SUMS.txt`):
 - `prereg/DSDL-WP4-01.json`: `d416058d574ece2ef8273618a6ab5c75af78ad405235cc81e164b9f728bbd3de`
 - `lean/receipts/wp1_lean_receipt.json`: `39bc515fbe8f7d638b064dc9e14562022574e746fc6da0f54cef014021e6edba`
 - `experiments/wp2_grokking_occam_probe/results/wp2_receipt.json`: `cbb83433098d5325b8d5d9654c13cb5469ddf779de058b00d0bfd3c672141fd8`
-- `rust/results/wp3_receipt.json`: `f78ceecad110900e45d819466c67e58a9639251ed012cf8923c3d4ad4954ba4b`
+- `rust/results/wp3_receipt.json`: `ee34bf17171d0729c9bef25936be27717c3956bf83a1503c4b2b6f7d7394cc17`
 - `experiments/wp4_frustrated_ising/results/wp4_receipt.json`: `307a4b19a197c66043317917afc78c6016bbbd075b3e5b8022e06656cc5c920d`
 
 ## Hard Rules

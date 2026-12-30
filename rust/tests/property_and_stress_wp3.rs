@@ -368,3 +368,73 @@ fn prop18_relax_fixed_kappa_zero_and_small_budget_caps_and_torus_bounds() {
         assert!(pos0[2 * i + 1] >= 0.0);
     }
 }
+
+#[test]
+fn prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants() {
+    // Claude Code V2 / V2C Consigne A.2: every single outward-rounding site (`.next_down()` and `.next_up()`)
+    // across `add`, `sub`, `mul`, `div`, `sqr` (pos/neg/zero-crossing), and `sqrt` must be necessary and tested.
+    let tiny = 2.0_f64.powi(-54);
+    let ulp1 = 2.0_f64.powi(-52);
+    assert_eq!(1.0_f64 + tiny, 1.0_f64);
+
+    // 1. Add (lo & hi)
+    let add_hi = Iv::point(1.0) + Iv::point(tiny);
+    assert!(add_hi.hi - 1.0 >= ulp1, "Iv::add failed to round hi outward above 1 + 2^-54");
+    assert!((DdReal::from_f64(add_hi.hi) - (DdReal::from_f64(1.0) + DdReal::from_f64(tiny))).to_f64() > 0.0);
+    let add_lo = Iv::point(-1.0) + Iv::point(-tiny);
+    assert!(add_lo.lo + 1.0 <= -ulp1, "Iv::add failed to round lo outward below -1 - 2^-54");
+    assert!((DdReal::from_f64(add_lo.lo) - (DdReal::from_f64(-1.0) + DdReal::from_f64(-tiny))).to_f64() < 0.0);
+
+    // 2. Sub (lo & hi)
+    let sub_hi = Iv::point(1.0) - Iv::point(-tiny);
+    let sub_lo = Iv::point(-1.0) - Iv::point(tiny);
+    assert!(sub_hi.hi - 1.0 >= ulp1 && sub_lo.lo + 1.0 <= -ulp1);
+
+    // 3. Mul (lo & hi) and Sqr (all 3 branches: lo >= 0, hi <= 0, and lo < 0 < hi)
+    // x = 1 + 2^-27 => x^2 = 1 + 2^-26 + 2^-54 rounds DOWN in f64 (tests hi .next_up())
+    let x = 1.0_f64 + 2.0_f64.powi(-27);
+    let exact_x2 = DdReal::from_f64(x) * DdReal::from_f64(x);
+    assert!((DdReal::from_f64(x * x) - exact_x2).to_f64() < 0.0);
+    // y = 1 + 5*2^-28 => y^2 = 1 + 5*2^-27 + 1.5625*2^-52 rounds UP in f64 (tests lo .next_down())
+    let y = 1.0_f64 + 5.0 * 2.0_f64.powi(-28);
+    let exact_y2 = DdReal::from_f64(y) * DdReal::from_f64(y);
+    assert!((DdReal::from_f64(y * y) - exact_y2).to_f64() > 0.0);
+
+    let mul_pos = Iv::point(x) * Iv::point(x);
+    let mul_neg = Iv::point(x) * Iv::point(-x);
+    assert!((DdReal::from_f64(mul_pos.hi) - exact_x2).to_f64() > 0.0);
+    assert!((DdReal::from_f64(mul_neg.lo) + exact_x2).to_f64() < 0.0);
+
+    let sqr_pos_hi = Iv::point(x).sqr();
+    let sqr_pos_lo = Iv::point(y).sqr();
+    assert!((DdReal::from_f64(sqr_pos_hi.hi) - exact_x2).to_f64() > 0.0);
+    assert!((DdReal::from_f64(sqr_pos_lo.lo) - exact_y2).to_f64() < 0.0);
+
+    let sqr_neg_hi = Iv::point(-x).sqr();
+    let sqr_neg_lo = Iv::point(-y).sqr();
+    assert!((DdReal::from_f64(sqr_neg_hi.hi) - exact_x2).to_f64() > 0.0);
+    assert!((DdReal::from_f64(sqr_neg_lo.lo) - exact_y2).to_f64() < 0.0);
+
+    let sqr_cross = Iv::new(-x, 0.5).sqr();
+    assert_eq!(sqr_cross.lo, 0.0);
+    assert!((DdReal::from_f64(sqr_cross.hi) - exact_x2).to_f64() > 0.0);
+
+    // 4. Div (lo & hi): 1/3 rounds DOWN in f64 (tests hi .next_up()); -1/3 rounds UP in f64 (tests lo .next_down())
+    let third_pos = Iv::ratio(1, 3);
+    let third_neg = Iv::ratio(-1, 3);
+    assert!((DdReal::from_f64(3.0) * DdReal::from_f64(third_pos.hi) - DdReal::from_f64(1.0)).to_f64() > 0.0);
+    assert!((DdReal::from_f64(3.0) * DdReal::from_f64(third_neg.lo) + DdReal::from_f64(1.0)).to_f64() < 0.0);
+
+    // 5. Sqrt (lo & hi):
+    // u = 1 + 2^-52 => u.sqrt() = 1.0 rounds DOWN in f64 (tests hi .next_up())
+    let u = 1.0_f64 + ulp1;
+    assert_eq!(u.sqrt(), 1.0_f64);
+    let rt_hi = Iv::point(u).sqrt();
+    assert!((DdReal::from_f64(rt_hi.hi) * DdReal::from_f64(rt_hi.hi) - DdReal::from_f64(u)).to_f64() > 0.0);
+    // v = 1 + 2^-50 => v.sqrt() = 1 + 2^-51 whose exact square is 1 + 2^-50 + 2^-102 > v (rounds UP in f64, tests lo .next_down())
+    let v = 1.0_f64 + 2.0_f64.powi(-50);
+    assert!((DdReal::from_f64(v.sqrt()) * DdReal::from_f64(v.sqrt()) - DdReal::from_f64(v)).to_f64() > 0.0);
+    let rt_lo = Iv::point(v).sqrt();
+    assert!((DdReal::from_f64(rt_lo.lo) * DdReal::from_f64(rt_lo.lo) - DdReal::from_f64(v)).to_f64() < 0.0);
+}
+
