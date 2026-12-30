@@ -113,4 +113,5 @@ pytest -p no:cacheprovider -v \
 ## 6. Transparence IA & Licence
 
 - **Transparence IA :** spécification, audit des sources et implémentations réalisés avec l'assistance d'agents IA (`Antigravity` en production, `Claude Code` via `AgoraSwarmHermes` / `AMCP` demandé en vérification croisée V2) sous la direction scientifique et l'autorité finale (`T0`) de Xavier Callens.
+- **Convergence avec les autres dépôts :** ce qui est réellement réutilisé, et ce qui ne l'est pas : [`docs/CONVERGENCE.md`](docs/CONVERGENCE.md) (proposition, non relue).
 - **Licence :** code et documentation originale distribués sous licence **[MIT](LICENSE)** (implémentations *clean-room* respectant l'isolation documentée en §4 de [`docs/REUSABLE_BRICKS_CATALOG.md`](docs/REUSABLE_BRICKS_CATALOG.md)).
