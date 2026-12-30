@@ -437,6 +437,8 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
             if not (0 <= eu < n_vertices and 0 <= ev_end < n_vertices and eu != ev_end):
                 return reject("edge endpoint out of vertex range")
             edge_pairs.append((min(eu, ev_end), max(eu, ev_end)))
+        if len(set(edge_pairs)) != n_edges:
+            return reject("duplicate edge in certificate")
         j_target = [Fraction(s) for s in cert["couplings"]]
         residuals = [Fraction(s) for s in cert["residuals"]]
         if len(j_target) != n_edges or len(residuals) != n_edges:
@@ -454,10 +456,12 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
             if len(v_pos) != len(v_list) or any(not (0 <= v < n_vertices) for v in v_list):
                 return reject("duplicate or out-of-range motif vertex")
             m_edges = motif["edges"]
+            seen_m_idx: set[int] = set()
             for me in m_edges:
                 mu, mv, e_idx = int(me["u"]), int(me["v"]), int(me["edge_idx"])
-                if mu not in v_pos or mv not in v_pos or mu == mv:
-                    return reject("motif edge endpoint not in motif vertices")
+                if mu not in v_pos or mv not in v_pos or mu == mv or e_idx in seen_m_idx:
+                    return reject("motif edge endpoint invalid or repeated motif edge")
+                seen_m_idx.add(e_idx)
                 if not (0 <= e_idx < n_edges) or (min(mu, mv), max(mu, mv)) != edge_pairs[e_idx]:
                     return reject(f"motif edge_idx {e_idx} out of range or endpoint mismatch")
 

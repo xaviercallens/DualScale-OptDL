@@ -38,12 +38,17 @@ def test_v2_claude_forged_cpu_receipt_requires_external_attestation() -> None:
     assert syntactic["verified"] is True and syntactic["attestation_tier"] == "syntactic_self_seal_only"
     strict = validate_gpu_campaign_receipt(forged_cpu, require_external_attestation=True)
     assert strict["verified"] is False and "missing_external_host_or_lease_attestation" in strict["problems"]
-    attested = seal_gpu_receipt({
+    invented_refs = seal_gpu_receipt({
         **forged_cpu,
         "amcp_host_event_id": "amcp-0123456789abcdef",
         "gpu_lease_sha256": "a" * 64,
     })
-    strict_ok = validate_gpu_campaign_receipt(attested, require_external_attestation=True)
+    unverified_origin = validate_gpu_campaign_receipt(invented_refs, require_external_attestation=True)
+    assert unverified_origin["verified"] is False and unverified_origin["attestation_tier"] == "unverified_external_refs"
+    assert "unverified_external_host_or_lease_origin" in unverified_origin["problems"]
+    strict_ok = validate_gpu_campaign_receipt(
+        invented_refs, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": "a" * 64}
+    )
     assert strict_ok["verified"] is True and strict_ok["attestation_tier"] == "externally_attested"
 
 def test_wp12_large_graph_scaleup_angelini_boundary_and_determinism() -> None:

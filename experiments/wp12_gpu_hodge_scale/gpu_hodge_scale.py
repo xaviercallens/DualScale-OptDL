@@ -269,8 +269,9 @@ def validate_gpu_campaign_receipt(
     min_vram_mib: float = 256.0,
     *,
     require_external_attestation: bool = False,
+    trusted_host_leases: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Validate GPU receipt schema, budget caps, and self-seal; separate syntactic self-seal from external host/lease attestation (LL-20)."""
+    """Validate GPU receipt schema, budget caps, and self-seal; require verified host-registry lookup for external attestation (LL-20)."""
     probs, vrams, dev_hit = [], [], False
     for k, v in _walk_kv(receipt):
         if FALLBACK_RE.search(k) or (isinstance(v, str) and FALLBACK_RE.search(v)):
@@ -304,14 +305,13 @@ def validate_gpu_campaign_receipt(
             probs.append("rtx2070_vram_cap_violation")
         if receipt.get("energy_status") != "MEASURED" or float(receipt.get("williams_aa_rel_drift", 1.0)) > 0.03:
             probs.append("rtx2070_nvml_rapl_calibration_violation")
-    ext_ok = bool(
-        AMCP_EVENT_ID_RE.match(str(receipt.get("amcp_host_event_id", "")))
-        and HEX64_RE.match(str(receipt.get("gpu_lease_sha256", "")))
-    )
-    if require_external_attestation and not ext_ok:
-        probs.append("missing_external_host_or_lease_attestation")
-    attestation_tier = "externally_attested" if ext_ok else "syntactic_self_seal_only"
-    return {"verified": len(probs) == 0, "problems": probs, "attestation_tier": attestation_tier}
+    ev_id, l_sha = str(receipt.get("amcp_host_event_id", "")), str(receipt.get("gpu_lease_sha256", ""))
+    fmt_ok = bool(AMCP_EVENT_ID_RE.match(ev_id) and HEX64_RE.match(l_sha))
+    reg_ok = bool(fmt_ok and trusted_host_leases is not None and trusted_host_leases.get(ev_id) == l_sha)
+    if require_external_attestation and not reg_ok:
+        probs.append("missing_external_host_or_lease_attestation" if not fmt_ok else "unverified_external_host_or_lease_origin")
+    tier = "externally_attested" if reg_ok else ("unverified_external_refs" if fmt_ok else "syntactic_self_seal_only")
+    return {"verified": len(probs) == 0, "problems": probs, "attestation_tier": tier}
 
 
 def run_gpu_receipt_mutant_suite() -> dict[str, Any]:

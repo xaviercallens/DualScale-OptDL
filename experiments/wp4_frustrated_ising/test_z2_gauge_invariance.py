@@ -121,12 +121,16 @@ class WP4Tests(unittest.TestCase):
         self.assertEqual(res_f2["status"], "UNVERIFIED")
         self.assertEqual(res_f2["penalty_energy"], 1_000_000.0)
 
-        # Endpoint swap/mismatch on motif edge_idx
-        bad_ep = copy.deepcopy(valid_cert)
-        bad_ep["edges"][0] = [0, bad_ep["n_vertices"] - 1]
-        res_ep = verify_dual_certificate(_rehash(bad_ep))
-        self.assertEqual(res_ep["status"], "UNVERIFIED")
-        self.assertEqual(res_ep["penalty_energy"], 1_000_000.0)
+        # Endpoint swap/mismatch, negative index, duplicate vertex, and repeated edge (Consigne A.3)
+        bad_ep = copy.deepcopy(valid_cert); bad_ep["edges"][0] = [0, bad_ep["n_vertices"] - 1]
+        neg_idx = copy.deepcopy(valid_cert); neg_idx["motifs"][0]["edges"][0]["edge_idx"] = -1
+        dup_v = copy.deepcopy(valid_cert); dup_v["edges"][0] = [1, 1]
+        rep_e = copy.deepcopy(valid_cert); rep_e["edges"].append(list(rep_e["edges"][0]))
+        rep_e["couplings"].append("0"); rep_e["residuals"].append("0")
+        for m_c in (bad_ep, neg_idx, dup_v, rep_e):
+            rv = verify_dual_certificate(_rehash(m_c))
+            self.assertEqual(rv["status"], "UNVERIFIED")
+            self.assertEqual(rv["penalty_energy"], 1_000_000.0)
 
 
 if __name__ == "__main__":

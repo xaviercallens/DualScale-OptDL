@@ -122,6 +122,7 @@ class EnergyReceipt:
     joules: float | None
     wall_seconds: float
     note: str
+    sources: tuple[str, ...] = ()
 
 
 class EnergyMeter:
@@ -131,6 +132,7 @@ class EnergyMeter:
         self._backend: CounterBackend = backend if backend is not None else HardwareCounterBackend()
 
     def measure(self, fn: Callable[[], None]) -> EnergyReceipt:
+        srcs = tuple(getattr(self._backend, "active_backends", ()))
         e0 = self._backend.read_cumulative_joules()
         t0 = time.perf_counter()
         fn()
@@ -142,12 +144,14 @@ class EnergyMeter:
                 joules=None,
                 wall_seconds=dt,
                 note="Fail-closed: physical NVML/RAPL counters unavailable (no TDP*wall_time estimate allowed)",
+                sources=(),
             )
         return EnergyReceipt(
             status="MEASURED",
             joules=e1 - e0,
             wall_seconds=dt,
-            note="Cumulative counter delta",
+            note=f"Cumulative counter delta ({'+'.join(srcs)})" if srcs else "Cumulative counter delta",
+            sources=srcs,
         )
 
 

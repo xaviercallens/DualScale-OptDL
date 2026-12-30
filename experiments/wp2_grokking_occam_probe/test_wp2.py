@@ -110,6 +110,8 @@ class WP2Tests(unittest.TestCase):
         self.assertEqual(backend_nvml.active_backends, ("nvml",))
         rec_gpu = EnergyMeter(backend=backend_nvml).measure(lambda: setattr(fake_nvml, "mj", 12_500.0))
         self.assertEqual(rec_gpu.status, "MEASURED")
+        self.assertEqual(rec_gpu.sources, ("nvml",))
+        self.assertIn("nvml", rec_gpu.note)
         self.assertAlmostEqual(float(rec_gpu.joules or 0.0), 2.5, places=9)
 
         stream = CalibratedCounterStream()
