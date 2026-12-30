@@ -1,0 +1,22 @@
+### base
+sans attestation                   strict=False -> {'verified': True, 'problems': []}
+sans attestation strict non disponible: validate_gpu_campaign_receipt() got an unexpected keyword argument 'require_external_attestation'
+attestation inventee               strict=False -> {'verified': True, 'problems': []}
+attestation inventee strict non disponible: validate_gpu_campaign_receipt() got an unexpected keyword argument 'require_external_attestation'
+bail = sha256('rien')              strict=False -> {'verified': True, 'problems': []}
+bail = sha256('rien') strict non disponible: validate_gpu_campaign_receipt() got an unexpected keyword argument 'require_external_attestation'
+bail mal forme                     strict=False -> {'verified': True, 'problems': []}
+bail mal forme strict non disponible: validate_gpu_campaign_receipt() got an unexpected keyword argument 'require_external_attestation'
+saut de ligne final                strict=False -> {'verified': True, 'problems': []}
+saut de ligne final strict non disponible: validate_gpu_campaign_receipt() got an unexpected keyword argument 'require_external_attestation'
+### pr53
+sans attestation                   strict=False -> {'verified': True, 'problems': [], 'attestation_tier': 'syntactic_self_seal_only'}
+sans attestation                   strict=True  -> {'verified': False, 'problems': ['missing_external_host_or_lease_attestation'], 'attestation_tier': 'syntactic_self_seal_only'}
+attestation inventee               strict=False -> {'verified': True, 'problems': [], 'attestation_tier': 'externally_attested'}
+attestation inventee               strict=True  -> {'verified': True, 'problems': [], 'attestation_tier': 'externally_attested'}
+bail = sha256('rien')              strict=False -> {'verified': True, 'problems': [], 'attestation_tier': 'externally_attested'}
+bail = sha256('rien')              strict=True  -> {'verified': True, 'problems': [], 'attestation_tier': 'externally_attested'}
+bail mal forme                     strict=False -> {'verified': True, 'problems': [], 'attestation_tier': 'syntactic_self_seal_only'}
+bail mal forme                     strict=True  -> {'verified': False, 'problems': ['missing_external_host_or_lease_attestation'], 'attestation_tier': 'syntactic_self_seal_only'}
+saut de ligne final                strict=False -> {'verified': True, 'problems': [], 'attestation_tier': 'externally_attested'}
+saut de ligne final                strict=True  -> {'verified': True, 'problems': [], 'attestation_tier': 'externally_attested'}

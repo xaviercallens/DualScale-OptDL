@@ -1,0 +1,54 @@
+### avant=base, apres=pr53 : base
+n 12 aretes 24 motifs 12 cles ['couplings', 'dyadic_bits', 'e_best_spin', 'e_dual_float', 'e_dual_rational', 'e_gs_exact', 'edges', 'f_var_interval', 'f_var_upper', 'graph_name', 'lean_proof_obligation', 'motifs', 'n_vertices', 'payload_sha256', 'realnvp_weights', 'residuals', 'sample_enclosures']
+motif0 {'motif_id': 0, 'vertices': [0, 1, 6], 'weight': '1/2', 'e_min': '-1', 'edges': [{'edge_idx': 0, 'u': 0, 'v': 1, 'j_motif': '1'}, {'edge_idx': 5, 'u': 1, 'v': 6, 'j_motif': '1'}, {'edge_idx': 2, 'u': 0, 'v': 6, 'j_motif': '-1'}]}
+temoin valide                                        VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+F2 derniere arete retiree                            EXCEPTION IndexError: list index out of range
+edge_idx negatif (alias python)                      VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+tous edge_idx negatifs                               VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+edge_idx trop grand                                  EXCEPTION IndexError: list index out of range
+sommet d'arete negatif                               VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | E0 indefini ValueError('negative shift count')
+sommet de motif negatif                              UNVERIFIED : malformed certificate exception: 0
+sommet de motif duplique                             VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+arete repetee dans un motif                          UNVERIFIED : claimed motif floor -1 exceeds true minimum -2
+arete globale repetee, couplage 0                    VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+arete globale repetee, couplage 1, dual ajuste       VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-13.0 E0=-13.0 f_upper=-10.776455993308852
+arete repetee en sens inverse                        VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+edge_idx non entier (+0.9)                           VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+sommet d'arete non entier (+0.7)                     VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+edge_idx en chaine                                   VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+n_vertices infini                                    VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | E0 indefini OverflowError('cannot convert float infinity to integer')
+poids de motif infini                                EXCEPTION OverflowError: cannot convert Infinity to integer ratio
+realnvp_weights en liste                             EXCEPTION AttributeError: 'list' object has no attribute 'items'
+motifs absents (None)                                UNVERIFIED : malformed certificate exception: 'NoneType' object is not iterable
+preuve Lean vide                                     VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+borne haute = borne duale (sous E0)                  VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-12.0
+aucun echantillon                                    VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+E0 vrai -12.0 dual -12 haut -10.776455993308852
+encadrement annonce [ -14.0 , -13.5 ] -> {'status': 'VERIFIED', 'penalty_energy': 0.0, 'reason': 'exact rational dual decomposition + dyadic OutwardIv bracket verified'}
+### avant=base, apres=pr53 : pr53
+n 12 aretes 24 motifs 12 cles ['couplings', 'dyadic_bits', 'e_best_spin', 'e_dual_float', 'e_dual_rational', 'e_gs_exact', 'edges', 'f_var_interval', 'f_var_upper', 'graph_name', 'lean_proof_obligation', 'motifs', 'n_vertices', 'payload_sha256', 'realnvp_weights', 'residuals', 'sample_enclosures']
+motif0 {'motif_id': 0, 'vertices': [0, 1, 6], 'weight': '1/2', 'e_min': '-1', 'edges': [{'edge_idx': 0, 'u': 0, 'v': 1, 'j_motif': '1'}, {'edge_idx': 5, 'u': 1, 'v': 6, 'j_motif': '1'}, {'edge_idx': 2, 'u': 0, 'v': 6, 'j_motif': '-1'}]}
+temoin valide                                        VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+F2 derniere arete retiree                            UNVERIFIED : motif edge_idx 23 out of range or endpoint mismatch
+edge_idx negatif (alias python)                      UNVERIFIED : motif edge_idx -21 out of range or endpoint mismatch
+tous edge_idx negatifs                               UNVERIFIED : motif edge_idx -24 out of range or endpoint mismatch
+edge_idx trop grand                                  UNVERIFIED : motif edge_idx 1000000 out of range or endpoint mismatch
+sommet d'arete negatif                               UNVERIFIED : edge endpoint out of vertex range
+sommet de motif negatif                              UNVERIFIED : duplicate or out-of-range motif vertex
+sommet de motif duplique                             UNVERIFIED : duplicate or out-of-range motif vertex
+arete repetee dans un motif                          UNVERIFIED : claimed motif floor -1 exceeds true minimum -2
+arete globale repetee, couplage 0                    VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+arete globale repetee, couplage 1, dual ajuste       VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-13.0 E0=-13.0 f_upper=-10.776455993308852
+arete repetee en sens inverse                        VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+edge_idx non entier (+0.9)                           VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+sommet d'arete non entier (+0.7)                     VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+edge_idx en chaine                                   VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+n_vertices infini                                    EXCEPTION OverflowError: cannot convert float infinity to integer
+poids de motif infini                                EXCEPTION OverflowError: cannot convert Infinity to integer ratio
+realnvp_weights en liste                             EXCEPTION AttributeError: 'list' object has no attribute 'items'
+motifs absents (None)                                UNVERIFIED : malformed certificate exception: 'NoneType' object is not iterable
+preuve Lean vide                                     VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+borne haute = borne duale (sous E0)                  VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-12.0
+aucun echantillon                                    VERIFIED : exact rational dual decomposition + dyadic OutwardIv bracket verified | dual=-12.0 E0=-12.0 f_upper=-10.776455993308852
+E0 vrai -12.0 dual -12 haut -10.776455993308852
+encadrement annonce [ -14.0 , -13.5 ] -> {'status': 'VERIFIED', 'penalty_energy': 0.0, 'reason': 'exact rational dual decomposition + dyadic OutwardIv bracket verified'}

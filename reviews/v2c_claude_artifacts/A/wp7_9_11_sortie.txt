@@ -1,0 +1,23 @@
+### refl_426_11
+lean: <elan>/toolchains/leanprover--lean4---v4.26.0/bin/lean
+['verify_h2_lean4_benchmarks']
+{'verified_count': 7, 'total': 7, 'classical_choice_count': 0, 'custom_or_sorry_axioms': 0, 'oracle_disagreements': 0, 'total_kernel_sec': 61.8011}
+[('K_7', True, True, 3.7275), ('K7_EdgePaste_12', True, True, 5.9788), ('K7_TwoBlock_13', True, True, 5.9167), ('K7_Bridge_18', True, True, 7.0073), ('K7_Chain_26', True, True, 9.7668), ('K7_Star_32', True, True, 12.2615), ('K7_SixBlock_40', True, True, 17.1425)]
+### refl_absent_7
+lean: None
+{"h2_reflective_verified": 8, "h2_classical_choice_count": 0, "h2_bad_axioms": 0, "lean_kernel_executed": false, "lean_elapsed_sec": 0.0}
+### refl_absent_9
+lean: None
+['verify_h2_lean4_benchmarks']
+{'verified_count': 7, 'total': 7, 'classical_choice_count': 0, 'custom_or_sorry_axioms': 0, 'oracle_disagreements': 0, 'total_kernel_sec': 0.0}
+[('K_5', True, False, 0.0), ('K5_EdgePaste_8', True, False, 0.0), ('K5_TwoBlock_10', True, False, 0.0), ('K5_Bridge_16', True, False, 0.0), ('K5_Chain_24', True, False, 0.0), ('K5_Star_28', True, False, 0.0), ('K5_SixBlock_32', True, False, 0.0)]
+### refl_absent_11
+lean: None
+['verify_h2_lean4_benchmarks']
+{'verified_count': 7, 'total': 7, 'classical_choice_count': 0, 'custom_or_sorry_axioms': 0, 'oracle_disagreements': 0, 'total_kernel_sec': 0.0}
+[('K_7', True, False, 0.0), ('K7_EdgePaste_12', True, False, 0.0), ('K7_TwoBlock_13', True, False, 0.0), ('K7_Bridge_18', True, False, 0.0), ('K7_Chain_26', True, False, 0.0), ('K7_Star_32', True, False, 0.0), ('K7_SixBlock_40', True, False, 0.0)]
+### refl_slow
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['<travail>/slow/.elan/bin/lean', '--version']' timed out after 5 seconds

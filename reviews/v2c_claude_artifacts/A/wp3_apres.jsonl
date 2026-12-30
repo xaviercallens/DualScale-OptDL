@@ -1,0 +1,20 @@
+{"mutant": "temoin sans mutation", "exit": 0, "compile_error": false, "verdict": "SURVIT", "tests": [], "sec": 7.9}
+{"mutant": "add.hi (R2)", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 6.3}
+{"mutant": "sub.hi", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 6.5}
+{"mutant": "mul.hi", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop05_iv_sqr_and_pow4_eliminate_zero_crossing_negative_overestimation", "prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 6.1}
+{"mutant": "div.hi", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 6.6}
+{"mutant": "sqr+.hi", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.4}
+{"mutant": "sqr-.hi", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.4}
+{"mutant": "sqrt.lo", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.1}
+{"mutant": "propre: mul.lo oublie p2", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop04_iv_inclusion_monotonicity_and_subdistributivity", "test_iv_inclusion_monotonicity_across_all_ops"], "sec": 7.1}
+{"mutant": "propre: from_i64 sans elargissement", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop07_iv_from_i64_exact_within_53bits_and_conservative_above_53bits", "test_iv_sqr_zero_straddling_and_large_i64_enclosure"], "sec": 6.9}
+{"mutant": "add.lo", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.7}
+{"mutant": "sub.lo", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 6.5}
+{"mutant": "mul.lo", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 6.7}
+{"mutant": "div.lo", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 6.7}
+{"mutant": "sqr+.lo", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.2}
+{"mutant": "sqr-.lo", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.0}
+{"mutant": "sqr0.hi", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.4}
+{"mutant": "sqrt.hi", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants"], "sec": 7.1}
+{"mutant": "propre: div.hi oublie q3", "exit": 101, "compile_error": false, "verdict": "TUE", "tests": ["test_iv_inclusion_monotonicity_across_all_ops"], "sec": 7.3}
+{"mutant": "propre: width sans next_up", "exit": 0, "compile_error": false, "verdict": "SURVIT", "tests": [], "sec": 6.9}

@@ -1,0 +1,78 @@
+### wp14_old_def434
+commande : <elan>/bin/lean
+suite : {"base_verified": true, "theorems_checked": 14, "classical_choice_count": 0, "mutants_rejected": 12, "mutants_total": 12, "status_tag": "ok"} 0.9 s
+etage qui rejette chaque mutant du producteur (noyau demande) :
+   M1_SphereZero (False, 'counterfactual-claim-detected', 0)
+   M2_TorusTwelve (False, 'counterfactual-claim-detected', 0)
+   M3_DropOffDiagZero (False, 'counterfactual-claim-detected', 0)
+   M4_ModThreeNeOne (False, 'counterfactual-claim-detected', 0)
+   M5_Claim31NonLoesch (False, 'counterfactual-claim-detected', 0)
+   M6_CorruptDet35 (False, 'counterfactual-claim-detected', 0)
+memes mutants, liste textuelle videe :
+   M1_SphereZero (False, 'lean-kernel-rejected', 0)
+   M2_TorusTwelve (False, 'lean-kernel-rejected', 0)
+   M3_DropOffDiagZero (False, 'lean-kernel-rejected', 0)
+   M4_ModThreeNeOne (False, 'lean-kernel-rejected', 0)
+   M5_Claim31NonLoesch (False, 'lean-kernel-rejected', 0)
+   M6_CorruptDet35 (False, 'lean-kernel-rejected', 0)
+mutants propres, code intact :
+   propre-1 : sphere 12 -> 13 (False, 'counterfactual-claim-detected', 0)
+   propre-2 mod3 ne 2 -> ne 0 (False, 'lean-kernel-rejected', 0)
+   propre-3 det 35 -> 34 (False, 'lean-kernel-rejected', 0)
+rc=0
+### wp14_new_def434
+commande : (('<elan>/bin/lean', '+leanprover/lean4:v4.26.0'), 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+suite : {"base_verified": true, "theorems_checked": 14, "classical_choice_count": 0, "mutants_rejected": 14, "mutants_total": 14, "lean_kernel_executed": true, "lean_toolchain_pinned": "leanprover/lean4:v4.26.0", "lean_version": "Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)"} 1.6 s
+etage qui rejette chaque mutant du producteur (noyau demande) :
+   M1_SphereZero (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M2_TorusTwelve (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M3_DropOffDiagZero (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M4_ModThreeNeOne (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M5_Claim31NonLoesch (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M6_CorruptDet35 (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M7_ClaudeSphereEleven (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M8_ClaudeWeakLoeschZero (False, 'counterfactual-claim-detected', 0, False, 'none')
+memes mutants, liste textuelle videe :
+   M1_SphereZero (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   M2_TorusTwelve (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   M3_DropOffDiagZero (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   M4_ModThreeNeOne (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   M5_Claim31NonLoesch (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   M6_CorruptDet35 (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   M7_ClaudeSphereEleven (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   M8_ClaudeWeakLoeschZero (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+mutants propres, code intact :
+   propre-1 : sphere 12 -> 13 (False, 'counterfactual-claim-detected', 0, False, 'none')
+   propre-2 mod3 ne 2 -> ne 0 (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+   propre-3 det 35 -> 34 (False, 'lean-kernel-rejected', 0, True, 'Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)')
+rc=0
+### wp14_new_absent
+commande : None
+suite : {"base_verified": true, "theorems_checked": 14, "classical_choice_count": 0, "mutants_rejected": 14, "mutants_total": 14, "lean_kernel_executed": false, "lean_toolchain_pinned": "leanprover/lean4:v4.26.0", "lean_version": "offline-static-only"} 0.0 s
+etage qui rejette chaque mutant du producteur (noyau demande) :
+   M1_SphereZero (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M2_TorusTwelve (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M3_DropOffDiagZero (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M4_ModThreeNeOne (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M5_Claim31NonLoesch (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M6_CorruptDet35 (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M7_ClaudeSphereEleven (False, 'counterfactual-claim-detected', 0, False, 'none')
+   M8_ClaudeWeakLoeschZero (False, 'counterfactual-claim-detected', 0, False, 'none')
+memes mutants, liste textuelle videe :
+   M1_SphereZero (True, 'ok-static', 14, False, 'offline-static-only')
+   M2_TorusTwelve (True, 'ok-static', 14, False, 'offline-static-only')
+   M3_DropOffDiagZero (True, 'ok-static', 14, False, 'offline-static-only')
+   M4_ModThreeNeOne (True, 'ok-static', 14, False, 'offline-static-only')
+   M5_Claim31NonLoesch (True, 'ok-static', 14, False, 'offline-static-only')
+   M6_CorruptDet35 (True, 'ok-static', 14, False, 'offline-static-only')
+   M7_ClaudeSphereEleven (True, 'ok-static', 14, False, 'offline-static-only')
+   M8_ClaudeWeakLoeschZero (True, 'ok-static', 14, False, 'offline-static-only')
+mutants propres, code intact :
+   propre-1 : sphere 12 -> 13 (False, 'counterfactual-claim-detected', 0, False, 'none')
+   propre-2 mod3 ne 2 -> ne 0 (True, 'ok-static', 14, False, 'offline-static-only')
+   propre-3 det 35 -> 34 (True, 'ok-static', 14, False, 'offline-static-only')
+rc=0
+### core_426
+True core 1ba54a833de8fd23e4fa78586a5e7825fb6f62b2e57d99bb28e86b8a479a977a summary 4fab2d02d3439393a466c7b977d8fa7e78f8c6458fcb695b6428ac4ebed22d17 {'base_verified': True, 'theorems_checked': 14, 'classical_choice_count': 0, 'mutants_rejected': 14, 'mutants_total': 14}
+### core_absent
+False core 1ba54a833de8fd23e4fa78586a5e7825fb6f62b2e57d99bb28e86b8a479a977a summary 9c9c3d9c97124d267342fdc03837b6425c3774e4e767a2faa8758f1adf57fe9e {'base_verified': True, 'theorems_checked': 14, 'classical_choice_count': 0, 'mutants_rejected': 14, 'mutants_total': 14}
