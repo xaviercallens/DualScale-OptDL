@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 import sys
@@ -13,6 +14,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from experiments.wp4_frustrated_ising.certified_ising_dual import (
+    _rehash,
     build_certified_ising_bracket,
     build_frustrated_triangular_ladder,
     generate_ten_adversarial_certificates,
@@ -105,6 +107,30 @@ class WP4Tests(unittest.TestCase):
         self.assertTrue(fresh["verdicts"]["H1_WP4a_Z2_Gauge_Exactness"])
         self.assertTrue(fresh["verdicts"]["H3_WP4b_TwoSided_Bracket"])
         self.assertTrue(fresh["verdicts"]["H4_WP4b_FailClosed_Adversarial"])
+
+    def test_v2_f2_truncated_edge_and_endpoint_mismatch_fail_closed(self) -> None:
+        ladder = build_frustrated_triangular_ladder(12)
+        valid_cert = build_certified_ising_bracket(ladder, seed=20261228)
+
+        # Claude Code V2 mutant F2: drop last edge, coupling, and residual, then rehash
+        f2_cert = copy.deepcopy(valid_cert)
+        f2_cert["edges"] = f2_cert["edges"][:-1]
+        f2_cert["couplings"] = f2_cert["couplings"][:-1]
+        f2_cert["residuals"] = f2_cert["residuals"][:-1]
+        res_f2 = verify_dual_certificate(_rehash(f2_cert))
+        self.assertEqual(res_f2["status"], "UNVERIFIED")
+        self.assertEqual(res_f2["penalty_energy"], 1_000_000.0)
+
+        # Endpoint swap/mismatch, negative index, duplicate vertex, and repeated edge (Consigne A.3)
+        bad_ep = copy.deepcopy(valid_cert); bad_ep["edges"][0] = [0, bad_ep["n_vertices"] - 1]
+        neg_idx = copy.deepcopy(valid_cert); neg_idx["motifs"][0]["edges"][0]["edge_idx"] = -1
+        dup_v = copy.deepcopy(valid_cert); dup_v["edges"][0] = [1, 1]
+        rep_e = copy.deepcopy(valid_cert); rep_e["edges"].append(list(rep_e["edges"][0]))
+        rep_e["couplings"].append("0"); rep_e["residuals"].append("0")
+        for m_c in (bad_ep, neg_idx, dup_v, rep_e):
+            rv = verify_dual_certificate(_rehash(m_c))
+            self.assertEqual(rv["status"], "UNVERIFIED")
+            self.assertEqual(rv["penalty_energy"], 1_000_000.0)
 
 
 if __name__ == "__main__":

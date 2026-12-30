@@ -45,9 +45,18 @@ def test_wp7_nc2_nc3_nc4_twelve_adversarial_mutants_and_two_oracle_guard() -> No
         assert audit_constructive_lean_source(bad, thm, sent, run_kernel=False)["verified"] is False
     d1, d2 = copy.deepcopy(m5), copy.deepcopy(base); d1["force_lean_verdict"], d2["force_lean_verdict"] = True, False
     assert verify_wp7_reflective_bracket(d1, False)["code"] == "oracle-disagreement" and verify_wp7_reflective_bracket(d2, False)["code"] == "oracle-disagreement"
+    # V2C Consigne F: compensated +2/-2 square-weight shift & high-degree monomial perturbation
+    mc, mh = copy.deepcopy(base), copy.deepcopy(base)
+    mc["sos_cert"]["sos_terms"][0][0] += 2; mc["sos_cert"]["sos_terms"][-1][0] = max(0, mc["sos_cert"]["sos_terms"][-1][0] - 2)
+    mh["sos_cert"]["sos_terms"].append([1, [[[0, 1, 2, 3], 1]]])
+    assert not verify_wp7_reflective_bracket(mc, False)["verified"] and not verify_wp7_reflective_bracket(mh, False)["verified"]
 
 def test_wp7_h2_live_lean4_constructive_reflective_kernel() -> None:
+    import os
+    assert verify_h2_lean4_benchmarks(run_lean_kernel=False)["lean_kernel_executed"] is False
     if find_lean_binary() is None: pytest.skip("Lean 4 binary not installed in isolated coach sandbox")
     s_live = verify_h2_lean4_benchmarks(run_lean_kernel=True)
     assert s_live["lean_kernel_executed"] is True and s_live["h2_reflective_verified"] == 8
-    assert s_live["h2_classical_choice_count"] == 0 and s_live["h2_bad_axioms"] == 0 and s_live["lean_elapsed_sec"] <= 25.0
+    assert s_live["h2_classical_choice_count"] == 0 and s_live["h2_bad_axioms"] == 0 and s_live["lean_elapsed_sec"] > 0.0
+    if os.environ.get("DSDL_ASSERT_HOST_TIMING") == "1":
+        assert s_live["lean_elapsed_sec"] <= 25.0

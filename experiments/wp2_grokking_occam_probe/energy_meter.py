@@ -26,14 +26,29 @@ class CounterBackend(Protocol):
 class HardwareCounterBackend:
     """Probes physical NVML GPU and Linux `/sys/class/powercap/intel-rapl` counters."""
 
-    def __init__(self, rapl_root: Path = Path("/sys/class/powercap/intel-rapl")) -> None:
+    def __init__(
+        self,
+        rapl_root: Path = Path("/sys/class/powercap/intel-rapl"),
+        *,
+        enable_nvml: bool = True,
+    ) -> None:
         self._rapl_root = rapl_root
         self._rapl_domains: list[tuple[Path, float]] = []
         self._rapl_prev: dict[Path, float] = {}
         self._rapl_wraps: dict[Path, int] = {}
         self._nvml_handle = None
         self._init_rapl()
-        self._init_nvml()
+        if enable_nvml:
+            self._init_nvml()
+
+    @property
+    def active_backends(self) -> tuple[str, ...]:
+        out: list[str] = []
+        if self._rapl_domains:
+            out.append("rapl")
+        if self._nvml_handle is not None:
+            out.append("nvml")
+        return tuple(out)
 
     def _init_rapl(self) -> None:
         if not self._rapl_root.is_dir():
@@ -107,6 +122,7 @@ class EnergyReceipt:
     joules: float | None
     wall_seconds: float
     note: str
+    sources: tuple[str, ...] = ()
 
 
 class EnergyMeter:
@@ -116,6 +132,7 @@ class EnergyMeter:
         self._backend: CounterBackend = backend if backend is not None else HardwareCounterBackend()
 
     def measure(self, fn: Callable[[], None]) -> EnergyReceipt:
+        srcs = tuple(getattr(self._backend, "active_backends", ()))
         e0 = self._backend.read_cumulative_joules()
         t0 = time.perf_counter()
         fn()
@@ -127,12 +144,14 @@ class EnergyMeter:
                 joules=None,
                 wall_seconds=dt,
                 note="Fail-closed: physical NVML/RAPL counters unavailable (no TDP*wall_time estimate allowed)",
+                sources=(),
             )
         return EnergyReceipt(
             status="MEASURED",
             joules=e1 - e0,
             wall_seconds=dt,
-            note="Cumulative counter delta",
+            note=f"Cumulative counter delta ({'+'.join(srcs)})" if srcs else "Cumulative counter delta",
+            sources=srcs,
         )
 
 

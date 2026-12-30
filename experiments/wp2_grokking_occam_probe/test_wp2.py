@@ -89,10 +89,30 @@ class WP2Tests(unittest.TestCase):
         self.assertIn(1, alloc.excluded_peers)
 
     def test_nc3_energy_meter_fails_closed_without_counters(self) -> None:
-        meter = EnergyMeter(backend=HardwareCounterBackend(rapl_root=Path("/nonexistent_rapl")))
+        backend_none = HardwareCounterBackend(rapl_root=Path("/nonexistent_rapl"), enable_nvml=False)
+        self.assertEqual(backend_none.active_backends, ())
+        meter = EnergyMeter(backend=backend_none)
         rec = meter.measure(lambda: None)
         self.assertEqual(rec.status, "UNMEASURED")
         self.assertIsNone(rec.joules)
+
+        # Simulate GPU-driver host without RAPL (Claude Code V2 node1 scenario: NVML active, RAPL absent)
+        class _FakeNvml:
+            def __init__(self) -> None:
+                self.mj = 10_000.0
+
+            def nvmlDeviceGetTotalEnergyConsumption(self, _handle: object) -> float:
+                return self.mj
+
+        fake_nvml = _FakeNvml()
+        backend_nvml = HardwareCounterBackend(rapl_root=Path("/nonexistent_rapl"), enable_nvml=False)
+        backend_nvml._nvml_handle = (fake_nvml, "gpu0")
+        self.assertEqual(backend_nvml.active_backends, ("nvml",))
+        rec_gpu = EnergyMeter(backend=backend_nvml).measure(lambda: setattr(fake_nvml, "mj", 12_500.0))
+        self.assertEqual(rec_gpu.status, "MEASURED")
+        self.assertEqual(rec_gpu.sources, ("nvml",))
+        self.assertIn("nvml", rec_gpu.note)
+        self.assertAlmostEqual(float(rec_gpu.joules or 0.0), 2.5, places=9)
 
         stream = CalibratedCounterStream()
         cal_meter = EnergyMeter(backend=stream)
