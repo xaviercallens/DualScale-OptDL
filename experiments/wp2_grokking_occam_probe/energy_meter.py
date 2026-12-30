@@ -26,14 +26,29 @@ class CounterBackend(Protocol):
 class HardwareCounterBackend:
     """Probes physical NVML GPU and Linux `/sys/class/powercap/intel-rapl` counters."""
 
-    def __init__(self, rapl_root: Path = Path("/sys/class/powercap/intel-rapl")) -> None:
+    def __init__(
+        self,
+        rapl_root: Path = Path("/sys/class/powercap/intel-rapl"),
+        *,
+        enable_nvml: bool = True,
+    ) -> None:
         self._rapl_root = rapl_root
         self._rapl_domains: list[tuple[Path, float]] = []
         self._rapl_prev: dict[Path, float] = {}
         self._rapl_wraps: dict[Path, int] = {}
         self._nvml_handle = None
         self._init_rapl()
-        self._init_nvml()
+        if enable_nvml:
+            self._init_nvml()
+
+    @property
+    def active_backends(self) -> tuple[str, ...]:
+        out: list[str] = []
+        if self._rapl_domains:
+            out.append("rapl")
+        if self._nvml_handle is not None:
+            out.append("nvml")
+        return tuple(out)
 
     def _init_rapl(self) -> None:
         if not self._rapl_root.is_dir():

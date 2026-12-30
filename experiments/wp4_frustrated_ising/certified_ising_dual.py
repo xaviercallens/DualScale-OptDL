@@ -424,11 +424,23 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
                     return reject(f"non-dyadic weight detected in '{w_name}'")
 
         # 3. Check exact rational motif decomposition and exhaustive local motif floor
-        n_edges = len(cert["edges"])
+        n_vertices = int(cert["n_vertices"])
+        if n_vertices <= 0:
+            return reject("non-positive n_vertices")
+        raw_edges = cert["edges"]
+        n_edges = len(raw_edges)
+        edge_pairs: list[tuple[int, int]] = []
+        for e_raw in raw_edges:
+            if len(e_raw) != 2:
+                return reject("malformed edge tuple")
+            eu, ev_end = int(e_raw[0]), int(e_raw[1])
+            if not (0 <= eu < n_vertices and 0 <= ev_end < n_vertices and eu != ev_end):
+                return reject("edge endpoint out of vertex range")
+            edge_pairs.append((min(eu, ev_end), max(eu, ev_end)))
         j_target = [Fraction(s) for s in cert["couplings"]]
         residuals = [Fraction(s) for s in cert["residuals"]]
-        if len(residuals) != n_edges:
-            return reject("residual vector length mismatch")
+        if len(j_target) != n_edges or len(residuals) != n_edges:
+            return reject("coupling or residual vector length mismatch")
 
         recon = [Fraction(0, 1) for _ in range(n_edges)]
         recomputed_dual = Fraction(0, 1)
@@ -439,7 +451,15 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
                 return reject(f"negative motif weight {w_p}")
             v_list = [int(v) for v in motif["vertices"]]
             v_pos = {v: i for i, v in enumerate(v_list)}
+            if len(v_pos) != len(v_list) or any(not (0 <= v < n_vertices) for v in v_list):
+                return reject("duplicate or out-of-range motif vertex")
             m_edges = motif["edges"]
+            for me in m_edges:
+                mu, mv, e_idx = int(me["u"]), int(me["v"]), int(me["edge_idx"])
+                if mu not in v_pos or mv not in v_pos or mu == mv:
+                    return reject("motif edge endpoint not in motif vertices")
+                if not (0 <= e_idx < n_edges) or (min(mu, mv), max(mu, mv)) != edge_pairs[e_idx]:
+                    return reject(f"motif edge_idx {e_idx} out of range or endpoint mismatch")
 
             # Exhaustively re-verify E_min^(p) over all 2^|V_p| local spin assignments
             true_min = Fraction(10**9, 1)
@@ -472,7 +492,7 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
         if float(claimed_dual) > f_upper + 1e-12:
             return reject("empty bracket e_dual > f_var_upper")
 
-    except (KeyError, ValueError, TypeError, ZeroDivisionError) as exc:
+    except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError) as exc:
         return reject(f"malformed certificate exception: {exc}")
 
     return {
