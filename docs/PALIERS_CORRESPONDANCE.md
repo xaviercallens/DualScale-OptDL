@@ -13,7 +13,7 @@ Lu dans le fichier de règles de chaque dépôt, à la date ci-dessus. « — »
 |---|---|---|---|---|---|---|
 | A | Lean, sans `sorry`, axiomes standard | Lean, sans `sorry`, axiomes standard | Lean | Lean, axiomes standard | théorème Lean compilé | Lean, axiomes standard, non-vacuité et accord humain sur l'énoncé |
 | A-cond | Lean à partir d'un théorème amont nommé, non relu | — (un énoncé conditionnel garde sa lettre) | — | — | — | — |
-| B | calcul exact ou par boules, avec témoin négatif | calcul exact ou par boules, script archivé | calcul certifié (boules ou intervalles rigoureux) | **littérature publiée, ou accord exact sur 30 termes avec un catalogue** | identité en rationnels exacts, avec témoin négatif | calcul exact ou par boules, avec témoin négatif |
+| B | calcul exact, par boules ou par intervalles en flottants à arrondi dirigé, avec témoin négatif | calcul exact ou par boules, script archivé | calcul certifié (boules ou intervalles rigoureux) | **littérature publiée, ou accord exact sur 30 termes avec un catalogue** | identité en rationnels exacts, avec témoin négatif | calcul exact ou par boules, avec témoin négatif |
 | B* | — | — | intervalles en flottants arrondis vers l'extérieur | — | — | — (même cas classé X) |
 | L | littérature lue et épinglée | littérature lue | littérature citée | **théorème externe passé en hypothèse explicite** | littérature citée avec ses hypothèses | — |
 | C | conjecture ou plan avec critère d'arrêt | conjecture, avec test de réfutation | **preuve à la main** | conjecture, candidat, transcription non vérifiée | conjecture | — |
@@ -23,7 +23,7 @@ Lu dans le fichier de règles de chaque dépôt, à la date ci-dessus. « — »
 Absolute-shtukas n'emploie pas de lettres. Il écrit l'état en mots : prouvé sous hypothèses, conditionnel, obstruction,
 ouvert.
 
-## Les quatre pièges
+## Les cinq pièges
 
 1. **B de Ramanujan.** Il peut s'agir d'un article publié, ou d'un accord sur 30 termes d'une série. Partout ailleurs,
    B demande un calcul exact ou certifié de l'énoncé lui-même. Un B de Ramanujan cité ailleurs se lit L, ou X pour un
@@ -34,6 +34,8 @@ ouvert.
    n'est pas une réfutation.
 4. **L de Ramanujan.** C'est un théorème externe entré comme hypothèse d'un énoncé Lean, donc une partie d'un A
    conditionnel. Ailleurs, L est un résultat lu dans un article.
+5. **Intervalles en flottants.** Un calcul par intervalles en flottants à arrondi dirigé est B dans DualScale-OptDL,
+   B* dans FrustratedMatter et X dans AgoraSwarmHermes. Un B de DualScale-OptDL obtenu ainsi se lit B* ou X ailleurs.
 
 ## Une traduction sans perte
 
@@ -44,10 +46,10 @@ sans changer sa lettre.
 |---|---|---|---|
 | A (tous) | Lean | établi | aucune |
 | A-cond (DualScale-OptDL), L (Ramanujan) | Lean | conditionnel | le théorème amont, nommé |
-| B (sauf Ramanujan) | calcul exact ou certifié | établi | aucune |
+| B (sauf Ramanujan, et sauf intervalles en flottants dans DualScale-OptDL) | calcul exact ou certifié | établi | aucune |
+| B (DualScale-OptDL, intervalles en flottants) et B* (FrustratedMatter) | flottants à intervalles arrondis | ouvert | aucune |
 | B (Ramanujan, littérature) | littérature | établi ailleurs | aucune |
 | B (Ramanujan, 30 termes) | accord numérique exact sur un nombre fini de termes | ouvert | aucune |
-| B* (FrustratedMatter) | flottants à intervalles arrondis | ouvert | aucune |
 | L (sauf Ramanujan) | littérature | établi ailleurs | aucune |
 | C (FrustratedMatter) | preuve à la main | établi, non vérifié par machine | aucune |
 | C (autres dépôts) | aucun | ouvert | aucune |
