@@ -22,8 +22,17 @@ AXIOM_REPORT_RE = re.compile(r"'(?P<name>[^'\n]+)' (?:depends on axioms: \[(?P<a
 LEAN_REFLECTIVE_KERNEL = Path(__file__).with_name("reflective_kernel_l3.txt").read_text(encoding="utf-8").rstrip()
 
 def find_lean_binary() -> str | None:
-    cand = Path.home() / ".elan" / "bin" / "lean"
-    return shutil.which("lean") or (str(cand) if cand.is_file() else None)
+    pinned = Path.home() / ".elan" / "toolchains" / "leanprover--lean4---v4.26.0" / "bin" / "lean"
+    elan_shim = Path.home() / ".elan" / "bin" / "lean"
+    for cand in (str(pinned) if pinned.is_file() else None, shutil.which("lean"), str(elan_shim) if elan_shim.is_file() else None):
+        if cand and Path(cand).is_file():
+            try:
+                proc = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=5, check=False)
+                if proc.returncode == 0 and "4.26.0" in (proc.stdout or ""):
+                    return cand
+            except OSError:
+                continue
+    return None
 
 def _adj(n: int, edges: Any) -> list[set[int]]:
     adj = [set() for _ in range(n)]

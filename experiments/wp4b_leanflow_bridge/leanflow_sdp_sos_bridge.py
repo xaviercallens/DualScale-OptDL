@@ -28,11 +28,17 @@ AXIOM_REPORT_RE = re.compile(r"'(?P<name>[^'\n]+)' (?:depends on axioms: \[(?P<a
 
 
 def find_lean_binary() -> str | None:
-    found = shutil.which("lean")
-    if found:
-        return found
-    cand = Path.home() / ".elan" / "bin" / "lean"
-    return str(cand) if cand.is_file() else None
+    pinned = Path.home() / ".elan" / "toolchains" / "leanprover--lean4---v4.26.0" / "bin" / "lean"
+    elan_shim = Path.home() / ".elan" / "bin" / "lean"
+    for cand in (str(pinned) if pinned.is_file() else None, shutil.which("lean"), str(elan_shim) if elan_shim.is_file() else None):
+        if cand and Path(cand).is_file():
+            try:
+                proc = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=5, check=False)
+                if proc.returncode == 0 and "4.26.0" in (proc.stdout or ""):
+                    return cand
+            except OSError:
+                continue
+    return None
 
 
 def solve_rational_sdp_sos_dual(cpx: SignedComplex2D, denom: int = 32) -> dict[str, Any]:
