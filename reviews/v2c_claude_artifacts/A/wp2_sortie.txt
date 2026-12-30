@@ -1,0 +1,20 @@
+### wp2_base
+recu, compteur par defaut sans RAPL : {'status': 'MEASURED', 'joules': 0.5023421999993616, 'wall_seconds': 0.01673598200000015, 'note': 'Cumulative counter delta'}
+champs du recu : ['status', 'joules', 'wall_seconds', 'note']
+active_backends : (absent)
+controles negatifs de l'etude : {'NC1_sigma_zero_max_err': 9.325873406851315e-15, 'NC1_pass': True, 'NC2_poisoned_peer_weight': 0.0, 'NC2_poisoned_peer_phi': -8.851667, 'NC2_pass': True, 'NC3_headless_status': 'MEASURED', 'NC3_headless_joules': 5.35799995304842e-05, 'NC3_pass': False, 'williams_aa_drift': 0.008, 'williams_aa_pass': True}
+rc=0
+### wp2_pr53
+recu, compteur par defaut sans RAPL : {'status': 'MEASURED', 'joules': 0.3685830900002429, 'wall_seconds': 0.012275366999972448, 'note': 'Cumulative counter delta'}
+champs du recu : ['status', 'joules', 'wall_seconds', 'note']
+active_backends : ('nvml',)
+controles negatifs de l'etude : {'NC1_sigma_zero_max_err': 9.325873406851315e-15, 'NC1_pass': True, 'NC2_poisoned_peer_weight': 0.0, 'NC2_poisoned_peer_phi': -8.851667, 'NC2_pass': True, 'NC3_headless_status': 'UNMEASURED', 'NC3_headless_joules': None, 'NC3_pass': True, 'williams_aa_drift': 0.008, 'williams_aa_pass': True}
+rc=0
+### test_wp2 base
+=========================== short test summary info ============================
+FAILED experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_nc3_energy_meter_fails_closed_without_counters
+FAILED experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_study_receipt_is_bit_identical_and_preserves_unedited_verdicts
+2 failed, 5 passed in 6.59s
+### test_wp2 pr53
+.......                                                                  [100%]
+7 passed in 6.12s

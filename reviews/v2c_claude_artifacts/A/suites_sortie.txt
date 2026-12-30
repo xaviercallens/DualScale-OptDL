@@ -1,0 +1,30 @@
+### t_merged_4b.txt
+....                                                                     [100%]
+4 passed in 54.34s
+### t_merged_light.txt
+.................................                                        [100%]
+33 passed in 52.91s
+### t_merged_nolean.txt
+SKIPPED [1] experiments/wp7_lasserre_reflective_sos/test_lasserre_reflective_sos.py:51: Lean 4 binary not installed in isolated coach sandbox
+8 passed, 1 skipped in 98.00s (0:01:38)
+### t_merged_tests.txt
+........................................                                 [100%]
+40 passed in 22.25s
+### t_merged_wp11.txt
+...                                                                      [100%]
+3 passed in 158.32s (0:02:38)
+### t_merged_wp11_timing.txt
+...                                                                      [100%]
+3 passed in 146.51s (0:02:26)
+### t_merged_wp14.txt
+..                                                                       [100%]
+2 passed in 100.60s (0:01:40)
+### t_merged_wp7.txt
+...                                                                      [100%]
+3 passed in 97.39s (0:01:37)
+### t_merged_wp9.txt
+...                                                                      [100%]
+3 passed in 88.03s (0:01:28)
+### t_pr49_wp14.txt
+..                                                                       [100%]
+2 passed in 103.60s (0:01:43)
