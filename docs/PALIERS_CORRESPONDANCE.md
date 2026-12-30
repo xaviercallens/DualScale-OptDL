@@ -47,7 +47,7 @@ sans changer sa lettre.
 | A (tous) | Lean | établi | aucune |
 | A-cond (DualScale-OptDL), L (Ramanujan) | Lean | conditionnel | le théorème amont, nommé |
 | B (sauf Ramanujan, et sauf intervalles en flottants dans DualScale-OptDL) | calcul exact ou certifié | établi | aucune |
-| B (DualScale-OptDL, intervalles en flottants) et B* (FrustratedMatter) | flottants à intervalles arrondis | ouvert | aucune |
+| B (DualScale-OptDL, intervalles en flottants) et B* (FrustratedMatter) | flottants à intervalles arrondis | établi pour DualScale-OptDL et FrustratedMatter, non admis par AgoraSwarmHermes | aucune |
 | B (Ramanujan, littérature) | littérature | établi ailleurs | aucune |
 | B (Ramanujan, 30 termes) | accord numérique exact sur un nombre fini de termes | ouvert | aucune |
 | L (sauf Ramanujan) | littérature | établi ailleurs | aucune |
