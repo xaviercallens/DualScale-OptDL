@@ -32,6 +32,14 @@
 
 - **`H2` (`7/7` standalone `Lean 4.26.0` modules: `K_7`, `K7_EdgePaste_12`, `K7_TwoBlock_13`, `K7_Bridge_18`, `K7_Chain_26`, `K7_Star_32`, `K7_SixBlock_40`):**
   - `7/7` verified by kernel reduction (`rfl` on `checkSOSCert = true`) in **`62.7086 s <= 75.0 s`** (`3.06 s` on `K_7` up to `18.58 s` on `K7_SixBlock_40`) using curried `monCmp` + balanced `O(K log K)` `mergeTree` without `WellFounded.fix`.
+  - **Time limit not reproduced on one machine out of three (owner decision `T0`, 2026-12-30; pre-registration unedited).** H2 asks for `total_lean_kernel_sec <= 75.0` and names no machine.
+    | run | total kernel time | `<= 75.0 s` |
+    | :--- | :---: | :---: |
+    | producer (`agy`) | `62.71 s` | yes |
+    | first review (`PR #51`) | `84.24 s` | **no** |
+    | second review (`PR #60`) | `61.80 s` | yes |
+
+    The logical part of H2 (`7/7` modules, `0` `Classical.choice`, `0` custom axioms, `0` disagreements) was reproduced in both reviews. Read literally, clause (3) of the kill criterion is met on the machine of `PR #51`.
   - **`0` `Classical.choice`**, `0` `sorryAx`, `0` `Lean.ofReduceBool`, `0` custom axioms (`#print axioms` `[propext]` + random trailing sentinel), `0` disagreements with the Python `Fraction` degree-7 multilinear oracle.
 - **`NC1` (`20` unfrustrated Mattis `N = 40` clique-trees):** `20/20` verified, `0.0` hypermetric/triangle activation, `max_gap = 0.038086 <= 0.05`.
 - **`NC2` & `NC3` (`12` adversarial degree-7 / interval / `Lean 4.26.0` / `Classical.choice` mutants):** `12/12` rejected fail-closed (`penalty_energy = 10^6`).
