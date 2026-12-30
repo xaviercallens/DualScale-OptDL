@@ -1,0 +1,92 @@
+[
+ {
+  "layer": "lean",
+  "id": "L1 dual-scale bound raised 2 -> 3",
+  "file": "lean/DualScaleOptDL/DualScaleTrace.lean",
+  "check": "cd lean && taskset -c 5 nice -n 19 lake env lean DualScaleOptDL/DualScaleTrace.lean",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 3.5,
+  "tail": "p] 0 ≤ (g - 1) * (g - 1)\n    [prop] 0 ≤ g⁻¹ * ((g - 1) * (g - 1))\n    [prop] g + g⁻¹ - 2 = g⁻¹ * ((g - 1) * (g - 1))\n    [prop] ¬3 ≤ g + g⁻¹\n  [eqc] True propositions\n    [prop] 0 ≤ g⁻¹ * ((g - 1) * (g - 1))\n    [prop] 0 ≤ (g - 1) * (g - 1)\n    [prop] 0 < g\n    [prop] 0 < g⁻¹\n  [eqc] False propositions\n    [prop] g = 0\n    [prop] 3 ≤ g + g⁻¹\n  [eqc] Equivalence classes\n    [eqc] {1, g * g⁻¹}\n    [eqc] {g⁻¹ * ((g - 1) * (g - 1)), g + g⁻¹ - 2}\n  [linarith] Linarith assignment for `Rat`\n    [assign] g := 1\n    [assign] 「g ^ 2」 := 2\n  [ring] Ring `Rat`\n    [basis] Basis\n      [_] g * g⁻¹ + -1 = 0\n"
+ },
+ {
+  "layer": "lean",
+  "id": "L2 strict inequality reversed",
+  "file": "lean/DualScaleOptDL/DualScaleTrace.lean",
+  "check": "cd lean && taskset -c 5 nice -n 19 lake env lean DualScaleOptDL/DualScaleTrace.lean",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 3.6,
+  "tail": "DualScaleOptDL/DualScaleTrace.lean:171:2: error: `grind` failed\ncase grind\nh : ¬2 + 2⁻¹ < 2\n⊢ False\n[grind] Goal diagnostics\n  [facts] Asserted facts\n    [prop] ¬2 + 2⁻¹ < 2\n    [prop] 2 * 2⁻¹ = 1\n  [eqc] False propositions\n    [prop] 2 + 2⁻¹ < 2\n  [eqc] Equivalence classes\n    [eqc] {1, 2 * 2⁻¹}\n  [ring] Ring `Rat`\n    [basis] Basis\n      [_] 2 * 2⁻¹ + -1 = 0\n"
+ },
+ {
+  "layer": "rust",
+  "id": "R1 interval sub pairs lo with rhs.lo",
+  "file": "rust/src/interval.rs",
+  "check": "cd rust && taskset -c 5 nice -n 19 cargo test --release -q",
+  "exit": 101,
+  "verdict": "KILLED",
+  "seconds": 15.3,
+  "tail": "T_BACKTRACE=1` environment variable to display a backtrace\n\n---- interval::tests::test_nc1_nc2_nc3_xy_negative_controls stdout ----\n\nthread 'interval::tests::test_nc1_nc2_nc3_xy_negative_controls' (1077795) panicked at src/interval.rs:19:9:\ninvalid interval [0.39999999999999997, 0.39999999999999986]\n\n\nfailures:\n    interval::tests::test_h2_xy4_pitchfork_and_series_resistance_and_symplectic_floor\n    interval::tests::test_nc1_nc2_nc3_xy_negative_controls\n\ntest result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s\n\nerror: test failed, to rerun pass `--lib`\n"
+ },
+ {
+  "layer": "rust",
+  "id": "R2 interval add loses outward rounding on hi",
+  "file": "rust/src/interval.rs",
+  "check": "cd rust && taskset -c 5 nice -n 19 cargo test --release -q",
+  "exit": 0,
+  "verdict": "SURVIVED",
+  "seconds": 22.8,
+  "tail": "g 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 5 tests\n.....\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s\n\n\nrunning 18 tests\n..................\ntest result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s\n\n\nrunning 15 tests\n...............\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+ },
+ {
+  "layer": "python-wp2",
+  "id": "P1 E8 quantizer replaced by Z8",
+  "file": "experiments/wp2_grokking_occam_probe/dualscale_svd.py",
+  "check": "taskset -c 5 nice -n 19 python3 -m pytest -q -p no:cacheprovider experiments/wp2_grokking_occam_probe/test_wp2.py",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 47.1,
+  "tail": "ore[import-not-found]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_e8_beats_z8_near_conway_sloane_and_dynamic_ef21_contracts\nFAILED experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_nc3_energy_meter_fails_closed_without_counters\nFAILED experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_study_receipt_is_bit_identical_and_preserves_unedited_verdicts\n3 failed, 4 passed, 1 warning in 45.44s\n"
+ },
+ {
+  "layer": "python-wp12",
+  "id": "P2 plaquette frustration sign inverted",
+  "file": "experiments/wp12_gpu_hodge_scale/gpu_hodge_scale.py",
+  "check": "taskset -c 5 nice -n 19 python3 -m pytest -q -p no:cacheprovider experiments/wp12_gpu_hodge_scale/test_gpu_hodge_scale.py",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 55.4,
+  "tail": "] >= 0.72\n        assert r1[\"h2_angelini_ll17\"][\"s4_mean_plaquette_cov\"] <= 0.15 and r1[\"h2_angelini_ll17\"][\"s4_hodge_minus_sa_gap\"] >= 15.0\n>       assert r1[\"nc1_mattis_3d\"][\"max_frustration\"] == 0.0 and r1[\"nc1_mattis_3d\"][\"mean_energy_ratio\"] >= 0.985\nE       assert (1.0 == 0.0)\n\nexperiments/wp12_gpu_hodge_scale/test_gpu_hodge_scale.py:24: AssertionError\n=========================== short test summary info ============================\nFAILED experiments/wp12_gpu_hodge_scale/test_gpu_hodge_scale.py::test_wp12_large_graph_scaleup_angelini_boundary_and_determinism\n1 failed, 1 passed in 53.65s\n"
+ },
+ {
+  "layer": "python-wp4",
+  "id": "P3 frustrated-cycle verifier accepts a negative motif weight",
+  "file": "experiments/wp4_frustrated_ising/certified_ising_dual.py",
+  "check": "taskset -c 5 nice -n 19 python3 -m pytest -q -p no:cacheprovider experiments/wp4_frustrated_ising/",
+  "exit": 0,
+  "verdict": "SURVIVED",
+  "seconds": 57.6,
+  "tail": "..............                                                           [100%]\n14 passed in 55.71s\n"
+ },
+ {
+  "layer": "gate",
+  "id": "G1 one byte of the WP1 receipt changed",
+  "file": "lean/receipts/wp1_lean_receipt.json",
+  "check": "taskset -c 5 nice -n 19 python3 scripts/gate_exploratory.py --strict && sha256sum -c --quiet SHA256SUMS.txt",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 0.9,
+  "tail": "[FAIL] DualScale-OptDL exploratory gate found 1 violation(s):\n  - SHA256SUMS.txt:96: hash mismatch for 'lean/receipts/wp1_lean_receipt.json' (expected 39bc515fbe8f..., got 7b6be82b3b5c...)\n"
+ },
+ {
+  "layer": "gate",
+  "id": "G2 WP2 pre-registration edited",
+  "file": "prereg/DSDL-WP2-01.json",
+  "check": "taskset -c 5 nice -n 19 python3 scripts/gate_exploratory.py --strict && sha256sum -c --quiet SHA256SUMS.txt",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 0.4,
+  "tail": "[FAIL] DualScale-OptDL exploratory gate found 2 violation(s):\n  - <path> missing required key 'id'\n  - SHA256SUMS.txt:106: hash mismatch for 'prereg/DSDL-WP2-01.json' (expected d43593000699..., got 487cc84e8b4a...)\n"
+ }
+]

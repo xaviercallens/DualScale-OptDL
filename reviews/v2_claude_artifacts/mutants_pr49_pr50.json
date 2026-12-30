@@ -1,0 +1,38 @@
+[
+ {
+  "pr": "pr49",
+  "id": "WP14-M1 sphere defect charge 12 -> 11",
+  "file": "experiments/wp14_gauss_bonnet_eisenstein/gauss_bonnet_eisenstein_lean4.txt",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 2.3,
+  "tail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<path>\", line 146, in run_wp14_lean_and_mutant_suite\n    assert base_src.count(target) == 1\nAssertionError\n"
+ },
+ {
+  "pr": "pr49",
+  "id": "WP14-M2 Loeschian zero set weakened to a = 0",
+  "file": "experiments/wp14_gauss_bonnet_eisenstein/gauss_bonnet_eisenstein_lean4.txt",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 3.6,
+  "tail": "{'base_verified': False, 'theorems_checked': 0, 'classical_choice_count': 1, 'mutants_rejected': 12, 'mutants_total': 12, 'status_tag': 'ok'}\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nAssertionError\n"
+ },
+ {
+  "pr": "pr50",
+  "id": "WP15-M1 girth off by one",
+  "file": "experiments/wp15_ihara_tap_highgirth/ihara_tap_highgirth.py",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 41.0,
+  "tail": "     Omitting 2 identical items, use -vv to show\nE         Differing items:\nE         {'mutants_rejected': 5} != {'mutants_rejected': 6}\nE         Use -v to get more diff\n\nexperiments/wp15_ihara_tap_highgirth/test_ihara_tap_highgirth.py:40: AssertionError\n=========================== short test summary info ============================\nFAILED experiments/wp15_ihara_tap_highgirth/test_ihara_tap_highgirth.py::test_wp15_full_preregistered_study_and_live_cell_determinism\n1 failed, 1 passed in 37.34s\n"
+ },
+ {
+  "pr": "pr50",
+  "id": "WP15-M2 gate accepts girth 6",
+  "file": "experiments/wp15_ihara_tap_highgirth/ihara_tap_highgirth.py",
+  "exit": 1,
+  "verdict": "KILLED",
+  "seconds": 39.5,
+  "tail": "     Omitting 2 identical items, use -vv to show\nE         Differing items:\nE         {'mutants_rejected': 5} != {'mutants_rejected': 6}\nE         Use -v to get more diff\n\nexperiments/wp15_ihara_tap_highgirth/test_ihara_tap_highgirth.py:40: AssertionError\n=========================== short test summary info ============================\nFAILED experiments/wp15_ihara_tap_highgirth/test_ihara_tap_highgirth.py::test_wp15_full_preregistered_study_and_live_cell_determinism\n1 failed, 1 passed in 38.29s\n"
+ }
+]
