@@ -19,6 +19,7 @@ from experiments.wp13_parrinello_rahman_swarm.parrinello_rahman_swarm import (
 from scripts.gate_exploratory import LEAN_FORBIDDEN_TOKEN_RE, VACUOUS_THM_RE, WIND_EGG_PROP_RE, strip_lean_comments_and_strings
 
 PREREG_ID, BASE_SEED, EVAL_BUDGET = "DSDL-WP14-GAUSS-BONNET-EISENSTEIN-01", 20261240, 300
+PINNED_LEAN_TOOLCHAIN = "leanprover/lean4:v4.26.0"
 PARTICLE_NS = (29, 31, 35, 36, 37, 41)
 LOESCH_NS, NON_LOESCH_NS = (31, 36, 37), (29, 35, 41)
 E_A2_PER_ATOM = E_A2_REF / 36.0
@@ -35,12 +36,31 @@ COUNTERFACTUAL_MUTANTS: tuple[tuple[str, str, str], ...] = (
     ("M4_ModThreeNeOne", "loesch a b % 3 ≠ 2 :=", "loesch a b % 3 ≠ 1 :="),
     ("M5_Claim31NonLoesch", "(∀ a b : Int, loesch a b ≠ 29)", "(∀ a b : Int, loesch a b ≠ 31)"),
     ("M6_CorruptDet35", "det2 5 0 (-2) 7 = 35", "det2 5 0 (-2) 7 = 36"),
+    ("M7_ClaudeSphereEleven", "defectCharge zs = 12 :=", "defectCharge zs = 11 :="),
+    ("M8_ClaudeWeakLoeschZero", "loesch a b = 0 ↔ (a = 0 ∧ b = 0) :=", "loesch a b = 0 ↔ (a = 0) :="),
 )
 
 
-def find_lean_binary() -> str | None:
+@functools.lru_cache(maxsize=2)
+def resolve_pinned_lean_cmd() -> tuple[tuple[str, ...], str] | None:
     cand = Path.home() / ".elan" / "bin" / "lean"
-    return shutil.which("lean") or (str(cand) if cand.is_file() else None)
+    lean_bin = shutil.which("lean") or (str(cand) if cand.is_file() else None)
+    if lean_bin is None:
+        return None
+    for cmd in ((lean_bin, f"+{PINNED_LEAN_TOOLCHAIN}"), (lean_bin,)):
+        try:
+            ver = subprocess.run([*cmd, "--version"], cwd=ROOT_DIR / "lean", capture_output=True, text=True, timeout=15)
+        except Exception:
+            continue
+        first = (ver.stdout or "").strip().splitlines()[0] if (ver.stdout or "").strip() else ""
+        if ver.returncode == 0 and "4.26.0" in first:
+            return cmd, first
+    return None
+
+
+def find_lean_binary() -> str | None:
+    resolved = resolve_pinned_lean_cmd()
+    return resolved[0][0] if resolved is not None else None
 
 
 def loesch_norm(a: int, b: int) -> int:
@@ -49,8 +69,7 @@ def loesch_norm(a: int, b: int) -> int:
 
 @functools.lru_cache(maxsize=128)
 def exact_hnf_minkowski_sublattice(n_part: int) -> tuple[tuple[int, int, int], np.ndarray, float, float]:
-    best_acd = (1, 0, n_part)
-    best_key = (1e12, 0)
+    best_acd, best_key = (1, 0, n_part), (1e12, 0)
     for a in range(1, n_part + 1):
         if n_part % a != 0:
             continue
@@ -102,49 +121,49 @@ def periodic_torus_delaunay_topology(frac: np.ndarray, b_mat: np.ndarray) -> tup
             for k in range(3):
                 deg[int(ids_all[simp[k]])] += 1
     edges = (3 * faces) // 2
-    euler_chi = n - edges + faces
-    return deg, edges, faces, euler_chi
+    return deg, edges, faces, n - edges + faces
 
 
-def audit_lean_source(src: str, run_lean_kernel: bool = False) -> tuple[bool, str, int]:
+def audit_lean_source(src: str, run_lean_kernel: bool = False) -> tuple[bool, str, int, bool, str]:
     cleaned = strip_lean_comments_and_strings(src)
     if WIND_EGG_PROP_RE.search(cleaned) or VACUOUS_THM_RE.search(cleaned):
-        return False, "wind-egg-vacuity", 0
+        return False, "wind-egg-vacuity", 0, False, "none"
     if LEAN_FORBIDDEN_TOKEN_RE.search(cleaned):
-        return False, "forbidden-lean-token", 0
+        return False, "forbidden-lean-token", 0, False, "none"
     if CLASSICAL_TOKEN_RE.search(cleaned) or "#exit" in cleaned:
-        return False, "classical-or-exit-token", 0
+        return False, "classical-or-exit-token", 0, False, "none"
     for _, target, replacement in COUNTERFACTUAL_MUTANTS:
         if replacement in src and target not in src:
-            return False, "counterfactual-claim-detected", 0
-    lean_bin = find_lean_binary() if run_lean_kernel else None
-    if lean_bin is None:
+            return False, "counterfactual-claim-detected", 0, False, "none"
+    resolved = resolve_pinned_lean_cmd() if run_lean_kernel else None
+    if resolved is None:
         n_prints = len(re.findall(r"^#print\s+axioms\s+\S+", cleaned, flags=re.MULTILINE))
-        return (n_prints == 14), ("ok-static" if n_prints == 14 else "print-count-mismatch"), n_prints
+        return (n_prints == 14), ("ok-static" if n_prints == 14 else "print-count-mismatch"), n_prints, False, "offline-static-only"
+    lean_cmd, ver_line = resolved
     with tempfile.TemporaryDirectory(prefix="wp14_lean_") as tmp:
         lp = Path(tmp) / "GaussBonnetEisenstein.lean"
         lp.write_text(src, encoding="utf-8")
-        res = subprocess.run([lean_bin, str(lp)], capture_output=True, text=True, timeout=60)
+        res = subprocess.run([*lean_cmd, str(lp)], cwd=ROOT_DIR / "lean", capture_output=True, text=True, timeout=60)
     if res.returncode != 0:
-        return False, "lean-kernel-rejected", 0
+        return False, "lean-kernel-rejected", 0, True, ver_line
     found = list(AXIOM_RE.finditer(res.stdout))
     if len(found) != 14:
-        return False, f"axiom-count-{len(found)}", len(found)
+        return False, f"axiom-count-{len(found)}", len(found), True, ver_line
     for m in found:
         axs = {a.strip() for a in (m.group("axioms") or "").replace("\n", " ").split(",") if a.strip()}
         if not axs.issubset(CONSTRUCTIVE_AXIOMS):
-            return False, f"disallowed-axioms:{sorted(axs)}", len(found)
-    return True, "ok-kernel", 14
+            return False, f"disallowed-axioms:{sorted(axs)}", len(found), True, ver_line
+    return True, "ok-kernel", 14, True, ver_line
 
 
 @functools.lru_cache(maxsize=4)
 def run_wp14_lean_and_mutant_suite(run_lean_kernel: bool = False) -> dict[str, Any]:
     base_src = LEAN_PATH.read_text(encoding="utf-8")
-    ok, msg, n_thms = audit_lean_source(base_src, run_lean_kernel=run_lean_kernel)
+    ok, _, n_thms, k_ran, ver_line = audit_lean_source(base_src, run_lean_kernel=run_lean_kernel)
     rejected = 0
     for _, target, replacement in COUNTERFACTUAL_MUTANTS:
         assert base_src.count(target) == 1
-        m_ok, _, _ = audit_lean_source(base_src.replace(target, replacement, 1), run_lean_kernel=run_lean_kernel)
+        m_ok, *_ = audit_lean_source(base_src.replace(target, replacement, 1), run_lean_kernel=run_lean_kernel)
         rejected += int(not m_ok)
     soundness_attacks = [
         base_src + "\ntheorem bad_sorry : 1 = 2 := by sorry\n",
@@ -155,27 +174,27 @@ def run_wp14_lean_and_mutant_suite(run_lean_kernel: bool = False) -> dict[str, A
         base_src + "\n#check Classical.em\n",
     ]
     for atk in soundness_attacks:
-        a_ok, _, _ = audit_lean_source(atk, run_lean_kernel=run_lean_kernel)
+        a_ok, *_ = audit_lean_source(atk, run_lean_kernel=run_lean_kernel)
         rejected += int(not a_ok)
-    return {"base_verified": ok, "theorems_checked": n_thms if ok else 0, "classical_choice_count": 0 if ok else 1, "mutants_rejected": rejected, "mutants_total": 12, "status_tag": "ok"}
+    tot = len(COUNTERFACTUAL_MUTANTS) + len(soundness_attacks)
+    return {
+        "base_verified": ok, "theorems_checked": n_thms if ok else 0, "classical_choice_count": 0 if ok else 1,
+        "mutants_rejected": rejected, "mutants_total": tot, "lean_kernel_executed": k_ran,
+        "lean_toolchain_pinned": PINNED_LEAN_TOOLCHAIN, "lean_version": ver_line,
+    }
 
 
 def validate_wp14_trial_receipt(rec: dict[str, Any]) -> bool:
     return (
-        abs(float(rec["area_drift"])) <= 1.0e-6
-        and int(rec["evals_used"]) <= EVAL_BUDGET
-        and float(rec["u_ds"]) >= 4.0 - 1.0e-9
-        and int(rec["euler_chi"]) == 0
-        and int(rec["defect_charge"]) == 0
+        abs(float(rec["area_drift"])) <= 1.0e-6 and int(rec["evals_used"]) <= EVAL_BUDGET
+        and float(rec["u_ds"]) >= 4.0 - 1.0e-9 and int(rec["euler_chi"]) == 0 and int(rec["defect_charge"]) == 0
     )
 
 
 def run_wp14_gauss_bonnet_eisenstein_study(run_lean_kernel: bool = False) -> dict[str, Any]:
     lean_res = run_wp14_lean_and_mutant_suite(run_lean_kernel=run_lean_kernel)
-    # NC1: Exhaustive exact integer Loeschian mod-3 & HNF U_DS oracle for N in [1, 60]
     mod3_viols = sum(int(loesch_norm(a, b) % 3 == 2) for a in range(-60, 61) for b in range(-60, 61))
     hnf_bounded = sum(int(4.0 - 1e-9 <= exact_hnf_minkowski_sublattice(n)[2] <= 4.70) for n in range(7, 61))
-    # H2: Paired C6-clamped equilateral rhombus vs HNF-PR variable-cell across N in {29, 31, 35, 36, 37, 41}
     per_n: dict[str, dict[str, Any]] = {}
     c6_nl_zero, c6_nl_min_ex = 0, 1e9
     torus_q_zero, torus_chi_zero, max_area_drift, budget_overruns = 0, 0, 0.0, 0
@@ -196,12 +215,10 @@ def run_wp14_gauss_bonnet_eisenstein_study(run_lean_kernel: bool = False) -> dic
             ec, _, _ = yukawa_cell_energy_grad(sc, b_c6, TARGET_KAPPA, shifts=_SHIFTS2)
             used_c += 1
             zc, _, _, chi_c = periodic_torus_delaunay_topology(sc, b_c6)
-            qc = int(np.sum(6 - zc))
-            torus_q_zero += int(qc == 0)
+            torus_q_zero += int(int(np.sum(6 - zc)) == 0)
             torus_chi_zero += int(chi_c == 0)
             budget_overruns += int(used_c > EVAL_BUDGET)
-            is_c6_zs = bool(np.all(zc == 6) and abs(ec / n_p - E_A2_PER_ATOM) <= 5.0e-5)
-            c6_zs += int(is_c6_zs)
+            c6_zs += int(bool(np.all(zc == 6) and abs(ec / n_p - E_A2_PER_ATOM) <= 5.0e-5))
             c6_emin = min(c6_emin, ec / n_p)
 
             sh, bh = exact_hnf_seed(n_p, v0, rng)
@@ -230,7 +247,6 @@ def run_wp14_gauss_bonnet_eisenstein_study(run_lean_kernel: bool = False) -> dic
             "hnf_6regular_rate": round(hnf_hex / 16.0, 4), "hnf_e_min_minus_ea2": round(hnf_emin - E_A2_PER_ATOM, 12),
             "hnf_e_min_minus_exact_sublattice": round(abs(hnf_emin - e_hnf_exact), 12),
         }
-    # H3: 48 clamped anisotropy stress runs on N = 36 up to U_DS = 7.60 + S^2 comparison
     v36 = 36.0 * A2_ATOM_AREA
     for idx_s, stretch in enumerate((1.00, 1.12, 1.28, 1.48, 1.72, 1.95)):
         al = stretch * math.sqrt(2.0 / math.sqrt(3.0))
@@ -252,8 +268,9 @@ def run_wp14_gauss_bonnet_eisenstein_study(run_lean_kernel: bool = False) -> dic
         {"area_drift": 0.0, "evals_used": 250, "u_ds": 3.9, "euler_chi": 0, "defect_charge": 0},
         {"area_drift": 0.0, "evals_used": 250, "u_ds": 4.2, "euler_chi": 0, "defect_charge": 2},
     ))
-    summary = {
-        "prereg_id": PREREG_ID, "h1_lean": lean_res,
+    core = {
+        "prereg_id": PREREG_ID,
+        "h1_lean_invariants": {k: lean_res[k] for k in ("base_verified", "theorems_checked", "classical_choice_count", "mutants_rejected", "mutants_total")},
         "h2_yukawa_hierarchy": {
             "per_n": per_n, "c6_nonloesch_zero_strain_count": c6_nl_zero,
             "c6_nonloesch_min_excess": round(c6_nl_min_ex, 12),
@@ -265,4 +282,6 @@ def run_wp14_gauss_bonnet_eisenstein_study(run_lean_kernel: bool = False) -> dic
         "nc1_integer_oracle": {"mod3_eq_2_violations": mod3_viols, "hnf_bounded_7_to_60": hnf_bounded},
         "nc4_gate": {"max_area_drift": round(max_area_drift, 15), "budget_overruns": budget_overruns, "tampered_rejected": tampered_rej},
     }
-    return {**summary, "summary_sha256": hashlib.sha256(json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest()}
+    core_sha = hashlib.sha256(json.dumps(core, sort_keys=True).encode("utf-8")).hexdigest()
+    full = {**core, "h1_lean": lean_res, "core_sha256": core_sha}
+    return {**full, "summary_sha256": hashlib.sha256(json.dumps(full, sort_keys=True).encode("utf-8")).hexdigest()}
