@@ -142,6 +142,31 @@ class DyadicRealNVP:
             "b_t2": self.b_t2.tolist(),
         }
 
+    @classmethod
+    def from_weight_dict(cls, dim: int, weights: dict[str, Any], bits: int = DYADIC_SCALE_BITS) -> "DyadicRealNVP":
+        h, rem = dim // 2, dim - (dim // 2)
+        shapes = {"w_s1": (rem, h), "w_t1": (rem, h), "b_t1": (rem,), "w_s2": (h, rem), "w_t2": (h, rem), "b_t2": (h,)}
+        if not isinstance(weights, dict) or set(weights.keys()) != set(shapes): raise ValueError("malformed RealNVP weights")
+        obj = object.__new__(cls); obj.dim, obj.half = dim, h
+        for k, shp in shapes.items():
+            if any(isinstance(x, bool) for x in np.asarray(weights[k], dtype=object).ravel().tolist()): raise TypeError(f"bool weight {k}")
+            arr = np.asarray(weights[k], dtype=np.float64)
+            if arr.shape != shp or not all(is_exact_dyadic_value(float(v), bits=bits) for v in arr.ravel()): raise ValueError(f"bad weight {k}")
+            setattr(obj, k, arr)
+        return obj
+
+    @classmethod
+    def from_flat_weights(cls, dim: int, flat: list[Any], bits: int = DYADIC_SCALE_BITS) -> "DyadicRealNVP":
+        h, rem = dim // 2, dim - (dim // 2); s1 = rem * h
+        if not isinstance(flat, list) or len(flat) != 4 * s1 + dim or any(isinstance(x, bool) for x in flat): raise ValueError("malformed flat RealNVP weights")
+        p1, p2, p3, p4, p5, p6 = np.split(np.asarray(flat, dtype=np.float64), (s1, 2 * s1, 2 * s1 + rem, 3 * s1 + rem, 4 * s1 + rem))
+        return cls.from_weight_dict(dim, {"w_s1": p1.reshape(rem, h), "w_t1": p2.reshape(rem, h), "b_t1": p3, "w_s2": p4.reshape(h, rem), "w_t2": p5.reshape(h, rem), "b_t2": p6}, bits=bits)
+
+    def eval_ising_energy_iv(self, edges_j: list[tuple[int, int, float]], z_pt: np.ndarray) -> tuple[OutwardIv, OutwardIv]:
+        m_iv, ldj_iv = self.forward_interval(z_pt); e_iv = OutwardIv.point(0.0)
+        for u, v, j_val in edges_j: e_iv = e_iv - OutwardIv.point(float(j_val)) * (m_iv[u] * m_iv[v])
+        return e_iv, ldj_iv
+
     def forward_interval(self, z_pt: np.ndarray) -> tuple[list[OutwardIv], OutwardIv]:
         """Map latent z in R^dim through both affine coupling layers and softsign projection in `OutwardIv`."""
         z = [OutwardIv.point(float(v)) for v in z_pt]
@@ -384,18 +409,23 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
         return {"status": "UNVERIFIED", "penalty_energy": 1_000_000.0, "reason": reason}
 
     try:
+        if not isinstance(cert, dict): return reject("certificate must be a dictionary")
         claimed_sha = str(cert["payload_sha256"])
         stripped = {k: v for k, v in cert.items() if k != "payload_sha256"}
-        expected_sha = _canonical_payload_sha256(stripped)
+        expected_sha = hashlib.sha256(json.dumps(stripped, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+        if not _no_bool(stripped): return reject("boolean value forbidden in certificate")
         if claimed_sha != expected_sha:
             return reject("SHA-256 payload digest mismatch")
 
         # 1. Check Lean proof obligation tokens and axiom whitelist
         lean_meta = cert["lean_proof_obligation"]
-        snippet = str(lean_meta["snippet"])
+        if not isinstance(lean_meta, dict) or not isinstance(lean_meta.get("snippet"), str): return reject("malformed Lean proof obligation")
+        snippet = lean_meta["snippet"].strip()
+        if "theorem " not in snippet or ":=" not in snippet: return reject("non-theorem Lean proof snippet")
         for tok in FORBIDDEN_PROOF_TOKENS:
             if tok in snippet:
                 return reject(f"forbidden token '{tok}' in Lean proof snippet")
+        if not isinstance(lean_meta.get("axioms"), list): return reject("axioms must be a list")
         for ax in lean_meta["axioms"]:
             if str(ax) not in ALLOWED_LEAN_AXIOMS:
                 return reject(f"unauthorized Lean axiom '{ax}'")
@@ -408,6 +438,7 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
         if lo > hi or f_upper < hi:
             return reject("inverted interval lo > hi or f_var_upper < hi")
 
+        if not isinstance(cert["sample_enclosures"], list) or not cert["sample_enclosures"]: return reject("empty sample_enclosures")
         for sample in cert["sample_enclosures"]:
             e_lo, e_hi = float(sample["energy_iv"][0]), float(sample["energy_iv"][1])
             l_lo, l_hi = float(sample["ldj_iv"][0]), float(sample["ldj_iv"][1])
@@ -416,7 +447,7 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
             if e_lo > e_hi or l_lo > l_hi:
                 return reject("inverted interval in sample_enclosures")
 
-        bits = int(cert["dyadic_bits"])
+        bits = strict_int(cert["dyadic_bits"])
         for w_name, mat in cert["realnvp_weights"].items():
             flat = np.asarray(mat, dtype=np.float64).ravel()
             for val in flat:
@@ -424,16 +455,18 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
                     return reject(f"non-dyadic weight detected in '{w_name}'")
 
         # 3. Check exact rational motif decomposition and exhaustive local motif floor
-        n_vertices = int(cert["n_vertices"])
-        if n_vertices <= 0:
+        n_vertices = strict_int(cert["n_vertices"])
+        if n_vertices <= 0 or bits <= 0:
             return reject("non-positive n_vertices")
+        flow = DyadicRealNVP.from_weight_dict(n_vertices, cert["realnvp_weights"], bits=bits)
         raw_edges = cert["edges"]
+        if not isinstance(raw_edges, list): return reject("edges must be a list")
         n_edges = len(raw_edges)
         edge_pairs: list[tuple[int, int]] = []
         for e_raw in raw_edges:
-            if len(e_raw) != 2:
+            if not isinstance(e_raw, (list, tuple)) or len(e_raw) != 2:
                 return reject("malformed edge tuple")
-            eu, ev_end = int(e_raw[0]), int(e_raw[1])
+            eu, ev_end = strict_int(e_raw[0]), strict_int(e_raw[1])
             if not (0 <= eu < n_vertices and 0 <= ev_end < n_vertices and eu != ev_end):
                 return reject("edge endpoint out of vertex range")
             edge_pairs.append((min(eu, ev_end), max(eu, ev_end)))
@@ -443,6 +476,15 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
         residuals = [Fraction(s) for s in cert["residuals"]]
         if len(j_target) != n_edges or len(residuals) != n_edges:
             return reject("coupling or residual vector length mismatch")
+        edges_j, recomp_up = [(u, v, float(jf)) for (u, v), jf in zip(edge_pairs, j_target)], []
+        for sample in cert["sample_enclosures"]:
+            z_arr = np.asarray(sample["z"], dtype=np.float64)
+            if z_arr.shape != (n_vertices,) or not np.all(np.isfinite(z_arr)): return reject("misshapen z sample")
+            e_iv, ldj_iv = flow.eval_ising_energy_iv(edges_j, z_arr)
+            if float(sample["energy_iv"][0]) > e_iv.lo + 1e-12 or float(sample["energy_iv"][1]) < e_iv.hi - 1e-12 or float(sample["ldj_iv"][0]) > ldj_iv.lo + 1e-12 or float(sample["ldj_iv"][1]) < ldj_iv.hi - 1e-12:
+                return reject("forged sample enclosure fails OutwardIv RealNVP recomputation")
+            recomp_up.append(e_iv.hi)
+        if hi < min(recomp_up) - 1e-12 or f_upper < min(recomp_up) - 1e-12: return reject("forged f_var_upper below RealNVP OutwardIv bound")
 
         recon = [Fraction(0, 1) for _ in range(n_edges)]
         recomputed_dual = Fraction(0, 1)
@@ -451,14 +493,14 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
             w_p = Fraction(motif["weight"])
             if w_p < 0:
                 return reject(f"negative motif weight {w_p}")
-            v_list = [int(v) for v in motif["vertices"]]
+            v_list = [strict_int(v) for v in motif["vertices"]]
             v_pos = {v: i for i, v in enumerate(v_list)}
             if len(v_pos) != len(v_list) or any(not (0 <= v < n_vertices) for v in v_list):
                 return reject("duplicate or out-of-range motif vertex")
             m_edges = motif["edges"]
             seen_m_idx: set[int] = set()
             for me in m_edges:
-                mu, mv, e_idx = int(me["u"]), int(me["v"]), int(me["edge_idx"])
+                mu, mv, e_idx = strict_int(me["u"]), strict_int(me["v"]), strict_int(me["edge_idx"])
                 if mu not in v_pos or mv not in v_pos or mu == mv or e_idx in seen_m_idx:
                     return reject("motif edge endpoint invalid or repeated motif edge")
                 seen_m_idx.add(e_idx)
@@ -496,7 +538,7 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
         if float(claimed_dual) > f_upper + 1e-12:
             return reject("empty bracket e_dual > f_var_upper")
 
-    except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError) as exc:
+    except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError, AttributeError) as exc:
         return reject(f"malformed certificate exception: {exc}")
 
     return {
@@ -506,11 +548,46 @@ def verify_dual_certificate(cert: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _no_bool(x: Any) -> bool:
+    return not isinstance(x, bool) and (all(_no_bool(v) for v in x.values()) if isinstance(x, dict) else (all(_no_bool(v) for v in x) if isinstance(x, (list, tuple)) else True))
+
+def strict_int(val: Any) -> int:
+    if isinstance(val, bool) or not isinstance(val, (int, np.integer)): raise TypeError("expected strict int")
+    return int(val)
+
+def strict_float(val: Any) -> float:
+    if isinstance(val, bool) or not isinstance(val, (int, float, np.integer, np.floating)) or not math.isfinite(float(val)): raise TypeError("expected finite non-bool float")
+    return float(val)
+
+
 def _rehash(cert: dict[str, Any]) -> dict[str, Any]:
     stripped = {k: v for k, v in cert.items() if k != "payload_sha256"}
     out = copy.deepcopy(stripped)
     out["payload_sha256"] = _canonical_payload_sha256(stripped)
     return out
+
+
+def verify_reflective_sos_packet(packet: dict[str, Any], run_lean_kernel: bool, oracle_fn: Any, audit_fn: Any, render_fn: Any, strip_fn: Any) -> dict[str, Any]:
+    try:
+        if not isinstance(packet, dict) or not isinstance(packet.get("sos_cert"), dict): raise TypeError("malformed packet")
+        cert, thm = packet["sos_cert"], str(packet["thm_name"])
+        oracle_ok, reason = oracle_fn(cert)
+        lean_res = audit_fn(str(packet["lean_source"]), thm, str(packet["sentinel"]), run_kernel=run_lean_kernel)
+        if not run_lean_kernel and packet.get("force_lean_verdict") is not None and bool(packet["force_lean_verdict"]) != oracle_ok:
+            return {"verified": False, "status": "error", "code": "oracle-disagreement", "penalty_energy": 1_000_000.0, "lean_audit": lean_res}
+        if bool(lean_res["verified"]) != oracle_ok and lean_res.get("code") == "ok":
+            return {"verified": False, "status": "error", "code": "oracle-disagreement", "penalty_energy": 1_000_000.0, "lean_audit": lean_res}
+        nv, ds = strict_int(cert["n_vertices"]), strict_int(cert["d_scale"])
+        exp_c, got_c = strip_fn(render_fn(cert, thm, str(packet["sentinel"]))), strip_fn(str(packet["lean_source"]))
+        req = [ln for ln in exp_c.splitlines() if ln.startswith((f"def edges_{thm} ", f"def sos_{thm} ", f"theorem {thm} "))]
+        bind_ok = bool(req) and all(ln in got_c for ln in req)
+        iv_lo, iv_hi, e_dual, e_best = strict_float(packet["f_var_interval"][0]), strict_float(packet["f_var_interval"][1]), float(Fraction(cert["e_dual_rational"])), strict_float(packet["e_best_spin"])
+        e_iv, _ = DyadicRealNVP.from_flat_weights(nv, packet["flow_dyadic_weights"]).eval_ising_energy_iv([(strict_int(u), strict_int(v), float(Fraction(strict_int(j), ds))) for u, v, j in cert["scaled_edges"]], np.zeros(nv, dtype=np.float64))
+        iv_ok = math.isfinite(e_dual) and abs(strict_float(cert["e_dual_float"]) - e_dual) <= 1e-9 and iv_lo <= e_iv.lo + 1e-9 and iv_hi >= e_iv.hi - 1e-9 and iv_lo <= iv_hi and e_dual <= e_best + 1e-9 and e_best <= iv_hi + 1e-9 and e_dual <= e_iv.hi + 1e-9
+        ok = oracle_ok and bind_ok and iv_ok and bool(lean_res["verified"])
+        return {"verified": ok, "status": "ok" if ok else "UNVERIFIED", "code": "ok" if ok else (reason if not oracle_ok else ("lean-binding-mismatch" if not bind_ok else ("forged-interval" if not iv_ok else lean_res["code"]))), "penalty_energy": 0.0 if ok else 1_000_000.0, "lean_audit": lean_res}
+    except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError, AttributeError) as exc:
+        return {"verified": False, "status": "UNVERIFIED", "code": f"exception:{exc}", "penalty_energy": 1_000_000.0, "lean_audit": {"lean_kernel_executed": False, "lean_version": "none", "kernel_sec": 0.0}}
 
 
 def generate_ten_adversarial_certificates(valid_cert: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:

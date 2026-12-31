@@ -45,17 +45,16 @@ class SignedComplex2D:
 
     def boundary_b2(self) -> np.ndarray:
         """Edge-face boundary matrix B2 in R^{|E| x |F|} satisfying B1 @ B2 == 0."""
-        edge_map = {edge: idx for idx, edge in enumerate(self.edges)}
+        edge_map = {(min(u, v), max(u, v)): (idx, 1.0 if u < v else -1.0) for idx, (u, v) in enumerate(self.edges)}
         b2 = np.zeros((self.n_edges, self.n_faces), dtype=np.float64)
         for f_idx, cyc in enumerate(self.faces):
             k = len(cyc)
             for pos in range(k):
                 a = cyc[pos]
                 b = cyc[(pos + 1) % k]
-                key = (a, b) if a < b else (b, a)
-                e_idx = edge_map[key]
+                e_idx, e_sgn = edge_map[(a, b) if a < b else (b, a)]
                 orient = 1.0 if a < b else -1.0
-                b2[e_idx, f_idx] += orient
+                b2[e_idx, f_idx] += orient * e_sgn
         return b2
 
     def hodge_1_laplacian(self) -> np.ndarray:
@@ -90,7 +89,7 @@ class SignedComplex2D:
 
     def plaquette_holonomies(self) -> np.ndarray:
         """Gauge-invariant Z2 plaquette holonomy Phi_f = prod_{e in df} sgn(J_e) in {-1, +1}."""
-        edge_map = {edge: idx for idx, edge in enumerate(self.edges)}
+        edge_map = {(min(u, v), max(u, v)): idx for idx, (u, v) in enumerate(self.edges)}
         hol = np.ones(self.n_faces, dtype=np.float64)
         for f_idx, cyc in enumerate(self.faces):
             prod = 1.0
