@@ -39,6 +39,7 @@ python3 scripts/check_convergence_links.py --root DOSSIER_DES_CLONES
 | L5 | FrustratedMatter | Ramanujan | résultat de la piste K, cité en retour | citation |
 | L6 | FrustratedOptimality | FrustratedMatter | théorèmes T1 à T9, bibliothèque `frustopt` | base du dépôt, code appelé |
 | L7 | FrustratedMatter | DualScale-OptDL | théorèmes sur CHSH pondéré | réécrits sur les rationnels |
+| L8 | FrustratedOptimality | Ramanujan | zéros des zêtas de Niemeier (H1, NIEMEIER_SUP) | renvoi réciproque |
 
 Le script contrôle que la réutilisation existe, pas que les résultats sont justes. Trois faiblesses sont visibles :
 
@@ -56,7 +57,7 @@ Deux liens de plus sont proposés et ne comptent pas encore :
 ## Ce qui reste dehors
 
 - **Les zéros des fonctions zêta de Leech et de Niemeier.** Ils relient Ramanujan et FrustratedOptimality entre eux, mais
-  pas au certificat : il n'y a ni relaxation ni matrice duale.
+  pas au certificat : il n'y a ni relaxation ni matrice duale. Le renvoi est inscrit (L8) ; il ne relie pas les deux objets.
 - **Les shtukas absolues.** Aucun lien prouvé avec les autres dépôts.
 - **Les lots de ce dépôt qui n'ont pas de verdict favorable.** Ils n'entrent dans le tableau qu'après relecture.
 

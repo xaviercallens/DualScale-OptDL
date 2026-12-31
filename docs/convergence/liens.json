@@ -2,7 +2,7 @@
  "depots": {
   "FrustratedOptimality": {
    "dossier": "SocrateAI-Scientific-FrustratedOptimality",
-   "commit": "087f6b9f0596c18697d9e1258a8679130a3eec87"
+   "commit": "9d824da29f831578efdcf449c38cda6fda24a3bd"
   },
   "FrustratedMatter": {
    "dossier": "SocrateAI-Scientific-FrustratedMatter",
@@ -10,11 +10,11 @@
   },
   "Ramanujan": {
    "dossier": "SocrateAI-Scientific-Agora-RamanujanNeuroSymbolic",
-   "commit": "c2caa3f255b79be011f8d28d96bc3fdd262861f1"
+   "commit": "bc8065ba359c859ae47f4be65d77a0ec4899b24b"
   },
   "DualScale-OptDL": {
    "dossier": "DualScale-OptDL",
-   "commit": "074f4a977beeef67452de9fb834b0fe6e6302da3"
+   "commit": "a2163342f5064f518b5b0fadc6f7f33d519b10eb"
   }
  },
  "liens": [
@@ -221,6 +221,34 @@
      "DualScale-OptDL",
      "lean/DualScaleOptDL/FrustratedCycles.lean",
      "theorem chsh_classical_bound"
+    ]
+   ]
+  },
+  {
+   "id": "L8",
+   "de": "FrustratedOptimality",
+   "vers": "Ramanujan",
+   "quoi": "zéros des fonctions zêta des réseaux de Niemeier : valeurs certifiées de H1 et du lot NIEMEIER_SUP, renvoi inscrit dans les deux dépôts",
+   "contient": [
+    [
+     "Ramanujan",
+     "dualscale/lean-niemeier/README.md",
+     "experiments/F9_frontier/H1/RESULT.md"
+    ],
+    [
+     "Ramanujan",
+     "dualscale/lean-niemeier/README.md",
+     "experiments/NIEMEIER_SUP/"
+    ],
+    [
+     "FrustratedOptimality",
+     "README.md",
+     "`experiments/F9_frontier/H1/`, `experiments/NIEMEIER_SUP/`"
+    ],
+    [
+     "FrustratedOptimality",
+     "README.md",
+     "lean-niemeier"
     ]
    ]
   }
