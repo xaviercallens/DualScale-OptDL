@@ -186,3 +186,8 @@ La note de constats du projet signalait trois points : le second départ, les ti
 - L'accessibilité de l'énergie A2 en cellule fixe pour des configurations qui ne sont pas des réseaux.
 - H3 : au-delà de 20 essais par attaque, d'autres dimensions, d'autres rangs.
 - L'antériorité publiée des cellules à 35 points.
+
+# Décision de `T0`, ajoutée après le verdict
+
+Le 31 décembre 2026, Xavier Callens (`T0`) a choisi de **retirer H2 seulement**. H1 et H3 restent proposés, après corrections.
+C'est un écart au critère d'arrêt préenregistré, qui vise le lot entier (« Kill WP13 claim »). Le rapport du lot doit l'écrire. Le verdict ci-dessus n'est pas modifié, et aucun palier n'est promu.
