@@ -7,13 +7,57 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from experiments.wp12_gpu_hodge_scale.gpu_hodge_scale import plan_gpu_campaign, run_gpu_receipt_mutant_suite, run_wp12_scale_and_gpu_harness_study
+from experiments.wp12_gpu_hodge_scale.gpu_hodge_scale import (
+    plan_gpu_campaign,
+    run_gpu_receipt_mutant_suite,
+    run_wp12_scale_and_gpu_harness_study,
+    seal_gpu_receipt,
+    validate_gpu_campaign_receipt,
+)
 
 def test_turnkey_gpu_campaign_plans_and_10_mutant_receipt_gate() -> None:
     rtx, t4, mut = plan_gpu_campaign("rtx2070"), plan_gpu_campaign("t4"), run_gpu_receipt_mutant_suite()
     assert rtx["within_cap"] and rtx["estimated_peak_plan_mib"] <= 6500.0
     assert t4["within_cap"] and t4["leaves_ge_4300_mib_free"] and t4["bf16"] is False
     assert mut["ref_t4_ok"] and mut["ref_rtx_ok"] and mut["mutants_rejected"] == 10 and mut["require_gpu_on_cpu_fails_closed"]
+
+
+def test_v2_claude_forged_cpu_receipt_requires_external_attestation() -> None:
+    forged_cpu = seal_gpu_receipt({
+        "target": "t4",
+        "device": "NVIDIA Tesla T4 (cuda:0)",
+        "mode": "physical_gpu_execute",
+        "cuda_active": True,
+        "peak_vram_mib": 3420.0,
+        "free_vram_after_mib": 11180.0,
+        "start_utc_hour": 13,
+        "bf16": False,
+        "wall_clock_s": 412.5,
+    })
+    syntactic = validate_gpu_campaign_receipt(forged_cpu)
+    assert syntactic["verified"] is True and syntactic["attestation_tier"] == "syntactic_self_seal_only"
+    strict = validate_gpu_campaign_receipt(forged_cpu, require_external_attestation=True)
+    assert strict["verified"] is False and "missing_external_host_or_lease_attestation" in strict["problems"]
+    invented_refs = seal_gpu_receipt({
+        **forged_cpu,
+        "amcp_host_event_id": "amcp-0123456789abcdef",
+        "gpu_lease_sha256": "a" * 64,
+    })
+    unverified_origin = validate_gpu_campaign_receipt(invented_refs, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": "a" * 64})
+    assert unverified_origin["verified"] is False and unverified_origin["attestation_tier"] == "attestation_fields_present_unverified"
+    assert "missing_verified_cryptographic_host_signature" in unverified_origin["problems"]
+    for bad in ({"peak_vram_mib": float("nan")}, {"free_vram_after_mib": float("inf")}, {"start_utc_hour": 13.9}):
+        assert not validate_gpu_campaign_receipt(seal_gpu_receipt({**forged_cpu, **bad}))["verified"]
+    from experiments.wp12_gpu_hodge_scale.gpu_hodge_scale import _ed25519_derive_and_sign
+    seed32 = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+    att = seal_gpu_receipt({**forged_cpu, "git_commit": "b" * 40, "amcp_host_event_id": "amcp-0123456789abcdef", "gpu_lease_sha256": "a" * 64, "exec_utc": 1500})
+    pk_hex, sig_hex = _ed25519_derive_and_sign(seed32, f"{att['self_seal_sha256']}:{'b'*40}:amcp-0123456789abcdef:{'a'*64}".encode())
+    leases = {"amcp-0123456789abcdef": {"lease_sha256": "a" * 64, "start_utc": 1000, "end_utc": 2000, "consumed": False}}
+    signed = {**att, "host_ed25519_sig_hex": sig_hex}
+    ok = validate_gpu_campaign_receipt(signed, require_external_attestation=True, trusted_host_leases=leases, trusted_host_pubkey_hex=pk_hex)
+    assert ok["verified"] is True and ok["attestation_tier"] == "externally_attested"
+    assert not validate_gpu_campaign_receipt({**att, "host_ed25519_sig_hex": ("00" if not sig_hex.startswith("00") else "ff") + sig_hex[2:]}, require_external_attestation=True, trusted_host_leases=leases, trusted_host_pubkey_hex=pk_hex)["verified"]
+    assert not validate_gpu_campaign_receipt(signed, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": {**leases["amcp-0123456789abcdef"], "consumed": True}}, trusted_host_pubkey_hex=pk_hex)["verified"]
 
 def test_wp12_large_graph_scaleup_angelini_boundary_and_determinism() -> None:
     r1, r2 = run_wp12_scale_and_gpu_harness_study(), run_wp12_scale_and_gpu_harness_study()

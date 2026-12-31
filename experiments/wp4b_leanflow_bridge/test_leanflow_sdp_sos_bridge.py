@@ -118,3 +118,14 @@ def test_nc2_nc3_nc4_twelve_adversarial_mutants_and_two_oracle_disagreement() ->
 
     assert verify_leanflow_two_oracle(base_cert["sos"], "", mock_lean_verdict=False)["code"] == "oracle-disagreement"
     assert verify_leanflow_two_oracle(_rehash(m1)["sos"], "", mock_lean_verdict=True)["code"] == "oracle-disagreement"
+
+    # V2C Consigne E: reject valid certificate swapped from another graph & same-name weakened Lean theorem
+    k5_cpx, c5_cpx = make_overlapping_graph("K_5", None), make_overlapping_graph("C_5", None)
+    c5_valid = build_and_verify_wp4b_bracket(c5_cpx)
+    assert verify_wp4b_bracket(base_cert, target_cpx=k5_cpx)["verified"] is True
+    swapped = verify_wp4b_bracket(c5_valid, target_cpx=k5_cpx)
+    assert swapped["verified"] is False and swapped["penalty_energy"] == 1_000_000.0
+    weaker_lean = "theorem sos_k5_weak : (0 : Rat) ≤ (0 : Rat) := by decide\n"
+    weak_res = verify_leanflow_two_oracle(base_cert["sos"], weaker_lean, thm_name="sos_k5_weak")
+    assert weak_res["verified"] is False and weak_res["code"] == "theorem-statement-mismatch"
+

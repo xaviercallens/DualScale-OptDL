@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 import sys
@@ -13,6 +14,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from experiments.wp4_frustrated_ising.certified_ising_dual import (
+    _rehash,
     build_certified_ising_bracket,
     build_frustrated_triangular_ladder,
     generate_ten_adversarial_certificates,
@@ -105,6 +107,43 @@ class WP4Tests(unittest.TestCase):
         self.assertTrue(fresh["verdicts"]["H1_WP4a_Z2_Gauge_Exactness"])
         self.assertTrue(fresh["verdicts"]["H3_WP4b_TwoSided_Bracket"])
         self.assertTrue(fresh["verdicts"]["H4_WP4b_FailClosed_Adversarial"])
+
+    def test_v2_f2_truncated_edge_and_endpoint_mismatch_fail_closed(self) -> None:
+        ladder = build_frustrated_triangular_ladder(12)
+        valid_cert = build_certified_ising_bracket(ladder, seed=20261228)
+
+        # Claude Code V2 mutant F2: drop last edge, coupling, and residual, then rehash
+        f2_cert = copy.deepcopy(valid_cert)
+        f2_cert["edges"] = f2_cert["edges"][:-1]
+        f2_cert["couplings"] = f2_cert["couplings"][:-1]
+        f2_cert["residuals"] = f2_cert["residuals"][:-1]
+        res_f2 = verify_dual_certificate(_rehash(f2_cert))
+        self.assertEqual(res_f2["status"], "UNVERIFIED")
+        self.assertEqual(res_f2["penalty_energy"], 1_000_000.0)
+
+        # Endpoint swap/mismatch, negative index, duplicate vertex, and repeated edge (Consigne A.3)
+        bad_ep = copy.deepcopy(valid_cert); bad_ep["edges"][0] = [0, bad_ep["n_vertices"] - 1]
+        neg_idx = copy.deepcopy(valid_cert); neg_idx["motifs"][0]["edges"][0]["edge_idx"] = -1
+        dup_v = copy.deepcopy(valid_cert); dup_v["edges"][0] = [1, 1]
+        rep_e = copy.deepcopy(valid_cert); rep_e["edges"].append(list(rep_e["edges"][0]))
+        rep_e["couplings"].append("0"); rep_e["residuals"].append("0")
+        for m_c in (bad_ep, neg_idx, dup_v, rep_e):
+            rv = verify_dual_certificate(_rehash(m_c))
+            self.assertEqual(rv["status"], "UNVERIFIED")
+            self.assertEqual(rv["penalty_energy"], 1_000_000.0)
+
+        import hashlib
+        from experiments.wp4_frustrated_ising.complex2d import SignedComplex2D
+        from experiments.wp4b_leanflow_bridge.leanflow_sdp_sos_bridge import build_and_verify_wp4b_bracket, verify_wp4b_bracket
+        for fn in (lambda c: c.update(f_var_interval=[-14.0, -13.5], f_var_upper=-13.5), lambda c: c.update(sample_enclosures=[]), lambda c: c["edges"].__setitem__(0, [0, True]), lambda c: c.update(f_var_upper=True), lambda c: c.update(e_dual_float=float("nan")), lambda c: c.update(e_gs_exact=float("nan")), lambda c: c["lean_proof_obligation"].update(snippet="   ")):
+            mc = copy.deepcopy(valid_cert); fn(mc); self.assertEqual(verify_dual_certificate(_rehash(mc))["status"], "UNVERIFIED")
+        self.assertEqual(verify_dual_certificate(None)["status"], "UNVERIFIED")  # type: ignore[arg-type]
+        rev_cpx = SignedComplex2D("rev_tri", 3, ((1, 0), (2, 1), (0, 2)), ((0, 1, 2),), np.array([-1.0, 1.0, 1.0]))
+        self.assertTrue(np.array_equal(rev_cpx.boundary_b1() @ rev_cpx.boundary_b2(), np.zeros((3, 1), dtype=np.int64)) and float(rev_cpx.plaquette_holonomies()[0]) == -1.0)
+        c4b = build_and_verify_wp4b_bracket(ladder, seed=20261228); self.assertTrue(verify_wp4b_bracket(c4b, target_cpx=ladder)["verified"])
+        for fn4 in (lambda c: c.update(f_iv=[-14.0, -13.5], f_realnvp_hi=-13.5), lambda c: c["sos"].update(e_sdp_sos_float=float("nan"))):
+            b4 = copy.deepcopy(c4b); fn4(b4); b4["sha256"] = hashlib.sha256(json.dumps({k: v for k, v in b4.items() if k != "sha256"}, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+            self.assertFalse(verify_wp4b_bracket(b4, target_cpx=ladder)["verified"])
 
 
 if __name__ == "__main__":

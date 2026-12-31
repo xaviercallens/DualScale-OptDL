@@ -48,7 +48,7 @@ def require_gpu_device(require_gpu: bool = True, probe_fn: Any = None) -> str:
 def _sparse_edge_frustration(cpx: SignedComplex2D) -> np.ndarray:
     if cpx.n_faces == 0:
         return np.zeros(cpx.n_edges, dtype=np.float64)
-    edge_map = {e: idx for idx, e in enumerate(cpx.edges)}
+    edge_map = {(min(u, v), max(u, v)): idx for idx, (u, v) in enumerate(cpx.edges)}
     numer, counts = np.zeros(cpx.n_edges, dtype=np.float64), np.zeros(cpx.n_edges, dtype=np.float64)
     for cyc in cpx.faces:
         k, prod, e_ids = len(cyc), 1.0, []
@@ -260,9 +260,56 @@ def _walk_kv(obj: Any, key: str = "") -> list[tuple[str, Any]]:
     return [(key, obj)]
 
 
-def validate_gpu_campaign_receipt(receipt: dict[str, Any], min_vram_mib: float = 256.0) -> dict[str, Any]:
+AMCP_EVENT_ID_RE, HEX64_RE, HEX40_64_RE = re.compile(r"\Aamcp-[0-9a-f]{16}\Z"), re.compile(r"\A[0-9a-f]{64}\Z"), re.compile(r"\A[0-9a-f]{40,64}\Z")
+_ED_P, _ED_L = (1 << 255) - 19, (1 << 252) + 27742317777372353535851937790883648493
+_ED_D, _ED_I, _ED_BY = (-121665 * pow(121666, _ED_P - 2, _ED_P)) % _ED_P, pow(2, (_ED_P - 1) // 4, _ED_P), (4 * pow(5, _ED_P - 2, _ED_P)) % _ED_P
+_ED_BX = ((_ED_BY * _ED_BY - 1) * pow(_ED_D * _ED_BY * _ED_BY + 1, 3, _ED_P) * pow((_ED_BY * _ED_BY - 1) * pow(_ED_D * _ED_BY * _ED_BY + 1, 7, _ED_P), (_ED_P - 5) // 8, _ED_P)) % _ED_P
+if ((_ED_D * _ED_BY * _ED_BY + 1) * _ED_BX * _ED_BX - (_ED_BY * _ED_BY - 1)) % _ED_P != 0: _ED_BX = (_ED_BX * _ED_I) % _ED_P
+if _ED_BX & 1: _ED_BX = _ED_P - _ED_BX
+_ED_B = (_ED_BX, _ED_BY, 1, (_ED_BX * _ED_BY) % _ED_P)
+def _ed_add(p: tuple[int, int, int, int], q: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    a, b, c, d = ((p[1] - p[0]) * (q[1] - q[0])) % _ED_P, ((p[1] + p[0]) * (q[1] + q[0])) % _ED_P, (2 * _ED_D * p[3] * q[3]) % _ED_P, (2 * p[2] * q[2]) % _ED_P
+    return ((b - a) * (d - c)) % _ED_P, ((d + c) * (b + a)) % _ED_P, ((d - c) * (d + c)) % _ED_P, ((b - a) * (b + a)) % _ED_P
+def _ed_mul(p: tuple[int, int, int, int], k: int) -> tuple[int, int, int, int]:
+    r, q = (0, 1, 1, 0), p
+    while k > 0: r, q, k = (_ed_add(r, q) if (k & 1) else r), _ed_add(q, q), k >> 1
+    return r
+def _ed_enc(p: tuple[int, int, int, int]) -> bytes:
+    inv = pow(p[2], _ED_P - 2, _ED_P); return (((p[1] * inv) % _ED_P) | (((p[0] * inv) % _ED_P & 1) << 255)).to_bytes(32, "little")
+def _ed_dec(b: bytes) -> tuple[int, int, int, int] | None:
+    n = int.from_bytes(b, "little"); y, xs = n & ((1 << 255) - 1), n >> 255
+    if y >= _ED_P: return None
+    u, v = (y * y - 1) % _ED_P, (_ED_D * y * y + 1) % _ED_P
+    x = (u * pow(v, 3, _ED_P) * pow(u * pow(v, 7, _ED_P), (_ED_P - 5) // 8, _ED_P)) % _ED_P
+    if (v * x * x - u) % _ED_P != 0: x = (x * _ED_I) % _ED_P
+    if (v * x * x - u) % _ED_P != 0 or (x == 0 and xs == 1): return None
+    x = (_ED_P - x) if (x & 1) != xs else x; return x, y, 1, (x * y) % _ED_P
+def _ed25519_derive_and_sign(seed32: bytes, msg: bytes) -> tuple[str, str]:
+    h = hashlib.sha512(seed32).digest(); a = (int.from_bytes(h[:32], "little") & ((1 << 254) - 8)) | (1 << 254)
+    pk, r = _ed_enc(_ed_mul(_ED_B, a)), int.from_bytes(hashlib.sha512(h[32:] + msg).digest(), "little") % _ED_L; rb = _ed_enc(_ed_mul(_ED_B, r))
+    return pk.hex(), (rb + ((r + (int.from_bytes(hashlib.sha512(rb + pk + msg).digest(), "little") % _ED_L) * a) % _ED_L).to_bytes(32, "little")).hex()
+def _verify_ed25519_sig(pk_hex: str, msg: bytes, sig_hex: str) -> bool:
+    try:
+        pk, sig = bytes.fromhex(pk_hex), bytes.fromhex(sig_hex)
+        a_pt, r_pt, s_int = (_ed_dec(pk), _ed_dec(sig[:32]), int.from_bytes(sig[32:], "little")) if (len(pk) == 32 and len(sig) == 64) else (None, None, _ED_L)
+        return False if (a_pt is None or r_pt is None or s_int >= _ED_L) else (_ed_enc(_ed_mul(_ED_B, s_int)) == _ed_enc(_ed_add(r_pt, _ed_mul(a_pt, int.from_bytes(hashlib.sha512(sig[:32] + pk + msg).digest(), "little") % _ED_L))))
+    except ValueError: return False
+
+
+def validate_gpu_campaign_receipt(
+    receipt: dict[str, Any],
+    min_vram_mib: float = 256.0,
+    *,
+    require_external_attestation: bool = False,
+    trusted_host_leases: dict[str, Any] | None = None,
+    trusted_host_pubkey_hex: str | None = None,
+) -> dict[str, Any]:
+    """Validate GPU receipt schema, budget caps, and self-seal; require RFC 8032 Ed25519 host signature + unconsumed lease window for externally_attested."""
+    if not isinstance(receipt, dict): return {"verified": False, "problems": ["malformed_receipt"], "attestation_tier": "invalid"}
     probs, vrams, dev_hit = [], [], False
     for k, v in _walk_kv(receipt):
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and not math.isfinite(float(v)):
+            probs.append(f"non_finite:{k}"); continue
         if FALLBACK_RE.search(k) or (isinstance(v, str) and FALLBACK_RE.search(v)):
             probs.append(f"fallback:{k}")
         if isinstance(v, str) and MODE_KEY_RE.search(k) and SMOKE_RE.search(v):
@@ -277,24 +324,37 @@ def validate_gpu_campaign_receipt(receipt: dict[str, Any], min_vram_mib: float =
         probs.append("insufficient_or_zero_measured_vram")
     if not dev_hit:
         probs.append("missing_gpu_device_evidence")
-    body = {k: v for k, v in receipt.items() if k != "self_seal_sha256"}
-    if "wall_clock_s" not in body or receipt.get("self_seal_sha256") != hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest():
+    body = {k: v for k, v in receipt.items() if k not in {"self_seal_sha256", "host_ed25519_sig_hex"}}
+    try: exp_seal = hashlib.sha256(json.dumps(body, sort_keys=True, allow_nan=False).encode("utf-8")).hexdigest()
+    except (TypeError, ValueError): exp_seal = ""
+    if "wall_clock_s" not in body or not exp_seal or receipt.get("self_seal_sha256") != exp_seal:
         probs.append("self_seal_or_elapsed_unsealed")
     tgt = str(receipt.get("target", ""))
     if tgt == "t4":
-        if float(receipt.get("free_vram_after_mib", 0.0)) < 4300.0 or max(vrams or [99999.0]) > 4800.0:
+        fv = receipt.get("free_vram_after_mib", 0.0)
+        if not isinstance(fv, (int, float)) or isinstance(fv, bool) or not math.isfinite(float(fv)) or float(fv) < 4300.0 or max(vrams or [99999.0]) > 4800.0:
             probs.append("t4_vram_coexistence_violation")
-        hr = int(receipt.get("start_utc_hour", -1))
-        if not (7 <= hr <= 16):
+        hr = receipt.get("start_utc_hour", -1)
+        if isinstance(hr, bool) or not isinstance(hr, int) or not (7 <= hr <= 16):
             probs.append("t4_nocturnal_window_violation")
         if bool(receipt.get("bf16", False)):
             probs.append("t4_sm75_bf16_violation")
     elif tgt == "rtx2070":
         if max(vrams or [99999.0]) > 6500.0:
             probs.append("rtx2070_vram_cap_violation")
-        if receipt.get("energy_status") != "MEASURED" or float(receipt.get("williams_aa_rel_drift", 1.0)) > 0.03:
+        wd = receipt.get("williams_aa_rel_drift", 1.0)
+        if receipt.get("energy_status") != "MEASURED" or not isinstance(wd, (int, float)) or isinstance(wd, bool) or not math.isfinite(float(wd)) or float(wd) > 0.03:
             probs.append("rtx2070_nvml_rapl_calibration_violation")
-    return {"verified": len(probs) == 0, "problems": probs}
+    ev_id, l_sha, commit, sig_hex = str(receipt.get("amcp_host_event_id", "")), str(receipt.get("gpu_lease_sha256", "")), str(receipt.get("git_commit", "")), str(receipt.get("host_ed25519_sig_hex", ""))
+    fmt_ok = bool(AMCP_EVENT_ID_RE.match(ev_id) and HEX64_RE.match(l_sha))
+    lr = trusted_host_leases.get(ev_id) if (fmt_ok and isinstance(trusted_host_leases, dict)) else None
+    ex_utc = receipt.get("exec_utc")
+    lease_ok = bool(isinstance(lr, dict) and lr.get("lease_sha256") == l_sha and not bool(lr.get("consumed", False)) and isinstance(ex_utc, int) and not isinstance(ex_utc, bool) and int(lr.get("start_utc", 1)) <= ex_utc <= int(lr.get("end_utc", -1)))
+    crypto_ok = bool(lease_ok and HEX40_64_RE.match(commit) and isinstance(trusted_host_pubkey_hex, str) and exp_seal and _verify_ed25519_sig(trusted_host_pubkey_hex, f"{exp_seal}:{commit}:{ev_id}:{l_sha}".encode(), sig_hex))
+    if require_external_attestation and not crypto_ok:
+        probs.append("missing_external_host_or_lease_attestation" if not fmt_ok else "missing_verified_cryptographic_host_signature")
+    tier = "externally_attested" if crypto_ok else ("attestation_fields_present_unverified" if fmt_ok else "syntactic_self_seal_only")
+    return {"verified": len(probs) == 0, "problems": probs, "attestation_tier": tier}
 
 
 def run_gpu_receipt_mutant_suite() -> dict[str, Any]:

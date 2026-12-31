@@ -11,7 +11,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from experiments.wp4_frustrated_ising.certified_ising_dual import DyadicRealNVP, OutwardIv, exact_ground_state_ising, is_exact_dyadic_value
+from experiments.wp4_frustrated_ising.certified_ising_dual import DyadicRealNVP, OutwardIv, exact_ground_state_ising, strict_int, verify_reflective_sos_packet
 from experiments.wp4_frustrated_ising.complex2d import SignedComplex2D, apply_z2_gauge, ising_discrete_energy
 from experiments.wp4_frustrated_ising.hodge_pignn import greedy_one_two_flip, parallel_tempering_sa
 from scripts.gate_exploratory import LEAN_FORBIDDEN_TOKEN_RE, VACUOUS_THM_RE, WIND_EGG_PROP_RE, strip_lean_comments_and_strings
@@ -23,26 +23,41 @@ AXIOM_REPORT_RE = re.compile(r"'(?P<name>[^'\n]+)' (?:depends on axioms: \[(?P<a
 LEAN_REFLECTIVE_KERNEL = Path(__file__).with_name("reflective_kernel.txt").read_text(encoding="utf-8").rstrip()
 
 def find_lean_binary() -> str | None:
-    cand = Path.home() / ".elan" / "bin" / "lean"
-    return shutil.which("lean") or (str(cand) if cand.is_file() else None)
+    wb = shutil.which("lean")
+    tc = Path("toolchains") / "leanprover--lean4---v4.26.0" / "bin" / "lean"
+    cands = [str(r / tc) for r in (([Path(wb).resolve().parents[1]] if wb else []) + [Path.home() / ".elan"]) if (r / tc).is_file()]
+    for cand in (*cands, wb, str(Path.home() / ".elan" / "bin" / "lean")):
+        if cand and Path(cand).is_file():
+            try:
+                proc = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=5, check=False)
+                if proc.returncode == 0 and "4.26.0" in (proc.stdout or ""):
+                    return cand
+            except (OSError, subprocess.SubprocessError):
+                continue
+    return None
 
 def _norm_mon(m: list[int]) -> tuple[int, ...]:
     out: list[int] = []
-    for x in sorted(int(v) for v in m):
+    for x in sorted(strict_int(v) for v in m):
+        if x < 0: raise ValueError("negative variable index")
         out.pop() if (out and out[-1] == x) else out.append(x)
     return tuple(out)
 
 def exact_multilinear_sos_oracle(cert: dict[str, Any]) -> tuple[bool, str]:
     try:
-        ds, en = int(cert["d_scale"]), int(cert["e_num"])
+        ds, en = strict_int(cert["d_scale"]), strict_int(cert["e_num"])
         if ds <= 0 or Fraction(cert["e_dual_rational"]) != Fraction(en, ds): return False, "invalid d_scale or e_dual_rational"
         poly: dict[tuple[int, ...], int] = {(): -en}
-        for u, v, j_int in cert["scaled_edges"]: k = _norm_mon([int(u), int(v)]); poly[k] = poly.get(k, 0) - int(j_int)
+        for u, v, j_int in cert["scaled_edges"]:
+            ui, vi, ji = strict_int(u), strict_int(v), strict_int(j_int)
+            if ui == vi: return False, "self-loop edge"
+            k = _norm_mon([ui, vi]); poly[k] = poly.get(k, 0) - ji
         for w, terms in cert["sos_terms"]:
-            if int(w) < 0: return False, "negative SOS square weight"
-            pc = [(_norm_mon(mon), int(c)) for mon, c in terms if int(c) != 0]
+            wi = strict_int(w)
+            if wi < 0: return False, "negative SOS square weight"
+            pc = [(_norm_mon(mon), strict_int(c)) for mon, c in terms if strict_int(c) != 0]
             for m1, c1 in pc:
-                for m2, c2 in pc: mk = _norm_mon(list(m1) + list(m2)); poly[mk] = poly.get(mk, 0) - int(w) * c1 * c2
+                for m2, c2 in pc: mk = _norm_mon(list(m1) + list(m2)); poly[mk] = poly.get(mk, 0) - wi * c1 * c2
         return (True, "ok") if not any(poly.values()) else (False, "non-zero multilinear residual")
     except Exception as exc:  # noqa: BLE001
         return False, f"oracle-exception: {exc}"
@@ -198,10 +213,10 @@ def render_lean4_reflective_module(cert: dict[str, Any], thm_name: str, sentinel
 def audit_constructive_lean_source(lean_src: str, thm_name: str, sentinel: str, run_kernel: bool = True) -> dict[str, Any]:
     cleaned = strip_lean_comments_and_strings(lean_src)
     if WIND_EGG_PROP_RE.search(cleaned) or VACUOUS_THM_RE.search(cleaned): return {"verified": False, "status": "error", "code": "vacuous-wind-egg", "lean_kernel_executed": False, "kernel_sec": 0.0}
-    if LEAN_FORBIDDEN_TOKEN_RE.search(cleaned) or re.search(r"^\s*#exit\b", cleaned, re.MULTILINE): return {"verified": False, "status": "error", "code": "forbidden-lean-token", "lean_kernel_executed": False, "kernel_sec": 0.0}
+    if LEAN_FORBIDDEN_TOKEN_RE.search(cleaned) or re.search(r"^\s*#exit\b|\b(?:Classical\.choice|noncomputable)\b", cleaned, re.MULTILINE): return {"verified": False, "status": "error", "code": "forbidden-lean-token", "lean_kernel_executed": False, "kernel_sec": 0.0}
     if len(re.findall(r"^\s*#eval\b", cleaned, re.MULTILINE)) != 1 or not lean_src.rstrip().endswith(f'#eval IO.println "{sentinel}"'): return {"verified": False, "status": "error", "code": "sentinel-tamper", "lean_kernel_executed": False, "kernel_sec": 0.0}
     lean_bin = find_lean_binary() if run_kernel else None
-    if not lean_bin: return {"verified": True, "status": "static-only", "code": "ok-no-lean-binary", "lean_kernel_executed": False, "axioms": [], "kernel_sec": 0.0}
+    if not lean_bin: return {"verified": not run_kernel, "status": "static-only" if not run_kernel else "error", "code": "static-only-requested" if not run_kernel else "no-lean-binary", "lean_kernel_executed": False, "axioms": [], "kernel_sec": 0.0}
     with tempfile.TemporaryDirectory(prefix="wp7_lean_") as tmp:
         lp = Path(tmp) / f"{thm_name}.lean"; lp.write_text(lean_src, encoding="utf-8")
         t0 = time.perf_counter()
@@ -258,16 +273,7 @@ def _packet_for_complex(cpx: SignedComplex2D, thm_name: str, seed: int, use_tria
     return {"sos_cert": cert, "e_best_spin": e_best, "f_var_interval": [e_iv.lo, e_iv.hi], "flow_dyadic_weights": w_flat, "thm_name": thm_name, "sentinel": sentinel, "lean_source": render_lean4_reflective_module(cert, thm_name, sentinel)}
 
 def verify_wp7_reflective_bracket(packet: dict[str, Any], run_lean_kernel: bool = False) -> dict[str, Any]:
-    oracle_ok, reason = exact_multilinear_sos_oracle(packet["sos_cert"])
-    iv_lo, iv_hi, e_dual, e_best = float(packet["f_var_interval"][0]), float(packet["f_var_interval"][1]), float(packet["sos_cert"]["e_dual_float"]), float(packet["e_best_spin"])
-    dyad_ok = all(is_exact_dyadic_value(float(x)) for x in packet["flow_dyadic_weights"])
-    iv_ok = math.isfinite(iv_lo) and math.isfinite(iv_hi) and iv_lo <= iv_hi and e_dual <= e_best + 1e-9 and e_best <= iv_hi + 1e-9
-    lean_res = audit_constructive_lean_source(packet["lean_source"], packet["thm_name"], packet["sentinel"], run_kernel=run_lean_kernel)
-    lean_ok = bool(packet["force_lean_verdict"]) if packet.get("force_lean_verdict") is not None else bool(lean_res["verified"])
-    if lean_ok != oracle_ok and (packet.get("force_lean_verdict") is not None or lean_res["code"] == "ok"):
-        return {"verified": False, "status": "error", "code": "oracle-disagreement", "penalty_energy": 1_000_000.0}
-    ok = oracle_ok and dyad_ok and iv_ok and lean_ok
-    return {"verified": ok, "status": "ok" if ok else "UNVERIFIED", "code": "ok" if ok else (reason if not oracle_ok else lean_res["code"]), "penalty_energy": 0.0 if ok else 1_000_000.0, "lean_audit": lean_res}
+    return verify_reflective_sos_packet(packet, run_lean_kernel, exact_multilinear_sos_oracle, audit_constructive_lean_source, render_lean4_reflective_module, strip_lean_comments_and_strings)
 
 def _canonical_benchmarks() -> dict[str, SignedComplex2D]:
     pe = tuple(sorted((min(u, v), max(u, v)) for u, v in [(i, (i + 1) % 5) for i in range(5)] + [(i, i + 5) for i in range(5)] + [(5 + i, 5 + (i + 2) % 5) for i in range(5)]))
@@ -298,7 +304,7 @@ def verify_h2_lean4_benchmarks(run_lean_kernel: bool = True) -> dict[str, Any]:
         res = verify_wp7_reflective_bracket(_packet_for_complex(tc, f"wp7_h2_{tn}", BASE_SEED + 500 + idx, True), run_lean_kernel=run_lean_kernel)
         lean_ran = lean_ran or bool(res["lean_audit"]["lean_kernel_executed"]); h2_ver += int(res["verified"]); ksec += float(res["lean_audit"].get("kernel_sec", 0.0))
         axs = res["lean_audit"].get("axioms", []); choice_cnt += int("Classical.choice" in axs); bad_ax += int(any(a not in CONSTRUCTIVE_AXIOMS for a in axs))
-    return {"h2_reflective_verified": h2_ver, "h2_classical_choice_count": choice_cnt, "h2_bad_axioms": bad_ax, "lean_kernel_executed": lean_ran, "lean_elapsed_sec": round(ksec, 3)}
+    return {"h2_reflective_verified": h2_ver, "h2_classical_choice_count": choice_cnt, "h2_bad_axioms": bad_ax, "lean_kernel_executed": lean_ran, "lean_version": "4.26.0" if lean_ran else "static-only", "lean_elapsed_sec": round(ksec, 3)}
 
 def run_wp7_campaign(run_lean_kernel: bool = True) -> dict[str, Any]:
     valid_b, dom_c, gains, fail_l, fail_s, strata = 0, 0, [], 0, 0, {s: [] for s in ("EA_3x4", "EA_4x4", "EA_4x5", "K5_Chain_24")}
@@ -337,5 +343,5 @@ def run_wp7_campaign(run_lean_kernel: bool = True) -> dict[str, Any]:
         "nc1_verified": nc1_ok, "nc1_max_gap": round(nc1_gap, 6), "nc1_max_triangle_weight": round(nc1_tri, 6), "nc4_max_dp_vs_bruteforce_err": round(dp_err, 12),
     }
     summary["deterministic_sha256"] = hashlib.sha256(json.dumps(summary, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-    summary["lean_kernel_executed"], summary["lean_elapsed_sec"] = h2_res["lean_kernel_executed"], h2_res["lean_elapsed_sec"]
+    summary["lean_kernel_executed"], summary["lean_version"], summary["lean_elapsed_sec"] = h2_res["lean_kernel_executed"], h2_res["lean_version"], h2_res["lean_elapsed_sec"]
     return summary
