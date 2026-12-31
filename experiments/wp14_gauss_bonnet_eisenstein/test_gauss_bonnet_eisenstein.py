@@ -25,20 +25,22 @@ def test_wp14_pinned_lean_4260_kernel_and_14_mutants() -> None:
     has_pinned = resolve_pinned_lean_cmd() is not None
     res = run_wp14_lean_and_mutant_suite(run_lean_kernel=has_pinned)
     off = run_wp14_lean_and_mutant_suite(run_lean_kernel=False)
-    assert res["base_verified"] and res["theorems_checked"] == 14 and res["classical_choice_count"] == 0
-    assert res["mutants_rejected"] == 14 and res["mutants_total"] == 14
-    assert res["lean_toolchain_pinned"] == PINNED_LEAN_TOOLCHAIN
-    assert res["lean_kernel_executed"] is has_pinned and off["lean_kernel_executed"] is False
+    assert off["lean_kernel_executed"] is False and off["base_verified"] is False and off["theorems_checked"] == 0 and off["mutants_rejected"] == 6
+    assert res["lean_toolchain_pinned"] == PINNED_LEAN_TOOLCHAIN and res["lean_kernel_executed"] is has_pinned
     if has_pinned:
-        assert "4.26.0" in res["lean_version"]
+        assert res["base_verified"] and res["theorems_checked"] == 14 and res["classical_choice_count"] == 0
+        assert res["mutants_rejected"] == 14 and res["mutants_total"] == 14 and "4.26.0" in res["lean_version"]
 
 
 def test_wp14_full_preregistered_study_and_live_cell_determinism() -> None:
     r1 = _cached_study()
+    r_off = run_wp14_gauss_bonnet_eisenstein_study(run_lean_kernel=False)
     has_pinned = resolve_pinned_lean_cmd() is not None
     h1, h2, h3 = r1["h1_lean"], r1["h2_yukawa_hierarchy"], r1["h3_gauss_bonnet"]
-    assert h1["lean_kernel_executed"] is has_pinned and h1["theorems_checked"] == 14
-    assert h1["classical_choice_count"] == 0 and h1["mutants_rejected"] == 14
+    assert h1["lean_kernel_executed"] is has_pinned
+    if has_pinned:
+        assert h1["theorems_checked"] == 14 and h1["classical_choice_count"] == 0 and h1["mutants_rejected"] == 14
+        assert r1["core_sha256"] != r_off["core_sha256"]
     assert h2["c6_nonloesch_zero_strain_count"] == 0 and h2["c6_nonloesch_min_excess"] >= 0.0015
     assert h2["min_hnf_6regular_rate"] >= 0.90 and h2["max_hnf_emin_gap_ge31"] <= 1.0e-9 and h2["n29_selfwrap_exact_diff"] <= 1.0e-9
     assert h3["torus_zero_charge_count"] == 240 and h3["torus_euler_zero_count"] == 240 and h3["sphere_charge_twelve_count"] == 3

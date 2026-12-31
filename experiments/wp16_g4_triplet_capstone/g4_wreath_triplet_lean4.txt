@@ -8,7 +8,7 @@ Zero external dependencies and ZERO `Classical.choice` (`⊆ {propext, Quot.soun
    - Global scalar sign covariance `quarticOverlap (scaleList eta us) (scaleList sig vs) = (eta * sig) * quarticOverlap us vs` when `eta * eta = 1`.
 2. Rational Stereographic Unit-Circle Parameterization & Series-Resistance Strict Advantage (`ROADMAP.md` §3.1):
    - `(b^2 - a^2)^2 + (2 * a * b)^2 = (b^2 + a^2)^2` and `1 ≤ b^2 + a^2` for `b ≠ 0`,
-   - Strict rational planar-rotor advantage over Ising signs at `w = (1, 1, 1, 1/4)` (`1/w4 = 4 > 3`, stereographic slope `a = 1, b = 5` gives score `151/50 > 11/4`, i.e. `302 > 275`),
+   - Strict rational planar-rotor advantage over Ising signs at `w = (1, 1, 1, 1/2)` (`1/w4 = 2 < 3 = 1 + 1 + 1`, proved in `series_resistance_strict_advantage_w4_half`; note: the prose mention `w4 = 1/4` in frozen `prereg/DSDL-WP16-G4-TRIPLET-CAPSTONE-01.json` inverted `1/w4 < 3 ⟺ w4 > 1/3`, as disclosed in `LL-22` and `REPORT_WP16_G4_CAPSTONE_01.md`),
    - Exact threshold balance at `w = (1, 1, 1, 1/3)` (`3 * ((b^2 - a^2) + (2*a*b)*0)` bounded by `8/3`: explicit SOS nonnegativity of `(8/3)*(b^2 + a^2)^3 - planar_collinear_ deviation`).
 3. Reflective Multilinear Ising SOS Verifier (`checkSOSCert_sound`) for Instance-Bound G4 Triplets.
 -/

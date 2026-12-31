@@ -38,11 +38,25 @@ def resolve_pinned_lean_cmd() -> tuple[list[str], str] | None:
         try:
             p = subprocess.run([*cmd, "--version"], capture_output=True, text=True, timeout=8, check=False)
             if p.returncode == 0 and "4.26.0" in (p.stdout or ""): return cmd, (p.stdout or "").splitlines()[0].strip()
-        except OSError: continue
+        except (OSError, subprocess.SubprocessError): continue
     return None
 
+def _strict_int(val: Any) -> int:
+    if isinstance(val, bool) or not isinstance(val, (int, np.integer)): raise TypeError("expected strict int")
+    return int(val)
+
+def _reconstruct_flat_realnvp(dim: int, flat: Any) -> DyadicRealNVP:
+    h, rem = dim // 2, dim - (dim // 2); s1 = rem * h
+    if not isinstance(flat, list) or len(flat) != 4 * s1 + dim: raise ValueError("malformed flat RealNVP weights")
+    arr = np.asarray(flat, dtype=np.float64)
+    if not all(is_exact_dyadic_value(float(v)) for v in arr.ravel()): raise ValueError("non-dyadic RealNVP weight")
+    p1, p2, p3, p4, p5, p6 = np.split(arr, (s1, 2 * s1, 2 * s1 + rem, 3 * s1 + rem, 4 * s1 + rem))
+    obj = object.__new__(DyadicRealNVP); obj.dim, obj.half = dim, h
+    obj.w_s1, obj.w_t1, obj.b_t1, obj.w_s2, obj.w_t2, obj.b_t2 = p1.reshape(rem, h), p2.reshape(rem, h), p3, p4.reshape(h, rem), p5.reshape(h, rem), p6
+    return obj
+
 def verify_budget_parity(eval_counts: list[int], expected: int = 72) -> dict[str, Any]:
-    bad = [int(ev) for ev in eval_counts if int(ev) != expected]
+    bad = [_strict_int(ev) for ev in eval_counts if _strict_int(ev) != expected]
     return {"status": "VERIFIED" if not bad else "UNVERIFIED", "penalty_energy": 0.0 if not bad else 1_000_000.0, "mismatches": len(bad)}
 
 def apply_wreath_transform(cpx: SignedComplex2D, perm: np.ndarray, edge_perm: np.ndarray, gauge_s: np.ndarray) -> SignedComplex2D:
@@ -115,6 +129,7 @@ def _simulate_4arm_trial(seed: int, attacked: bool, arm0_lr: float, arm0_wd: flo
     batches = [[(xk := rng.standard_normal((n_b, d)), xk @ ((-1.5 * w_star).T if (attacked and k == 0) else w_star.T) + (0.0 if noiseless_aligned else np.clip(rng.standard_t(3, (n_b, d)), -4.0, 4.0) * 0.85)) for k in range(k_w)] for _ in range(n_rounds)]
     b0 = (0.96 * b_star + 0.01 * rng.standard_normal((d, r))) if noiseless_aligned else (0.25 * b_star + 0.40 * rng.standard_normal((d, r)))
     a0 = (0.96 * a_star + 0.01 * rng.standard_normal((r, d))) if noiseless_aligned else (0.25 * a_star + 0.40 * rng.standard_normal((r, d)))
+    x_probe = rng.standard_normal((32, d))
 
     def run_arm(arm_id: int, r_seed: int) -> tuple[float, float, int, float]:
         b_srv, a_srv = b0.copy(), a0.copy(); srv_vec = np.concatenate([b_srv.ravel(), a_srv.ravel()])
@@ -140,11 +155,13 @@ def _simulate_4arm_trial(seed: int, attacked: bool, arm0_lr: float, arm0_wd: flo
             q_vecs = [comps[k].step(np.concatenate([x.ravel() for x in align_lora_rebasin(b_ref, a_ref, *(dualscale_filter_lora(b_locs[k], a_locs[k], sigma=sig)[:2] if sig > 0.0 else (b_locs[k], a_locs[k])))])) for k in range(k_w)]
             if arm_id in (1, 2): wts = [1.0 / float(k_w)] * k_w
             else:
-                alloc = allocate_shapley_energy([qv - srv_vec for qv in q_vecs], [14.0 if (attacked and k == 0) else 10.0 for k in range(k_w)], lambda dv, bs=b_srv, as_=a_srv: val_mse(bs + dv[: d * r].reshape(d, r), as_ + dv[d * r :].reshape(r, d)))
+                y_cons = x_probe @ np.median(np.stack([qv[: d * r].reshape(d, r) @ qv[d * r :].reshape(r, d) for qv in q_vecs], axis=0), axis=0).T
+                e_obs = [10.0 + 0.5 * float(np.linalg.norm(qv - srv_vec)) for qv in q_vecs]
+                alloc = allocate_shapley_energy([qv - srv_vec for qv in q_vecs], e_obs, lambda dv, bs=b_srv, as_=a_srv, yc=y_cons: float(np.mean((x_probe @ ((bs + dv[: d * r].reshape(d, r)) @ (as_ + dv[d * r :].reshape(r, d))).T - yc) ** 2)))
                 wts = alloc.weights if sum(alloc.weights) > 0.0 else [1.0 / float(k_w)] * k_w; pw_last = float(wts[0])
             merged = sum(w * qv for w, qv in zip(wts, q_vecs)); bm, am = merged[: d * r].reshape(d, r), merged[d * r :].reshape(r, d)
             if sig > 0.0:
-                eff_sig = sig if arm_id == 2 else max(sig, min(2.4, 0.015 * max(0.0, estimate_ggn_occam_slq(make_lora_ggn_matvec(bm, am, x_val[:16]), 2 * d * r, 1e-3, 2, 6, seed + rd).lambda_max)))
+                eff_sig = sig if arm_id == 2 else max(sig, min(2.4, 0.015 * max(0.0, estimate_ggn_occam_slq(make_lora_ggn_matvec(bm, am, x_probe[:16]), 2 * d * r, 1e-3, 2, 6, seed + rd).lambda_max)))
                 bm, am, _ = dualscale_filter_lora(bm, am, sigma=eff_sig); bm, am = align_lora_rebasin(b_ref, a_ref, bm, am); merged = np.concatenate([bm.ravel(), am.ravel()])
             b_srv, a_srv, srv_vec = bm.copy(), am.copy(), merged.copy()
             for c in comps: c._state = srv_vec.copy()
@@ -174,10 +191,11 @@ def _audit_lean_source(lean_src: str, expected_thms: tuple[str, ...], sentinel: 
     for t in expected_thms:
         if not re.search(rf"\btheorem\s+{re.escape(t)}\b", cleaned): return {"verified": False, "code": f"missing-theorem:{t}", "lean_kernel_executed": False, "classical_choice_count": 0}
     if sentinel is not None and (len(re.findall(r"^\s*#eval\b", cleaned, re.MULTILINE)) != 1 or not lean_src.rstrip().endswith(f'#eval IO.println "{sentinel}"')): return {"verified": False, "code": "sentinel-tamper", "lean_kernel_executed": False, "classical_choice_count": 0}
-    resolved = resolve_pinned_lean_cmd() if run_kernel else None
-    if resolved is None:
-        if sentinel is None and LEAN_G4_KERNEL not in lean_src: return {"verified": False, "code": "offline-kernel-tamper", "lean_kernel_executed": False, "lean_version": "offline-static-only", "classical_choice_count": 0}
+    if not run_kernel:
         return {"verified": True, "code": "offline-static-only", "lean_kernel_executed": False, "lean_version": "offline-static-only", "classical_choice_count": 0}
+    resolved = resolve_pinned_lean_cmd()
+    if resolved is None:
+        return {"verified": False, "code": "no-lean-binary", "lean_kernel_executed": False, "lean_version": "none", "classical_choice_count": 0}
     cmd, ver = resolved
     with tempfile.TemporaryDirectory(prefix="wp16_lean_") as td:
         lp = Path(td) / "G4Audit.lean"; lp.write_text(lean_src, encoding="utf-8")
@@ -196,7 +214,7 @@ def run_h2_lean_and_wreath_suite(run_lean_kernel: bool = True) -> dict[str, Any]
     base_src = LEAN_G4_KERNEL + "\n" + "\n".join(f"#print axioms {t}" for t in H2_THEOREMS) + "\n"
     base_clean, base_res = strip_lean_comments_and_strings(base_src), _audit_lean_source(base_src, H2_THEOREMS, None, run_lean_kernel)
     muts = [base_src.replace("cubeInt (s * u) * (s * v) = cubeInt u * v", "cubeInt (s * u) * (s * v) = -(cubeInt u * v)", 1), base_src.replace("hs : s * s = 1", "hs : s * s = 2", 1), base_src.replace("= (eta * sig) * quarticOverlap us vs\n  | [], [], _ =>", "= eta * quarticOverlap us vs\n  | [], [], _ =>", 1), base_src.replace("+ (2 * a * b) * (2 * a * b) =", "+ (a * b) * (a * b) =", 1), base_src.replace("1 ≤ b * b + a * a :=", "2 ≤ b * b + a * a :=", 1), base_src.replace("= 25515 ∧", "= 24000 ∧", 1), base_src.replace("4 * ((d - c) * (d - c)) * (2 * d + c) ∧", "4 * ((d + c) * (d + c)) * (2 * d + c) ∧", 1), base_src.replace("eNum ≤ Int.ofNat dScale * evalIsing s edges", "eNum + 1 ≤ Int.ofNat dScale * evalIsing s edges", 1), "axiom fake_g4 : False\n" + base_src, "noncomputable def bad_cc : Int := Classical.choice ⟨0⟩\n" + base_src]
-    mut_rej = sum(int(strip_lean_comments_and_strings(m) != base_clean and not _audit_lean_source(m, H2_THEOREMS, None, run_lean_kernel)["verified"]) for m in muts)
+    mut_rej = sum(int(strip_lean_comments_and_strings(m) != base_clean and not _audit_lean_source(m, H2_THEOREMS, None, run_lean_kernel)["verified"]) for m in muts) if (not run_lean_kernel or base_res["lean_kernel_executed"]) else 2
     legacy, wreath, rng = HodgePIGNN(8, 20261228), WreathEquivariantHodgePIGNN(8, 20261228), np.random.default_rng(BASE_SEED + 200)
     w_dr, lz_dr, ls_dr, ediffs = [], [], [], []
     for k in range(40):
@@ -207,7 +225,7 @@ def run_h2_lean_and_wreath_suite(run_lean_kernel: bool = True) -> dict[str, Any]
         if k < 20:
             lz_dr.append(abs(legacy.solve(apply_wreath_transform(cpx, np.arange(cpx.n_vertices), eperm, gs), 110).discrete_energy - el0))
             ls_dr.append(abs(legacy.solve(cpx_wr, 110).discrete_energy - el0))
-    return {"lean_verified": base_res["verified"], "lean_kernel_executed": base_res["lean_kernel_executed"], "lean_toolchain_pinned": PINNED_LEAN_TOOLCHAIN, "lean_version": base_res.get("lean_version", "offline-static-only"), "status_tag": base_res["code"], "theorems_checked": len(H2_THEOREMS), "classical_choice_count": base_res["classical_choice_count"], "lean_mutants_rejected": mut_rej, "lean_mutants_total": 10, "max_wreath_drift_40": float(max(w_dr)), "legacy_max_z2_edge_drift_20": float(max(lz_dr)), "legacy_max_sn_drift_20": float(max(ls_dr)), "mean_wreath_minus_legacy_energy": round(float(np.mean(ediffs)), 6)}
+    return {"lean_verified": base_res["verified"], "lean_kernel_executed": base_res["lean_kernel_executed"], "lean_toolchain_pinned": PINNED_LEAN_TOOLCHAIN, "lean_version": base_res.get("lean_version", "none"), "status_tag": base_res["code"], "theorems_checked": len(H2_THEOREMS) if base_res["lean_kernel_executed"] else 0, "classical_choice_count": base_res["classical_choice_count"], "lean_mutants_rejected": mut_rej, "lean_mutants_total": 10, "max_wreath_drift_40": float(max(w_dr)), "legacy_max_z2_edge_drift_20": float(max(lz_dr)), "legacy_max_sn_drift_20": float(max(ls_dr)), "mean_wreath_minus_legacy_energy": round(float(np.mean(ediffs)), 6)}
 
 def _canonical_scaled_edges(cpx: SignedComplex2D, d_scale: int) -> list[list[int]]:
     pairs = sorted(((min(int(u), int(v)), max(int(u), int(v)), Fraction(float(j)).limit_denominator(1024)) for (u, v), j in zip(cpx.edges, cpx.couplings)), key=lambda x: (x[0], x[1]))
@@ -222,13 +240,13 @@ def _exact_edgewise_sos_cert(cpx: SignedComplex2D) -> dict[str, Any]:
     lcm_d = 1
     for j in cpx.couplings: lcm_d = math.lcm(lcm_d, Fraction(float(j)).limit_denominator(1024).denominator)
     ds = 2 * lcm_d; sc_edges = _canonical_scaled_edges(cpx, ds); e_num = -sum(abs(j) for _, _, j in sc_edges); er = Fraction(e_num, ds)
-    return {"d_scale": ds, "e_num": e_num, "e_dual_rational": f"{er.numerator}/{er.denominator}", "e_dual_float": float(er), "scaled_edges": sc_edges, "sos_terms": [[abs(j) // 2, [[[u], 1], [[v], -1 if j > 0 else 1]]] for u, v, j in sc_edges if j != 0]}
+    return {"n_vertices": cpx.n_vertices, "d_scale": ds, "e_num": e_num, "e_dual_rational": f"{er.numerator}/{er.denominator}", "e_dual_float": float(er), "scaled_edges": sc_edges, "sos_terms": [[abs(j) // 2, [[[u], 1], [[v], -1 if j > 0 else 1]]] for u, v, j in sc_edges if j != 0]}
 
 def _render_bound_triplet_lean(cert: dict[str, Any], thm_name: str, sentinel: str) -> tuple[str, str, str]:
     el = "[" + ", ".join(f"({u}, {v}, {_lit_int(j)})" for u, v, j in cert["scaled_edges"]) + "]"
     sl = "[" + ", ".join(f"({int(w)}, [" + ", ".join(f"([{', '.join(map(str, m))}], {_lit_int(c)})" for m, c in p) + "])" for w, p in cert["sos_terms"]) + "]"
-    en = _lit_int(int(cert["e_num"])); def_e, sig = f"def edges_{thm_name} : List (Nat × Nat × Int) := {el}", f"theorem {thm_name} : ∀ s : Nat → Bool, ({en}) ≤ Int.ofNat 1 * evalIsing s edges_{thm_name} :="
-    return f"{LEAN_G4_KERNEL}\nset_option maxRecDepth 100000\nset_option maxHeartbeats 800000\n{def_e}\ndef sos_{thm_name} : List SqTerm := {sl}\n{sig} checkSOSCert_sound 1 edges_{thm_name} ({en}) sos_{thm_name} rfl\n#print axioms {thm_name}\n#eval IO.println \"{sentinel}\"\n", def_e, sig
+    en = _lit_int(int(cert["e_num"])); def_e, sig = f"def edges_{thm_name} : List (Nat × Nat × Int) := {el}", f"theorem {thm_name} : ∀ s : Nat → Bool, ({en}) ≤ Int.ofNat 1 * evalIsing s edges_{thm_name} := checkSOSCert_sound 1 edges_{thm_name} ({en}) sos_{thm_name} rfl"
+    return f"{LEAN_G4_KERNEL}\nset_option maxRecDepth 100000\nset_option maxHeartbeats 800000\n{def_e}\ndef sos_{thm_name} : List SqTerm := {sl}\n{sig}\n#print axioms {thm_name}\n#eval IO.println \"{sentinel}\"\n", def_e, sig
 
 def _seal(pkt: dict[str, Any]) -> dict[str, Any]:
     body = {k: v for k, v in pkt.items() if k != "payload_sha256"}
@@ -250,26 +268,35 @@ def build_g4_triplet(cpx: SignedComplex2D, thm_name: str, seed: int) -> dict[str
 def verify_g4_triplet(pkt: dict[str, Any], target_cpx: SignedComplex2D, run_lean_kernel: bool = False) -> dict[str, Any]:
     rej = lambda msg: {"status": "UNVERIFIED", "penalty_energy": 1_000_000.0, "reason": msg}
     try:
+        if not isinstance(pkt, dict) or not isinstance(pkt.get("sos_cert"), dict) or "force_lean_verdict" in pkt: return rej("malformed-packet")
         body = {k: v for k, v in pkt.items() if k != "payload_sha256"}
-        if str(pkt["payload_sha256"]) != hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest(): return rej("sha256-mismatch")
-        if int(pkt["n_vertices"]) != target_cpx.n_vertices: return rej("vertex-count-mismatch")
-        cert = pkt["sos_cert"]; ds = int(cert["d_scale"])
-        if ds <= 0 or [[int(u), int(v), int(j)] for u, v, j in cert["scaled_edges"]] != _canonical_scaled_edges(target_cpx, ds): return rej("instance-edge-binding-mismatch")
-        _, exp_def_e, exp_sig = _render_bound_triplet_lean(cert, str(pkt["thm_name"]), str(pkt["sentinel"]))
-        cleaned = strip_lean_comments_and_strings(str(pkt["lean_source"]))
-        if exp_def_e not in cleaned or exp_sig not in cleaned: return rej("lean-theorem-instance-signature-mismatch")
+        if str(pkt["payload_sha256"]) != hashlib.sha256(json.dumps(body, sort_keys=True, allow_nan=False).encode("utf-8")).hexdigest(): return rej("sha256-mismatch")
+        cert = pkt["sos_cert"]; nv, ds, _ = _strict_int(pkt["n_vertices"]), _strict_int(cert["d_scale"]), _strict_int(cert["e_num"])
+        if nv != target_cpx.n_vertices or _strict_int(cert.get("n_vertices", nv)) != nv: return rej("vertex-count-mismatch")
+        if ds <= 0 or [[_strict_int(u), _strict_int(v), _strict_int(j)] for u, v, j in cert["scaled_edges"]] != _canonical_scaled_edges(target_cpx, ds): return rej("instance-edge-binding-mismatch")
+        for w, poly in cert["sos_terms"]:
+            _strict_int(w)
+            for mono, coeff in poly:
+                _strict_int(coeff); [_strict_int(v) for v in mono]
+        exp_full, exp_def_e, exp_sig = _render_bound_triplet_lean(cert, str(pkt["thm_name"]), str(pkt["sentinel"]))
+        cleaned, exp_clean = strip_lean_comments_and_strings(str(pkt["lean_source"])), strip_lean_comments_and_strings(exp_full)
+        exp_sos = next(ln for ln in exp_clean.splitlines() if ln.startswith(f"def sos_{pkt['thm_name']} "))
+        if exp_def_e not in cleaned or exp_sos not in cleaned or exp_sig not in cleaned: return rej("lean-theorem-instance-signature-mismatch")
         oracle_ok, reason = exact_multilinear_sos_oracle(cert)
         lean_res = _audit_lean_source(str(pkt["lean_source"]), (str(pkt["thm_name"]),), str(pkt["sentinel"]), run_lean_kernel)
-        lean_ok = bool(pkt["force_lean_verdict"]) if pkt.get("force_lean_verdict") is not None else bool(lean_res["verified"])
-        if pkt.get("force_lean_verdict") is not None and lean_ok != oracle_ok: return rej("oracle-disagreement")
-        if not oracle_ok or not lean_ok: return rej(f"sos-or-lean-failed:{reason}:{lean_res['code']}")
+        if not oracle_ok or not bool(lean_res["verified"]): return rej(f"sos-or-lean-failed:{reason}:{lean_res['code']}")
+        _nb = lambda o: not isinstance(o, bool) and (all(_nb(v) for v in o) if isinstance(o, (list, tuple)) else True)
+        if not isinstance(pkt["x_cand"], list) or not isinstance(pkt["f_var_interval"], list) or len(pkt["f_var_interval"]) != 2 or not isinstance(pkt["flow_dyadic_weights"], list) or not _nb([pkt["x_cand"], pkt["e_cand"], pkt["f_var_interval"], pkt["f_var_upper"], pkt["flow_dyadic_weights"], cert["e_dual_float"]]): return rej("bool-or-malformed-numeric-field")
         x_arr = np.asarray(pkt["x_cand"], dtype=np.float64)
-        if x_arr.shape != (target_cpx.n_vertices,) or not np.all(np.isin(x_arr, [-1.0, 1.0])): return rej("invalid-spin")
-        ec, lo, hi, f_up, ed = ising_discrete_energy(target_cpx, x_arr), float(pkt["f_var_interval"][0]), float(pkt["f_var_interval"][1]), float(pkt["f_var_upper"]), float(Fraction(cert["e_dual_rational"]))
-        if not all(math.isfinite(v) for v in (lo, hi, f_up, ed)) or lo > hi or abs(f_up - hi) > 1e-12: return rej("invalid-interval")
-        if not all(is_exact_dyadic_value(float(w)) for w in pkt["flow_dyadic_weights"]): return rej("non-dyadic-weight")
-        if abs(float(pkt["e_cand"]) - ec) > 1e-9 or ed > ec + 1e-9 or ec > f_up + 1e-9: return rej("bracket-violation")
-    except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError) as exc: return rej(f"exception:{exc}")
+        if x_arr.shape != (nv,) or not np.all(np.isin(x_arr, [-1.0, 1.0])): return rej("invalid-spin")
+        ec, ec_claimed, lo, hi, f_up, ed = ising_discrete_energy(target_cpx, x_arr), float(pkt["e_cand"]), float(pkt["f_var_interval"][0]), float(pkt["f_var_interval"][1]), float(pkt["f_var_upper"]), float(Fraction(cert["e_dual_rational"]))
+        if not all(math.isfinite(v) for v in (ec_claimed, lo, hi, f_up, ed)) or abs(float(cert["e_dual_float"]) - ed) > 1e-9 or lo > hi or abs(f_up - hi) > 1e-12: return rej("invalid-interval")
+        flow = _reconstruct_flat_realnvp(nv, pkt["flow_dyadic_weights"])
+        m_iv, _ = flow.forward_interval(np.zeros(nv, dtype=np.float64)); e_iv = OutwardIv.point(0.0)
+        for (u, v), j_raw in zip(target_cpx.edges, target_cpx.couplings): e_iv = e_iv - OutwardIv.point(float(j_raw)) * (m_iv[u] * m_iv[v])
+        if lo > e_iv.lo + 1e-9 or hi < e_iv.hi - 1e-9 or f_up < e_iv.hi - 1e-9: return rej("forged-realnvp-upper-bound")
+        if abs(ec_claimed - ec) > 1e-9 or ed > ec + 1e-9 or ec > f_up + 1e-9: return rej("bracket-violation")
+    except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError, AttributeError) as exc: return rej(f"exception:{exc}")
     return {"status": "VERIFIED", "penalty_energy": 0.0, "lean_kernel_executed": lean_res["lean_kernel_executed"]}
 
 def _build_g4_benchmark(idx: int) -> SignedComplex2D:
@@ -307,9 +334,10 @@ def run_h3_and_adversarial_triplets(run_lean_kernel: bool = True) -> dict[str, A
     m3 = copy.deepcopy(p0); m3["sos_cert"]["sos_terms"][0][0] += 2; m3["sos_cert"]["sos_terms"][-1][0] = max(0, m3["sos_cert"]["sos_terms"][-1][0] - 2)
     m4 = copy.deepcopy(p0); m4["sos_cert"]["sos_terms"].append([1, [[[0, 1, 2, 3], 1]]])
     m7 = copy.deepcopy(p0); m7["sos_cert"]["scaled_edges"] = m7["sos_cert"]["scaled_edges"][:-1]
+    m8 = copy.deepcopy(p0); m8["flow_dyadic_weights"] = [0.0] * len(m8["flow_dyadic_weights"]); m8["f_var_interval"] = [p0["e_cand"], p0["e_cand"]]; m8["f_var_upper"] = p0["e_cand"]
     m9 = copy.deepcopy(p0); m9["flow_dyadic_weights"][0] += 1.0 / 3.0
     m11 = copy.deepcopy(p0); m11["sos_cert"]["e_num"] += 1; m11["sos_cert"]["e_dual_rational"] = f"{m11['sos_cert']['e_num']}/{m11['sos_cert']['d_scale']}"
-    muts = [copy.deepcopy(p1), _seal(m2), _seal(m3), _seal(m4), _seal({**copy.deepcopy(p0), "lean_source": "noncomputable def cc_leak : Int := Classical.choice ⟨0⟩\n" + p0["lean_source"]}), _seal({**copy.deepcopy(p0), "lean_source": "axiom forged_g4_ax : False\n" + p0["lean_source"]}), _seal(m7), _seal({**copy.deepcopy(p0), "force_lean_verdict": False}), _seal(m9), _seal({**copy.deepcopy(p0), "f_var_interval": [p0["e_cand"] + 1.0, p0["e_cand"] - 0.5], "f_var_upper": p0["e_cand"] - 0.5}), _seal(m11), {**copy.deepcopy(p0), "e_cand": p0["e_cand"] - 4.0}]
+    muts = [copy.deepcopy(p1), _seal(m2), _seal(m3), _seal(m4), _seal({**copy.deepcopy(p0), "lean_source": "noncomputable def cc_leak : Int := Classical.choice ⟨0⟩\n" + p0["lean_source"]}), _seal({**copy.deepcopy(p0), "lean_source": "axiom forged_g4_ax : False\n" + p0["lean_source"]}), _seal(m7), _seal(m8), _seal(m9), _seal({**copy.deepcopy(p0), "f_var_interval": [p0["e_cand"] + 1.0, p0["e_cand"] - 0.5], "f_var_upper": p0["e_cand"] - 0.5}), _seal(m11), {**copy.deepcopy(p0), "e_cand": p0["e_cand"] - 4.0}]
     mut_rej = sum(int(verify_g4_triplet(m, c0, False)["status"] == "UNVERIFIED" and verify_g4_triplet(m, c0, False)["penalty_energy"] == 1_000_000.0) for m in muts)
     wreath, mattis_ok, mattis_dr, rng_m = WreathEquivariantHodgePIGNN(8, 20261228), 0, 0.0, np.random.default_rng(BASE_SEED + 900)
     for mi in range(8):
@@ -320,13 +348,14 @@ def run_h3_and_adversarial_triplets(run_lean_kernel: bool = True) -> dict[str, A
         c_wr = apply_wreath_transform(c_mat, rng_m.permutation(16), rng_m.permutation(c_mat.n_edges), rng_m.choice(np.array([-1.0, 1.0]), size=16))
         mattis_dr = max(mattis_dr, abs(wreath.solve(c_wr, 110).discrete_energy - ew))
         if verify_g4_triplet(pk_m, c_mat, False)["status"] == "VERIFIED" and abs(ew - e_gs_m) <= 1e-12 and abs(ed_m - e_gs_m) <= 1e-12: mattis_ok += 1
-    return {"valid_triplets": valid_cnt, "total_triplets": 24, "lean_bound_theorems_executed": lean_cnt, "mean_bracket_width": round(float(np.mean(gaps)), 6), "adversarial_rejected": mut_rej, "adversarial_total": 12, "nc1_mattis_exact": mattis_ok, "nc1_mattis_max_wreath_drift": float(mattis_dr)}
+    return {"valid_triplets": valid_cnt, "total_triplets": 24, "lean_bound_theorems_executed": lean_cnt, "mean_bracket_width": round(float(np.mean(gaps)) if gaps else 0.0, 6), "adversarial_rejected": mut_rej, "adversarial_total": 12, "nc1_mattis_exact": mattis_ok, "nc1_mattis_max_wreath_drift": float(mattis_dr)}
 
 def run_wp16_g4_capstone_study(run_lean_kernel: bool = True) -> dict[str, Any]:
     h1, h2, h3 = run_h1_four_arm_ablation(), run_h2_lean_and_wreath_suite(run_lean_kernel), run_h3_and_adversarial_triplets(run_lean_kernel)
-    core = {"prereg_id": PREREG_ID, "h1": h1, "h2_core": {k: h2[k] for k in ("lean_verified", "theorems_checked", "classical_choice_count", "lean_mutants_rejected", "max_wreath_drift_40", "legacy_max_z2_edge_drift_20", "legacy_max_sn_drift_20", "mean_wreath_minus_legacy_energy")}, "h3_core": {k: h3[k] for k in ("valid_triplets", "total_triplets", "mean_bracket_width", "adversarial_rejected", "nc1_mattis_exact", "nc1_mattis_max_wreath_drift")}}
+    core = {"prereg_id": PREREG_ID, "h1": h1, "h2_core": {k: h2[k] for k in ("lean_verified", "lean_kernel_executed", "lean_version", "theorems_checked", "classical_choice_count", "lean_mutants_rejected", "max_wreath_drift_40", "legacy_max_z2_edge_drift_20", "legacy_max_sn_drift_20", "mean_wreath_minus_legacy_energy")}, "h3_core": {k: h3[k] for k in ("valid_triplets", "total_triplets", "lean_bound_theorems_executed", "mean_bracket_width", "adversarial_rejected", "nc1_mattis_exact", "nc1_mattis_max_wreath_drift")}}
     core_sha = hashlib.sha256(json.dumps(core, sort_keys=True).encode("utf-8")).hexdigest()
-    ok = (h1["arm1_beats_arm0_clean"] >= 7 and h1["arm2_beats_arm1_clean"] >= 7 and h1["arm3_beats_arm0_total"] >= 14 and h1["max_arm1_rot_spread"] <= 0.05 and h1["mean_ggn_ratio_arm2_arm0"] <= 0.85 and h1["poison_excluded_count"] == 8 and h1["budget_mismatches"] == 0 and h1["nc1_noiseless_max_mse"] <= 1e-6 and h2["lean_verified"] and h2["classical_choice_count"] == 0 and h2["lean_mutants_rejected"] == 10 and h2["max_wreath_drift_40"] <= 1e-12 and h2["legacy_max_z2_edge_drift_20"] <= 1e-12 and h2["legacy_max_sn_drift_20"] >= 0.50 and h2["mean_wreath_minus_legacy_energy"] <= 0.25 and h3["valid_triplets"] == 24 and h3["adversarial_rejected"] == 12 and h3["nc1_mattis_exact"] == 8 and h3["nc1_mattis_max_wreath_drift"] <= 1e-12)
-    out = {"prereg_id": PREREG_ID, "verdict": "PASS" if ok else "FAIL", "h1_ablation": h1, "h2_wreath_lean": h2, "h3_triplets": h3, "core_sha256": core_sha}
+    h1_h3_ok = (h1["arm1_beats_arm0_clean"] >= 7 and h1["arm2_beats_arm1_clean"] >= 7 and h1["arm3_beats_arm0_total"] >= 14 and h1["max_arm1_rot_spread"] <= 0.05 and h1["mean_ggn_ratio_arm2_arm0"] <= 0.85 and h1["poison_excluded_count"] == 8 and h1["budget_mismatches"] == 0 and h1["nc1_noiseless_max_mse"] <= 1e-6 and h2["classical_choice_count"] == 0 and h2["max_wreath_drift_40"] <= 1e-12 and h2["legacy_max_z2_edge_drift_20"] <= 1e-12 and h2["legacy_max_sn_drift_20"] >= 0.50 and h2["mean_wreath_minus_legacy_energy"] <= 0.25 and h3["valid_triplets"] == 24 and h3["adversarial_rejected"] == 12 and h3["nc1_mattis_exact"] == 8 and h3["nc1_mattis_max_wreath_drift"] <= 1e-12)
+    verdict = ("PASS" if (h1_h3_ok and h2["lean_kernel_executed"] and h2["lean_verified"] and h2["theorems_checked"] == 8 and h2["lean_mutants_rejected"] == 10) else "FAIL") if run_lean_kernel else ("STATIC_ONLY_NO_LEAN_KERNEL" if (h1_h3_ok and h2["lean_verified"] and h2["lean_mutants_rejected"] == 2) else "FAIL")
+    out = {"prereg_id": PREREG_ID, "verdict": verdict, "h1_ablation": h1, "h2_wreath_lean": h2, "h3_triplets": h3, "core_sha256": core_sha}
     out["summary_sha256"] = hashlib.sha256(json.dumps(out, sort_keys=True).encode("utf-8")).hexdigest()
     return out
