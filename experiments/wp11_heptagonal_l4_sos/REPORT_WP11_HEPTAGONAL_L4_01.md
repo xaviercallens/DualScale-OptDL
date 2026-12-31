@@ -44,3 +44,5 @@
 - **`NC1` (`20` unfrustrated Mattis `N = 40` clique-trees):** `20/20` verified, `0.0` hypermetric/triangle activation, `max_gap = 0.038086 <= 0.05`.
 - **`NC2` & `NC3` (`12` adversarial degree-7 / interval / `Lean 4.26.0` / `Classical.choice` mutants):** `12/12` rejected fail-closed (`penalty_energy = 10^6`).
 - **`NC4` (`2^18 = 262,144` exhaustive brute-force vs block-tree DP + bidirectional oracle disagreement):** `0.0` exact DP discrepancy across `8/8` `K7_Bridge_18` instances; `2/2` oracle disagreements rejected fail-closed.
+- **Host-Timing vs Kernel-Execution Clarification (`LL-20` / `V2C` Consigne A.4):** The pre-registered `H2` target `total_lean_kernel_sec <= 75.0` (`62.7086 s` measured on uncontended reference CPU) remains unchanged. Under contended or `nice -n 19` single-core CI sandboxes, `pytest` always enforces `lean_kernel_executed is True` (`verification_mode == "lean_kernel_4.26.0"`, `total_kernel_sec > 0.0`) when `Lean 4.26.0` is available and activates the dedicated-host `<= 75.0 s` wall-clock cap when `DSDL_ASSERT_HOST_TIMING=1`.
+

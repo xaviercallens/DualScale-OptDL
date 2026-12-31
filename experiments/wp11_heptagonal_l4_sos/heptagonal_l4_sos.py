@@ -22,8 +22,18 @@ AXIOM_REPORT_RE = re.compile(r"'(?P<name>[^'\n]+)' (?:depends on axioms: \[(?P<a
 LEAN_REFLECTIVE_KERNEL = Path(__file__).with_name("reflective_kernel_l4.txt").read_text(encoding="utf-8").rstrip()
 
 def find_lean_binary() -> str | None:
-    cand = Path.home() / ".elan" / "bin" / "lean"
-    return shutil.which("lean") or (str(cand) if cand.is_file() else None)
+    wb = shutil.which("lean")
+    tc = Path("toolchains") / "leanprover--lean4---v4.26.0" / "bin" / "lean"
+    cands = [str(r / tc) for r in (([Path(wb).resolve().parents[1]] if wb else []) + [Path.home() / ".elan"]) if (r / tc).is_file()]
+    for cand in (*cands, wb, str(Path.home() / ".elan" / "bin" / "lean")):
+        if cand and Path(cand).is_file():
+            try:
+                proc = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=5, check=False)
+                if proc.returncode == 0 and "4.26.0" in (proc.stdout or ""):
+                    return cand
+            except OSError:
+                continue
+    return None
 
 def _adj(n: int, edges: Any) -> list[set[int]]:
     adj = [set() for _ in range(n)]
@@ -306,7 +316,7 @@ def verify_h2_lean4_benchmarks(run_lean_kernel: bool = True) -> dict[str, Any]:
         la, axs = res.get("lean_audit", {}), res.get("lean_audit", {}).get("axioms", [])
         ok_cnt, dis_cnt, cc_cnt, bad_ax, total_sec = ok_cnt + int(bool(res["verified"])), dis_cnt + int(res.get("code") == "oracle-disagreement"), cc_cnt + int("Classical.choice" in axs), bad_ax + int(any(a not in CONSTRUCTIVE_AXIOMS for a in axs)), total_sec + float(la.get("kernel_sec", 0.0))
         rows.append({"name": label, "n_vertices": cpx.n_vertices, "e_l4_sos": round(pkt["sos_cert"]["e_dual_float"], 6), "verified": res["verified"], "axioms": axs, "kernel_sec": round(float(la.get("kernel_sec", 0.0)), 4), "lean_kernel_executed": bool(la.get("lean_kernel_executed", False))})
-    return {"verified_count": ok_cnt, "total": len(items), "classical_choice_count": cc_cnt, "custom_or_sorry_axioms": bad_ax, "oracle_disagreements": dis_cnt, "total_kernel_sec": round(total_sec, 4), "benchmarks": rows}
+    return {"verified_count": ok_cnt, "total": len(items), "lean_kernel_executed": bool(rows and all(r["lean_kernel_executed"] for r in rows)), "classical_choice_count": cc_cnt, "custom_or_sorry_axioms": bad_ax, "oracle_disagreements": dis_cnt, "total_kernel_sec": round(total_sec, 4), "benchmarks": rows}
 
 def run_adversarial_mutant_suite(run_lean_kernel: bool = False) -> dict[str, Any]:
     base, rej = _packet_for_complex(_canonical_hypermetric_benchmarks()["K_7"][0], "wp11_mut_k7", BASE_SEED + 900, level=4), 0
@@ -362,4 +372,5 @@ def run_wp11_heptagonal_study(run_lean_kernel: bool = True) -> dict[str, Any]:
     mut = run_adversarial_mutant_suite(run_lean_kernel=run_lean_kernel)
     s_table = {sn: {"n_instances": len(r), "mean_gap_l4": round(float(np.mean([x["gap_l4"] for x in r])), 6), "mean_gap_l3": round(float(np.mean([x["gap_l3"] for x in r])), 6), "mean_gain": round(float(np.mean([x["e_l4"] - x["e_l3"] for x in r])), 6), "fail_rate_l4": round(float(np.mean([x["gap_l4"] > 0.15 for x in r])), 4), "fail_rate_l3": round(float(np.mean([x["gap_l3"] > 0.15 for x in r])), 4)} for sn, r in strata.items()}
     summary = {"prereg_id": PREREG_ID, "h1": {"valid_two_sided_brackets": valid_b, "dominance_over_l3_count": dom_cnt, "mean_l4_over_l3_gain": round(float(np.mean(gains)), 6), "p_fail_l4": round(fail_l4 / 100.0, 4), "p_fail_l3": round(fail_l3 / 100.0, 4), "strata": s_table}, "h2_lean_targets": {"verified": h2["verified_count"], "total": h2["total"], "classical_choice_count": h2["classical_choice_count"], "custom_or_sorry_axioms": h2["custom_or_sorry_axioms"], "oracle_disagreements": h2["oracle_disagreements"]}, "h3_canonical": h3, "nc1_mattis": {"verified": nc1_ok, "max_gap": round(nc1_max_gap, 6), "max_active_cut_weight": round(nc1_max_act, 6)}, "nc2_nc3_mutants": mut, "nc4_max_dp_vs_bruteforce_err": round(float(dp_err), 12)}
-    return {**summary, "h2_benchmarks": h2, "summary_sha256": hashlib.sha256(json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest()}
+    lk = bool(h2["lean_kernel_executed"])
+    return {**summary, "lean_kernel_executed": lk, "verification_mode": "lean_kernel_4.26.0" if lk else "static_oracle_only_no_lean_kernel", "h2_benchmarks": h2, "summary_sha256": hashlib.sha256(json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest()}

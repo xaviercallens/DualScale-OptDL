@@ -28,11 +28,18 @@ AXIOM_REPORT_RE = re.compile(r"'(?P<name>[^'\n]+)' (?:depends on axioms: \[(?P<a
 
 
 def find_lean_binary() -> str | None:
-    found = shutil.which("lean")
-    if found:
-        return found
-    cand = Path.home() / ".elan" / "bin" / "lean"
-    return str(cand) if cand.is_file() else None
+    wb = shutil.which("lean")
+    tc = Path("toolchains") / "leanprover--lean4---v4.26.0" / "bin" / "lean"
+    cands = [str(r / tc) for r in (([Path(wb).resolve().parents[1]] if wb else []) + [Path.home() / ".elan"]) if (r / tc).is_file()]
+    for cand in (*cands, wb, str(Path.home() / ".elan" / "bin" / "lean")):
+        if cand and Path(cand).is_file():
+            try:
+                proc = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=5, check=False)
+                if proc.returncode == 0 and "4.26.0" in (proc.stdout or ""):
+                    return cand
+            except OSError:
+                continue
+    return None
 
 
 def solve_rational_sdp_sos_dual(cpx: SignedComplex2D, denom: int = 32) -> dict[str, Any]:
@@ -197,6 +204,10 @@ def verify_leanflow_two_oracle(sos_cert: dict[str, Any], source: str, thm_name: 
         if mock_lean_verdict != oracle_ok:
             return {"verified": False, "status": "error", "code": "oracle-disagreement", "detail": oracle_msg}
         return {"verified": oracle_ok, "status": "ok" if oracle_ok else "rejected", "code": "verified" if oracle_ok else "false-claim"}
+    exp_clean = strip_lean_comments_and_strings(render_lean4_rat_sos_certificate(sos_cert, thm_name=thm_name))
+    exp_sig = f"theorem {thm_name}" + exp_clean.split(f"theorem {thm_name}", 1)[1].split(":= by", 1)[0] + ":= by"
+    if exp_sig not in strip_lean_comments_and_strings(source):
+        return {"verified": False, "status": "error", "code": "theorem-statement-mismatch", "fraction_oracle": oracle_ok}
     lean_bin = find_lean_binary()
     if lean_bin is None:
         return {"verified": False, "status": "error", "code": "no-lean-binary", "fraction_oracle": oracle_ok}
@@ -231,18 +242,28 @@ def build_and_verify_wp4b_bracket(cpx: SignedComplex2D, seed: int = BASE_SEED) -
     return cert
 
 
-def verify_wp4b_bracket(cert: dict[str, Any]) -> dict[str, Any]:
+def verify_wp4b_bracket(cert: dict[str, Any], target_cpx: SignedComplex2D | None = None) -> dict[str, Any]:
     def fail(why: str) -> dict[str, Any]:
         return {"verified": False, "penalty_energy": 1_000_000.0, "reason": why}
 
     stripped = {k: v for k, v in cert.items() if k != "sha256"}
     if cert.get("sha256") != hashlib.sha256(json.dumps(stripped, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest():
         return fail("sha256-mismatch")
-    ok_sos, msg = exact_fraction_sos_oracle(cert["sos"])
+    sos = cert["sos"]
+    nv = int(sos["n_vertices"])
+    c_edges = [(min(int(u), int(v)), max(int(u), int(v))) for u, v in sos["edges"]]
+    if len(set(c_edges)) != len(c_edges) or any(not (0 <= u < v < nv) for u, v in c_edges):
+        return fail("malformed-or-duplicate-sos-edges")
+    if target_cpx is not None:
+        exp_map = {(min(int(u), int(v)), max(int(u), int(v))): Fraction(float(j)).limit_denominator(1024) for (u, v), j in zip(target_cpx.edges, target_cpx.couplings)}
+        got_map = {e: Fraction(s) for e, s in zip(c_edges, sos["couplings"])}
+        if nv != target_cpx.n_vertices or got_map != exp_map:
+            return fail("instance-binding-mismatch")
+    ok_sos, msg = exact_fraction_sos_oracle(sos)
     if not ok_sos:
         return fail(msg)
     lo, hi = float(cert["f_iv"][0]), float(cert["f_iv"][1])
-    f_hi, e_hod, e_sdp = float(cert["f_realnvp_hi"]), float(cert["e_hodge"]), float(Fraction(cert["sos"]["e_sdp_sos_rational"]))
+    f_hi, e_hod, e_sdp = float(cert["f_realnvp_hi"]), float(cert["e_hodge"]), float(Fraction(sos["e_sdp_sos_rational"]))
     if not (math.isfinite(lo) and math.isfinite(hi) and lo <= hi and f_hi >= hi):
         return fail("invalid-outward-interval")
     if not (e_sdp <= e_hod + 1.0e-12 and e_hod <= f_hi + 1.0e-9):

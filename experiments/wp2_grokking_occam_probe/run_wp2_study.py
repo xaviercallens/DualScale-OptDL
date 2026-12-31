@@ -273,8 +273,10 @@ def _run_negative_controls() -> dict[str, object]:
         val_loss_fn=lambda d: float(np.mean((d - target) ** 2)),
     )
 
-    # NC3: fail-closed headless counter check (non-existent RAPL root + no GPU)
-    headless_meter = EnergyMeter(backend=HardwareCounterBackend(rapl_root=Path("/nonexistent_rapl_dir")))
+    # NC3: fail-closed headless counter check (non-existent RAPL root + NVML disabled)
+    headless_meter = EnergyMeter(
+        backend=HardwareCounterBackend(rapl_root=Path("/nonexistent_rapl_dir"), enable_nvml=False)
+    )
     nc3_rec = headless_meter.measure(lambda: None)
 
     # Calibrated Williams AB/BA A/A drift check
