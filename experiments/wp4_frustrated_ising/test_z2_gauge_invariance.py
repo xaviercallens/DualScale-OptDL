@@ -132,6 +132,19 @@ class WP4Tests(unittest.TestCase):
             self.assertEqual(rv["status"], "UNVERIFIED")
             self.assertEqual(rv["penalty_energy"], 1_000_000.0)
 
+        import hashlib
+        from experiments.wp4_frustrated_ising.complex2d import SignedComplex2D
+        from experiments.wp4b_leanflow_bridge.leanflow_sdp_sos_bridge import build_and_verify_wp4b_bracket, verify_wp4b_bracket
+        for fn in (lambda c: c.update(f_var_interval=[-14.0, -13.5], f_var_upper=-13.5), lambda c: c.update(sample_enclosures=[]), lambda c: c["edges"].__setitem__(0, [0, True]), lambda c: c.update(f_var_upper=True), lambda c: c.update(e_dual_float=float("nan")), lambda c: c.update(e_gs_exact=float("nan")), lambda c: c["lean_proof_obligation"].update(snippet="   ")):
+            mc = copy.deepcopy(valid_cert); fn(mc); self.assertEqual(verify_dual_certificate(_rehash(mc))["status"], "UNVERIFIED")
+        self.assertEqual(verify_dual_certificate(None)["status"], "UNVERIFIED")  # type: ignore[arg-type]
+        rev_cpx = SignedComplex2D("rev_tri", 3, ((1, 0), (2, 1), (0, 2)), ((0, 1, 2),), np.array([-1.0, 1.0, 1.0]))
+        self.assertTrue(np.array_equal(rev_cpx.boundary_b1() @ rev_cpx.boundary_b2(), np.zeros((3, 1), dtype=np.int64)) and float(rev_cpx.plaquette_holonomies()[0]) == -1.0)
+        c4b = build_and_verify_wp4b_bracket(ladder, seed=20261228); self.assertTrue(verify_wp4b_bracket(c4b, target_cpx=ladder)["verified"])
+        for fn4 in (lambda c: c.update(f_iv=[-14.0, -13.5], f_realnvp_hi=-13.5), lambda c: c["sos"].update(e_sdp_sos_float=float("nan"))):
+            b4 = copy.deepcopy(c4b); fn4(b4); b4["sha256"] = hashlib.sha256(json.dumps({k: v for k, v in b4.items() if k != "sha256"}, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+            self.assertFalse(verify_wp4b_bracket(b4, target_cpx=ladder)["verified"])
+
 
 if __name__ == "__main__":
     unittest.main()

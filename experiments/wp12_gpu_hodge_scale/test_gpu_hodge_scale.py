@@ -43,13 +43,21 @@ def test_v2_claude_forged_cpu_receipt_requires_external_attestation() -> None:
         "amcp_host_event_id": "amcp-0123456789abcdef",
         "gpu_lease_sha256": "a" * 64,
     })
-    unverified_origin = validate_gpu_campaign_receipt(invented_refs, require_external_attestation=True)
-    assert unverified_origin["verified"] is False and unverified_origin["attestation_tier"] == "unverified_external_refs"
-    assert "unverified_external_host_or_lease_origin" in unverified_origin["problems"]
-    strict_ok = validate_gpu_campaign_receipt(
-        invented_refs, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": "a" * 64}
-    )
-    assert strict_ok["verified"] is True and strict_ok["attestation_tier"] == "externally_attested"
+    unverified_origin = validate_gpu_campaign_receipt(invented_refs, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": "a" * 64})
+    assert unverified_origin["verified"] is False and unverified_origin["attestation_tier"] == "attestation_fields_present_unverified"
+    assert "missing_verified_cryptographic_host_signature" in unverified_origin["problems"]
+    for bad in ({"peak_vram_mib": float("nan")}, {"free_vram_after_mib": float("inf")}, {"start_utc_hour": 13.9}):
+        assert not validate_gpu_campaign_receipt(seal_gpu_receipt({**forged_cpu, **bad}))["verified"]
+    from experiments.wp12_gpu_hodge_scale.gpu_hodge_scale import _ed25519_derive_and_sign
+    seed32 = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+    att = seal_gpu_receipt({**forged_cpu, "git_commit": "b" * 40, "amcp_host_event_id": "amcp-0123456789abcdef", "gpu_lease_sha256": "a" * 64, "exec_utc": 1500})
+    pk_hex, sig_hex = _ed25519_derive_and_sign(seed32, f"{att['self_seal_sha256']}:{'b'*40}:amcp-0123456789abcdef:{'a'*64}".encode())
+    leases = {"amcp-0123456789abcdef": {"lease_sha256": "a" * 64, "start_utc": 1000, "end_utc": 2000, "consumed": False}}
+    signed = {**att, "host_ed25519_sig_hex": sig_hex}
+    ok = validate_gpu_campaign_receipt(signed, require_external_attestation=True, trusted_host_leases=leases, trusted_host_pubkey_hex=pk_hex)
+    assert ok["verified"] is True and ok["attestation_tier"] == "externally_attested"
+    assert not validate_gpu_campaign_receipt({**att, "host_ed25519_sig_hex": ("00" if not sig_hex.startswith("00") else "ff") + sig_hex[2:]}, require_external_attestation=True, trusted_host_leases=leases, trusted_host_pubkey_hex=pk_hex)["verified"]
+    assert not validate_gpu_campaign_receipt(signed, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": {**leases["amcp-0123456789abcdef"], "consumed": True}}, trusted_host_pubkey_hex=pk_hex)["verified"]
 
 def test_wp12_large_graph_scaleup_angelini_boundary_and_determinism() -> None:
     r1, r2 = run_wp12_scale_and_gpu_harness_study(), run_wp12_scale_and_gpu_harness_study()

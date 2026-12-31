@@ -50,6 +50,10 @@ def test_wp7_nc2_nc3_nc4_twelve_adversarial_mutants_and_two_oracle_guard() -> No
     mc["sos_cert"]["sos_terms"][0][0] += 2; mc["sos_cert"]["sos_terms"][-1][0] = max(0, mc["sos_cert"]["sos_terms"][-1][0] - 2)
     mh["sos_cert"]["sos_terms"].append([1, [[[0, 1, 2, 3], 1]]])
     assert not verify_wp7_reflective_bracket(mc, False)["verified"] and not verify_wp7_reflective_bracket(mh, False)["verified"]
+    mf_iv, mb_bool, mb_bind = copy.deepcopy(base), copy.deepcopy(base), copy.deepcopy(base)
+    mf_iv["f_var_interval"] = [base["e_best_spin"], base["e_best_spin"]]; mf_iv["flow_dyadic_weights"] = [0.0] * len(base["flow_dyadic_weights"])
+    mb_bool["sos_cert"]["n_vertices"] = True; mb_bind["lean_source"] = mb_bind["lean_source"].replace("(0, 1,", "(0, 2,", 1)
+    assert all(not verify_wp7_reflective_bracket(m, False)["verified"] for m in (mf_iv, mb_bool, mb_bind))
 
 def test_wp7_h2_live_lean4_constructive_reflective_kernel() -> None:
     import os
