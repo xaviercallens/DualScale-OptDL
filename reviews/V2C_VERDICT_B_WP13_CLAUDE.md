@@ -35,3 +35,89 @@
 **NC3.** Le rapport « homogène » compare deux normes, ce n'est pas un rapport de barrière. La dérive par permutation teste bien le code.
 
 **NC4.** Quatre des six mutants comparent des constantes écrites sur place (`abs(1.01 - 1.0) > 1e-6`, `3.95 < 4.0`, `651 > CELL_BUDGET`, `2I` contre `I`). Deux passent par une fonction du lot : le déterminant négatif et le compteur à zéro joule. Le résultat 6/6 est acquis d'avance pour quatre d'entre eux.
+
+## 1.3 Valeurs obtenues
+
+Scripts et sorties : `reviews/V2C_B_WP13/`. Le rejeu donne la somme `summary_sha256 = 336db4e2…dc1a6` (`replay_v0.2.0.json`).
+
+### H1 et H2, départs par bras
+
+| Bras | Départ 1 | Départ 2 | Budget |
+|---|---|---|---|
+| Cellule fixe | boîte cisaillée, grille 6 × 6 décalée bruitée | même boîte, coordonnées échangées | 650 |
+| Cellule variable, N = 36 et 37 | le même, base réduite | **cellule A2 exacte et cristal exact**, bruit ±0,055 | 650 |
+| Cellule variable, N = 35 | le même, base réduite | cellule de forme (3,4) et grille 7 × 5 bruitée | 650 |
+
+« Départs identiques » veut dire ci-dessous : les deux départs de la cellule fixe, donnés aussi à la cellule variable, base réduite. Vingt essais par case, graines du lot.
+
+| Mesure | Seuil du préenregistrement | Départs du lot | Départs identiques, tirage du code | Départs identiques, tirage préenregistré | Idem, positions uniformes |
+|---|---|---|---|---|---|
+| H1, échec cellule fixe | ≥ 0,85 | 1,00 | 1,00 | 1,00 | 0,90 |
+| H1, échec cellule variable | ≤ 0,15 | 0,00 | 0,05 | 0,00 | **0,35** |
+| H2, N = 37 sans défaut | ≥ 0,80 | 1,00 | **0,65** | **0,50** | **0,15** |
+| H2, N = 35 avec ≥ 2 défauts | 1,00 | **0,10** | **0,85** | **0,80** | **0,50** |
+| H2, écart d'énergie 35 − 37 | ≥ 0,0025 | **0,000293** | **0,0018** | **0,0012** | **−0,0008** |
+
+En gras : seuil manqué. Le préenregistrement ne dit rien des positions initiales ; la dernière colonne est donc un essai de sensibilité, pas une exigence.
+
+- **H1, ma prédiction était fausse pour l'essentiel.** Je prévoyais une nette hausse des échecs sans le départ cristallin. Avec la grille du lot, il n'y en a presque pas. L'effet « cellule variable contre cellule fixe » survit à des départs identiques. Il dépend cependant de la grille 6 × 6 décalée, qui a déjà la topologie d'un cristal pour N = 36 : avec des positions uniformes, l'échec atteint 0,35, valeur où le critère d'arrêt (« below 0.35 ») se déclenche.
+- **H1, le bras de référence ne mesure pas un piégeage.** Parmi tous les réseaux de 36 points contenus dans la boîte fixe, le meilleur dépasse déjà l'énergie A2 de plus de 1,5e-3 dans 20 boîtes sur 20 (tirage du code, excès minimal 0,064) et 19 sur 20 (tirage préenregistré). Cette borne ne couvre que les réseaux. Dans le lot, 65 % des essais à cellule fixe n'ont aucun défaut et sont pourtant comptés comme piégés. Le taux de 1,00 vient surtout de la géométrie de la boîte.
+- **H2, « spontaneously » n'est pas soutenu.** Sans la cellule (3,4) fournie, N = 37 passe sous le seuil de 0,80 dans les trois tirages.
+- **H2, le critère d'arrêt est déclenché.** N = 35 atteint zéro défaut dans 18 essais sur 20, avec `U_DS` ≤ 4,62.
+- **H2, l'explication par une « déformation élastique cohérente » est fausse.** La cellule 5e₁ × 7e₂ contient exactement 35 points du réseau A2 non déformé, avec `U_DS` = 4,2229, zéro défaut et un excès d'énergie de l'ordre de 1e-14 (`extra.json`). Les 18 essais sans défaut ont un excès nul ou très légèrement négatif : ce sont des cristaux A2 sans déformation. L'absence de solution de a² + ab + b² = 35 interdit seulement une supercellule équilatérale. L'écart moyen de 0,000293 vient des deux essais restés avec 4 et 6 défauts.
+
+### Un défaut de l'énergie, absent de mes prédictions
+
+`yukawa_cell_energy_grad` ne somme que les paires i < j. L'interaction d'une particule avec ses propres images manque dès qu'un vecteur de la cellule est plus court que la coupure de 4,8. Pour le même cristal A2, la cellule 4 × 9 donne ainsi −2,3e-5 par particule, et la cellule 1 × 35, hors garde, −0,146. L'effet est petit sur les résultats du lot, mais il favorise les cellules allongées et explique les excès négatifs.
+
+### H3
+
+Taux d'échec (MSE > 0,25) sur les vingt essais attaqués. Ancre et poids sont séparés.
+
+| Attaque | médoïde + Shapley (lot, avec E8) | ancre 0 + Shapley (avec E8) | médoïde + uniforme | ancre 0 + uniforme (lot) |
+|---|---|---|---|---|
+| Signe, travailleur 0 (lot) | 0/20 | 4/20 | 12/20 | 20/20 |
+| Signe, travailleur 5, énergie 3,2 ou 1,0 | 0/20 | 0/20 | 10/20 | 10/20 |
+| Bruit pur, travailleur 5 | 0/20 | 0/20 | 4/20 | 4/20 |
+| Échelle × 3, travailleur 5 | 0/20 | 0/20 | 0/20 | 0/20 |
+| Autre cible, travailleur 5 | 0/20 | 0/20 | 1/20 | 1/20 |
+| Cible × 0,6, travailleur 5 | 0/20 | 0/20 | 0/20 | 0/20 |
+| Trois complices, signe | 0/20 | 0/20 | 20/20 | 20/20 |
+| Cinq complices, même fausse cible | 0/20 | 0/20 | 20/20 | 20/20 |
+
+- Les seuils préenregistrés de H3 sont atteints : barrière 7,64, échec d'ancre 0 à 1,00, échec du consensus à 0,00, poids ≤ 0,02 dans 20 essais sur 20, dérive 8,7e-16.
+- Ma prédiction se confirme en grande partie : les poids de Shapley font l'essentiel. L'ancre médoïde n'apporte un gain que si le travailleur corrompu est l'ancre (4/20 contre 0/20). Le lot ne sépare pas ces deux effets.
+- Les poids sont calculés sur le jeu qui sert à la note. Sur un jeu neuf de 2 000 points, les erreurs moyennes sont presque identiques (0,109 contre 0,109) : pas de surapprentissage visible. Mais `consensus` reçoit des données propres que `anchor0` ne reçoit pas.
+- Attaque discrète (cible × 0,6) : le poids du travailleur corrompu ne descend sous 0,02 que dans 5 essais sur 20. L'erreur finale reste basse.
+
+### Contrôles négatifs
+
+- **NC1** : conforme. La borne à 4 est une identité ; la conservation de l'énergie est un vrai contrôle, il a détecté mon mutant M2.
+- **NC2** : la moyenne de `U_DS` vaut 5,56 au tirage, 13,42 après le cisaillement de 1,45 ajouté par le code, puis 10,94 après la descente. Sans cet ajout, la descente sans réduction finit à 4,64, sous le seuil de 5,5. La descente réduit donc le cisaillement au lieu de le créer : le contrôle ne montre pas la dérive annoncée.
+- **NC3** : dérive conforme. Le « rapport de barrière » de l'essaim homogène est un rapport de normes.
+- **NC4** : quatre mutants sur six comparent des constantes. Le lot n'a aucun vérificateur d'aire, de budget ou de transformation orthogonale. Le 6/6 ne contrôle que le déterminant négatif et le compteur nul.
+
+## 1.4 Mutants propres (`mutants.py`)
+
+| Mutant | NC4 | Trace dans le résumé |
+|---|---|---|
+| M1 : aire non conservée | 6/6 | `max_area_drift` 0,064, H1 variable à 1,00 |
+| M2 : réduction sans suivi des positions | 6/6 | NC1 énergie 12,4, N = 37 à 0,25 |
+| M3 : budget dépassé de 200 | 6/6 | `max_evals_used` 850 |
+| M4 : compteur de défauts toujours nul | 6/6 | N = 35 passe à 1,00 sans défaut |
+| M5 : départ construit sans bruit, réponse exacte | 6/6 | **aucune alerte** ; H1 et N = 37 inchangés |
+
+NC4 répond 6/6 aux cinq, y compris quand l'aire dérive et quand le budget est dépassé, deux cas qu'il dit couvrir. La phase 2 dira si les tests du producteur les arrêtent.
+
+## 1.5 Écarts au préenregistrement
+
+1. `alpha` tiré dans [1,26 ; 1,52] au lieu de [1,18 ; 1,48].
+2. `gamma` tiré dans [0,35 ; 0,65] avec signe aléatoire au lieu de [0,28 ; 0,62].
+3. Coupure de 4,8 (`TORUS_RC` de `WP10`) au lieu de 4,6.
+4. `U_DS` initial annoncé dans [5,4 ; 9,5] : 13 boîtes sur 20 seulement y sont (étendue 4,72 à 5,98). Avec le tirage préenregistré, 7 sur 20 : le préenregistrement se contredit.
+5. Second départ cristallin du bras variable : non déclaré.
+6. Grille initiale et bruit de ±0,06 : non déclarés.
+7. NC2 : cisaillement ajouté de 1,45 non déclaré.
+8. NC3 : essaim homogène mesuré par un rapport de normes.
+
+Antériorité : le tag est un ancêtre de `v0.2.0-exploratory` et le fichier n'a pas changé. Le tag est léger, sans date propre. Le commit scellé (21 h 53 UTC) précède de 19 minutes celui du code ; le champ `declared` indique 21 h 55, après le commit qui le contient.

@@ -1,0 +1,44 @@
+{
+ "prereg_id": "DSDL-WP13-PARRINELLO-RAHMAN-SWARM-01",
+ "h1_sheared_n36": {
+  "fixed_cell_trap_rate": 1.0,
+  "parrinello_rahman_trap_rate": 0.0,
+  "mean_initial_u_ds": 5.4522,
+  "max_final_reduced_u_ds": 4.618802,
+  "min_final_reduced_u_ds": 4.041452,
+  "max_area_drift": 4.263256414560601e-14,
+  "max_evals_used": 650
+ },
+ "h2_loeschian_ll18": {
+  "prereg_verdict": "PARTIAL_REFUTED_COHERENT_ELASTIC_STRAIN",
+  "n37_defect_free_rate": 1.0,
+  "n35_persistent_defects_ge2_rate": 0.1,
+  "n35_coherent_strained_zero_defect_rate": 0.9,
+  "mean_e_per_particle_n37": 0.496463,
+  "mean_e_per_particle_n35": 0.496756,
+  "n35_minus_n37_energy_per_particle": 0.000293,
+  "bulk_a2_e_per_particle": 0.496463
+ },
+ "h3_k8_rebasin": {
+  "mean_unaligned_barrier_ratio": 7.6377,
+  "attacked_anchor0_fail_rate": 1.0,
+  "overall_consensus_fail_rate": 0.0,
+  "attacked_w0_ratcheted_count": 20,
+  "max_consensus_perm_drift": 8.658360095153066e-16,
+  "mean_anchor0_perm_shift": 0.764478
+ },
+ "nc1_ubowl_sl2z": {
+  "min_u_ds_over_200": 4.012235615274,
+  "u_ds_identity": 4.0,
+  "u_ds_hex_rhombus": 4.618802153517,
+  "max_sl2z_energy_diff": 7.815970093361102e-14,
+  "max_sl2z_det_diff": 0.0
+ },
+ "nc2_unreduced_mean_u_ds": 10.9388,
+ "nc3_homogeneous_barrier_ratio": 1.0,
+ "nc4_mutants": {
+  "rejected": 6,
+  "total": 6
+ },
+ "summary_sha256": "336db4e2f713d72761176db65f0744ef67f14e3f1ee1a868459dcfb2104dc1a6"
+}
