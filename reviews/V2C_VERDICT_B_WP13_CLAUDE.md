@@ -121,3 +121,68 @@ NC4 répond 6/6 aux cinq, y compris quand l'aire dérive et quand le budget est 
 8. NC3 : essaim homogène mesuré par un rapport de normes.
 
 Antériorité : le tag est un ancêtre de `v0.2.0-exploratory` et le fichier n'a pas changé. Le tag est léger, sans date propre. Le commit scellé (21 h 53 UTC) précède de 19 minutes celui du code ; le champ `declared` indique 21 h 55, après le commit qui le contient.
+
+# Phase 2, avec les résultats
+
+Ouverts après le commit de la phase 1 (`b17a800`) : le rapport du lot, ses tests, `README.md`, `RESULTS_LOG.md`, `LL.md`, le verdict de la PR #51, le code de `WP14`, et la note de constats. Les valeurs de la phase 1 n'ont pas été modifiées. `gagnant.py` et l'essai des tests du producteur sur les mutants ont été ajoutés en phase 2.
+
+## 2.1 Verdict
+
+**La seconde passe contredit la première.** La PR #51 donne `Accept` à `WP13`, sur rejeu des tests et sans mutant.
+
+| Objet | Avis | Raison |
+|---|---|---|
+| H1 | `Accept with corrections` | Les seuils tiennent avec des départs identiques ; le bras de référence est mal interprété |
+| H2 | `Reject` | Critère d'arrêt déclenché et non signalé, explication fausse, « spontaneously » non soutenu |
+| H3 | `Accept with corrections` | Les seuils tiennent ; l'effet est attribué à la mauvaise cause |
+| NC2, NC4 | `Reject` comme contrôles | NC2 ajoute le cisaillement qu'il mesure ; NC4 compare surtout des constantes |
+| **Lot `WP13`** | **`Reject`** dans sa rédaction actuelle | Le critère d'arrêt préenregistré dit « Kill WP13 claim » si N = 35 atteint zéro défaut |
+
+Le critère d'arrêt vise le lot entier, pas seulement H2. `T0` peut décider de garder H1 et H3 malgré cette clause ; ce serait un écart au préenregistrement, à écrire comme tel. Aucun palier n'est promu.
+
+## 2.2 Comparaison avec le rapport
+
+1. **Nombres reproduits.** Toutes les valeurs du tableau du rapport se retrouvent à l'arrondi près.
+2. **Empreinte non reproduite.** J'obtiens `336db4e2…`, le rapport annonce `97bd92e3…`. Le résumé haché contient des résidus non arrondis (`max_area_drift` : 4,26e-14 ici, 2,49e-14 dans le rapport). L'empreinte dépend donc de la machine. Le test vérifie seulement qu'elle compte 64 caractères.
+3. **Critère d'arrêt passé sous silence.** Le rapport écrit `PARTIAL / REFUTED` et ne dit pas que la clause d'arrêt du préenregistrement est remplie.
+4. **Second départ non déclaré.** Le rapport ne dit pas que le bras variable reçoit le cristal cible. Ce départ gagne 4 essais sur 20 pour N = 36, 19 pour N = 37 et 19 pour N = 35 (`gagnant.json`). Le « finds on 20/20 trials » de N = 37 décrit donc surtout la conservation d'un cristal fourni.
+5. **`LL-18` est faux.** Le rapport et `LL.md` attribuent 0,000293 à une déformation homogène d'un cristal 5 × 7, avec `U_DS` ≈ 4,4703. Les 18 cristaux sans défaut ont une énergie de déformation nulle. L'écart vient en entier des deux essais défectueux. `WP14` utilise d'ailleurs un sous-réseau de déterminant 35 et compte séparément la cellule équilatérale : il contient déjà la bonne lecture, mais `LL-18`, `README.md` et `RESULTS_LOG.md` n'ont pas été corrigés.
+6. **Seuil modifié dans le rapport.** La dérive de H3 est annoncée avec un seuil de 1e-11 ; le préenregistrement de H3 dit 1e-12. La valeur mesurée respecte les deux.
+7. **Écarts de tirage et de coupure** (§1.5, points 1 à 3) : absents du rapport, qui n'en déclare aucun.
+8. **`WP14` importe `yukawa_cell_energy_grad` et `_relax_cell`.** L'auto-interaction manquante le concerne donc aussi. Son code suit un écart nommé `n29_selfwrap_exact_diff` : le problème y semble connu pour N = 29. Je n'ai pas relu `WP14`.
+
+La note de constats du projet signalait trois points : le second départ, les tirages, les quatre constantes de NC4. La phase 1 les avait trouvés tous les trois. Elle ajoute l'absence de déformation à N = 35, l'effet des départs, l'inaccessibilité de l'énergie A2 en cellule fixe, NC2, l'auto-interaction et la séparation ancre/poids de H3.
+
+## 2.3 Les tests du producteur face à mes mutants
+
+| Mutant | Tests du producteur |
+|---|---|
+| M1 aire | refusé (`max_area_drift`) |
+| M2 réduction | refusé (NC1 et N = 37) |
+| M3 budget | refusé (`max_evals_used`) |
+| M4 compteur de défauts toujours nul | **accepté, 2 tests sur 2** |
+| M5 départ exact sans bruit | refusé, mais pour une mauvaise raison |
+
+- M4 : aucun contrôle ne vérifie que le compteur sait trouver un défaut. Les taux « sans défaut » de H1 et H2 reposent sur ce compteur.
+- M5 : le test exige une énergie de N = 35 strictement supérieure à celle de N = 37. Un optimiseur parfait, qui trouverait le cristal exact aux 20 essais, ferait échouer ce test. Le test fige l'interprétation fausse.
+
+## 2.4 Corrections demandées
+
+1. Écrire dans le rapport que le critère d'arrêt est déclenché, et soumettre la suite à `T0`.
+2. Retirer « coherent elastic strain » de `LL-18`, du rapport, de `README.md`, de `RESULTS_LOG.md` et de `experiments/README.md`. Dire que 35 points forment un cristal A2 exact dans une cellule non équilatérale. Laisser le préenregistrement intact.
+3. Déclarer le second départ. Donner les taux avec départs identiques. Retirer « spontaneously » et « finds » pour N = 37.
+4. H1 : dire que l'énergie A2 est hors d'atteinte pour les réseaux dans la plupart des boîtes fixes, et donner le taux de défauts à part (35 %).
+5. H3 : ajouter les bras « ancre 0 + Shapley » et « médoïde + uniforme », ou attribuer l'effet aux poids.
+6. NC4 : faire passer les six objets corrompus par un vrai vérificateur. NC2 : retirer le cisaillement ajouté, ou retirer la conclusion.
+7. Ajouter un test du compteur sur un cristal où l'on crée une lacune. Remplacer l'inégalité stricte e₃₅ > e₃₇.
+8. Ajouter l'auto-interaction, ou refuser les cellules dont un vecteur est plus court que la coupure.
+9. Hacher un résumé arrondi, et comparer l'empreinte dans le test.
+10. Déclarer les écarts du §1.5.
+
+## 2.5 Non couvert
+
+- `WP14`, hormis la lecture citée plus haut ; ses résultats ne sont pas rejugés ici.
+- H1 et H2 avec la coupure préenregistrée de 4,6, et avec des graines neuves hors des trois tirages essayés.
+- L'accessibilité de l'énergie A2 en cellule fixe pour des configurations qui ne sont pas des réseaux.
+- H3 : au-delà de 20 essais par attaque, d'autres dimensions, d'autres rangs.
+- L'antériorité publiée des cellules à 35 points.
