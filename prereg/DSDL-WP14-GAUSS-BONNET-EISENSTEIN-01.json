@@ -1,0 +1,62 @@
+{
+  "id": "DSDL-WP14-GAUSS-BONNET-EISENSTEIN-01",
+  "title": "WP14 — Constructive Lean 4.26.0 Discrete Gauss-Bonnet & Eisenstein-Loesch Formal Kernel and Hermite-Normal-Form Variable-Cell Yukawa Resolution of LL-18",
+  "declared": "2026-12-29T23:02:00Z",
+  "tier": "proposed Tier A + Tier B/X (awaiting cross-model Claude Code V2 review and T0 sign-off)",
+  "hypotheses": [
+    {
+      "id": "H1-Constructive-Lean4-GaussBonnet-UBowl-Eisenstein-Kernel",
+      "statement": "A standalone core Lean 4.26.0 module (GaussBonnetEisenstein.lean, zero external dependencies) constructively proves 14 headline theorems with 0 Classical.choice, 0 sorryAx, 0 Lean.ofReduceBool, and 0 user axioms (all dependencies <= {propext, Quot.sound}): (a) discrete Euler-Gauss-Bonnet disclination charge law sum_{i=1}^V (6 - z_i) = 6 * (V - E + F) under handshaking sum z_i = 2*E and triangular incidence 3*F = 2*E, implying Q = 12 on S^2 (chi = 2), topological impossibility of z_i = 6 everywhere whenever chi != 0, and Q = 0 on T^2 (chi = 0); (b) 2D symmetric metric Dual-Scale U-Bowl SOS identity (a + c)^2 - 4*(a*c - b^2) = (a - c)^2 + 4*b^2 >= 0 with attainment iff (a = c and b = 0); and (c) Eisenstein-Loesch norm L(a,b) = a^2 + a*b + b^2 SOS positivity 4*L(a,b) = (2*a + b)^2 + 3*b^2, mod-3 impossibility L(a,b) % 3 != 2 ruling out C_6-equilateral Loeschian cells for N in {29, 35, 41}, constructive Loeschian witnesses for N in {31, 36, 37}, and universal Hermite-Normal-Form / Minkowski index-N sublattice witnesses for N in {29, 35, 41}, while rejecting 12/12 counterfactual Lean and static AST/axiom/sentinel mutants fail-closed.",
+      "quantitative_target": "lean_theorems_verified == 14/14 AND classical_choice_count == 0 AND disallowed_axioms == 0 AND mutants_rejected == 12/12"
+    },
+    {
+      "id": "H2-HNF-Minkowski-Resolution-Of-LL18-Across-Loeschian-And-NonLoeschian-N",
+      "statement": "Across 6 particle counts N in {29, 31, 35, 36, 37, 41} (3 Loeschian: 31 = L(5,1), 36 = L(6,0), 37 = L(3,4); 3 non-Loeschian N = 2 mod 3: primes 29, 41 and composite 35 = 5*7) over n = 16 paired seeds per N at matched 300 force/stress evaluation budget: (a) on C_6-clamped equilateral rhombus cells B_C6 = sqrt(N) * E_{A_2}, non-Loeschian N in {29, 35, 41} achieve 0/48 zero-strain 6-regular crystallization (|e/N - e_{A_2}| <= 5e-5 with all periodic Delaunay z_i = 6) and incur minimum strain energy excess e_min(N) - e_{A_2} >= 1.5e-3, whereas Loeschian N in {31, 36, 37} achieve |e_min(N) - e_{A_2}| <= 1e-9; (b) unlocking Hermite-Normal-Form Minkowski sublattice seeding + Dual-Scale Parrinello-Rahman + SL(2,Z) variable-cell relaxation achieves >= 0.90 (>= 15/16) defect-free 6-regular periodic Delaunay crystallization on EVERY N in {29, 31, 35, 36, 37, 41}, collapses WP13's LL-18 residual strain gap on non-Loeschian N = 35 and prime N = 41 (lambda_1 >= 5.0 > R_c = 4.8) to |e_min(N) - e_{A_2}| <= 1e-9, and matches the exact periodic self-image shifted A_2 lattice energy on finite-cutoff prime N = 29 (lambda_1 = sqrt(21) < 4.8) within <= 1e-9.",
+      "quantitative_target": "c6_nonloesch_zero_strain_count == 0/48 AND c6_nonloesch_min_excess >= 0.0015 AND min_hnf_6regular_rate >= 0.90 AND max_hnf_emin_gap_ge31 <= 1e-9 AND n29_selfwrap_exact_diff <= 1e-9"
+    },
+    {
+      "id": "H3-Euler-Gauss-Bonnet-Topological-Charge-Invariance-T2-vs-S2",
+      "statement": "Across all 192 periodic Delaunay triangulations on T^2 from H2 plus 48 clamped-anisotropy stress runs on N = 36 spanning U_DS in [4.04, 7.60] (240 flat-torus triangulations total), exact periodic Delaunay face-edge Euler balance satisfies F == 2*N, E == 3*N, chi(T^2) == 0, and total coordination disclination charge sum_{i=1}^N (6 - z_i) == 0 on 240/240 (100%) configurations (even when severe clamped anisotropy U_DS >= 6.8 nucleates neutralized 5-7 disclination dipoles), whereas on S^2 Thomson shells N in {12, 24, 32} (chi(S^2) = 2), sum_{i=1}^N (6 - z_i) == 12 holds on 3/3 optima with 0/3 admitting all-hexagonal z_i = 6 coordination.",
+      "quantitative_target": "torus_zero_charge_count == 240/240 AND torus_euler_zero_count == 240/240 AND sphere_charge_twelve_count == 3/3"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Exhaustive-Bounded-Box-Loeschian-And-HNF-Exact-Integer-Oracle",
+      "description": "Independently verify in exact Python integer arithmetic for all N in [1, 60] that (a) L(a,b) = a^2 + a*b + b^2 == N has 0 solutions whenever N % 3 == 2, and (b) every N in [7, 60] admits a Hermite-Normal-Form integer sublattice [[a, 0], [c, d]] (a*d = N, 0 <= c < a) whose Lagrange-Gauss reduced A_2 basis satisfies 4.0 <= U_DS <= 4.70.",
+      "expected_outcome": "0 mod-3 counterexamples across [1, 60] and 54/54 integers in [7, 60] satisfy 4.0 <= U_DS_min(N) <= 4.70."
+    },
+    {
+      "id": "NC2-Six-Counterfactual-Lean-Theorem-Mutations",
+      "description": "Inject 6 false mathematical claims into GaussBonnetEisenstein.lean: (M1) sphere charge Q = 0 instead of 12, (M2) torus charge Q = 12 instead of 0, (M3) drop b = 0 in gl2_ubowl_eq_iff_isotropic, (M4) claim L(a,b) % 3 != 1 instead of != 2, (M5) claim non_loesch for 31 instead of 29, and (M6) corrupt determinant in minkowski_sublattices_29_35_41.",
+      "expected_outcome": "6/6 counterfactual theorem mutations are rejected fail-closed by the Lean 4.26.0 kernel (and by the offline Python algebraic/AST verifier when ~/.elan/bin/lean is absent)."
+    },
+    {
+      "id": "NC3-Six-Static-Soundness-And-Constructive-Axiom-Attacks",
+      "description": "Submit 6 soundness/axiom corruptions to the Lean auditor: (M7) sorry token, (M8) user axiom, (M9) native_decide, (M10) Wind-Egg ': True :=', (M11) truncated '#exit' before trailing sentinel, and (M12) Classical.choice injection via Classical.em.",
+      "expected_outcome": "6/6 soundness/axiom corruptions are rejected fail-closed."
+    },
+    {
+      "id": "NC4-Area-Conservation-And-Matched-300-Eval-Budget-Gate",
+      "description": "Audit cell determinant conservation |det(B) - N * sqrt(3)/2| across all 192 H2 runs and inject 4 budget/metric corruptions (area drift > 1e-6, evaluation count 301 > 300, U_DS < 4.0, and non-zero torus Euler charge Q != 0).",
+      "expected_outcome": "Max clean area drift <= 1e-11, clean budget overruns == 0, and 4/4 corrupted receipts rejected fail-closed."
+    }
+  ],
+  "setup": {
+    "seed": 20261240,
+    "trials_per_n": 16,
+    "particle_counts": [29, 31, 35, 36, 37, 41],
+    "eval_budget_per_run": 300,
+    "input_distribution": "Deterministic NumPy PCG64 stream numpy.random.default_rng(20261240 + 100*N + trial): 2D periodic C^2-shifted Yukawa potential V(r) = exp(-kappa*r)/r (kappa = 2.0, cutoff R_c = 4.8, atomic area sqrt(3)/2) across N in {29, 31, 35, 36, 37, 41}; C_6-clamped arm initializes perturbed grid s_0 + Unif(-0.08, 0.08)^2 inside equilateral rhombus B_C6 = sqrt(N)*E_{A_2}; HNF-PR arm selects minimum-U_DS non-wrapping Hermite-Normal-Form integer sublattice [[a, 0], [c, d]] (a*d = N, 0 <= c < a), applies Lagrange-Gauss SL(2,Z) reduction first, adds isotropic Cartesian jitter Unif(-0.18, 0.18)^2, and runs 4-stage Thermal-Ewald + Dual-Scale U-Bowl Parrinello-Rahman descent inside 300 force/stress evaluations.",
+    "sample_size_justification": "n = 16 paired runs per N across 3 non-Loeschian and 3 Loeschian particle counts (48 non-Loeschian + 48 Loeschian runs per arm, 192 H2 runs + 48 H3 clamped runs = 240 total torus relaxations): by power formula n >= 16 * pbar * (1 - pbar) / (p1 - p2)^2 for p1 = 0.02 (C_6-clamped non-Loeschian zero-strain rate) vs p2 = 0.92 (HNF-PR variable-cell 6-regular zero-strain rate), required n is 5 per group; n = 48 paired non-Loeschian runs provides > 99.99% exact McNemar/binomial power at alpha = 0.001."
+  },
+  "kill_criterion": {
+    "condition": "Retract WP14 immediately if any of the 14 Lean 4.26.0 theorems fails compilation or depends on Classical.choice / sorryAx / custom axioms, OR if any of the 12 mutants in NC2-NC3 survives, OR if HNF-PR variable-cell relaxation fails to achieve >= 0.90 6-regular convergence and <= 1e-9 energy gap to e_{A_2} on non-Loeschian N = 35 and N = 41, OR if any periodic Delaunay triangulation on T^2 violates sum(6 - z_i) == 0.",
+    "action_on_trigger": "Leave prereg/DSDL-WP14-GAUSS-BONNET-EISENSTEIN-01.json unedited, record the failure in LL.md and RESULTS_LOG.md, and publish via AMCP."
+  },
+  "limits": [
+    "Does not rewrite or retract WP13's historical partial refutation LL-18 (where principal-Eisenstein seeding without general HNF sublattices converged to a strained 5x7 crystal at e_35 = 0.496756); instead explains and resolves LL-18 by separating C_6-equilateral Loeschian principal ideals from general GL(2,Z)/HNF rank-2 sublattices on flat T^2.",
+    "2D classical C^2-shifted Yukawa potential (R_c = 4.8) at N in {29..41}; for N = 29, every index-29 sublattice of A_2 has shortest period sqrt(21) = 4.5826 < 4.8, producing a deterministic -3.045e-7 per-particle self-image shift inside R_c = 4.8.",
+    "CPU-only deterministic execution (0 MiB GPU VRAM); epistemic status remains proposed Tier A + Tier B/X awaiting independent cross-model Claude Code V2 verification."
+  ]
+}
