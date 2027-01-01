@@ -1,0 +1,3 @@
+valid: VERIFIED e_dual -12.0 true ground -12.0
+M-WP4-1 couplings halved: UNVERIFIED claimed lower bound -6.0 > true ground of the real instance? True
+M-WP4-2 last edge dropped (edge used by a motif: True ): verifier RAISED IndexError list index out of range (not fail-closed)
