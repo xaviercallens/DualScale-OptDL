@@ -43,17 +43,22 @@ COUNTERFACTUAL_MUTANTS: tuple[tuple[str, str, str], ...] = (
 
 @functools.lru_cache(maxsize=2)
 def resolve_pinned_lean_cmd() -> tuple[tuple[str, ...], str] | None:
-    cand = Path.home() / ".elan" / "bin" / "lean"
-    lean_bin = shutil.which("lean") or (str(cand) if cand.is_file() else None)
-    if lean_bin is None:
-        return None
-    for cmd in ((lean_bin, f"+{PINNED_LEAN_TOOLCHAIN}"), (lean_bin,)):
+    wb = shutil.which("lean")
+    tc = Path("toolchains") / "leanprover--lean4---v4.26.0" / "bin" / "lean"
+    cands: list[tuple[str, ...]] = []
+    for root in ([Path(wb).resolve().parents[1]] if wb else []) + [Path.home() / ".elan"]:
+        if (root / tc).is_file():
+            cands.append((str(root / tc),))
+    for b in (wb, str(Path.home() / ".elan" / "bin" / "lean")):
+        if b and Path(b).is_file():
+            cands.extend(((b, f"+{PINNED_LEAN_TOOLCHAIN}"), (b,)))
+    for cmd in cands:
         try:
-            ver = subprocess.run([*cmd, "--version"], cwd=ROOT_DIR / "lean", capture_output=True, text=True, timeout=15)
-        except Exception:
+            ver = subprocess.run([*cmd, "--version"], cwd=ROOT_DIR / "lean", capture_output=True, text=True, timeout=8)
+        except (OSError, subprocess.SubprocessError):
             continue
         first = (ver.stdout or "").strip().splitlines()[0] if (ver.stdout or "").strip() else ""
-        if ver.returncode == 0 and "4.26.0" in first:
+        if ver.returncode == 0 and "version 4.26.0," in first:
             return cmd, first
     return None
 
@@ -132,13 +137,9 @@ def audit_lean_source(src: str, run_lean_kernel: bool = False) -> tuple[bool, st
         return False, "forbidden-lean-token", 0, False, "none"
     if CLASSICAL_TOKEN_RE.search(cleaned) or "#exit" in cleaned:
         return False, "classical-or-exit-token", 0, False, "none"
-    for _, target, replacement in COUNTERFACTUAL_MUTANTS:
-        if replacement in src and target not in src:
-            return False, "counterfactual-claim-detected", 0, False, "none"
     resolved = resolve_pinned_lean_cmd() if run_lean_kernel else None
     if resolved is None:
-        n_prints = len(re.findall(r"^#print\s+axioms\s+\S+", cleaned, flags=re.MULTILINE))
-        return (n_prints == 14), ("ok-static" if n_prints == 14 else "print-count-mismatch"), n_prints, False, "offline-static-only"
+        return False, "no-lean-kernel", 0, False, "offline-static-only"
     lean_cmd, ver_line = resolved
     with tempfile.TemporaryDirectory(prefix="wp14_lean_") as tmp:
         lp = Path(tmp) / "GaussBonnetEisenstein.lean"
@@ -163,8 +164,8 @@ def run_wp14_lean_and_mutant_suite(run_lean_kernel: bool = False) -> dict[str, A
     rejected = 0
     for _, target, replacement in COUNTERFACTUAL_MUTANTS:
         assert base_src.count(target) == 1
-        m_ok, *_ = audit_lean_source(base_src.replace(target, replacement, 1), run_lean_kernel=run_lean_kernel)
-        rejected += int(not m_ok)
+        m_ok, m_code, _, m_ran, _ = audit_lean_source(base_src.replace(target, replacement, 1), run_lean_kernel=run_lean_kernel)
+        rejected += int((not m_ok) and (m_ran or m_code != "no-lean-kernel"))
     soundness_attacks = [
         base_src + "\ntheorem bad_sorry : 1 = 2 := by sorry\n",
         base_src + "\naxiom bad_ax : False\n",
@@ -174,11 +175,11 @@ def run_wp14_lean_and_mutant_suite(run_lean_kernel: bool = False) -> dict[str, A
         base_src + "\n#check Classical.em\n",
     ]
     for atk in soundness_attacks:
-        a_ok, *_ = audit_lean_source(atk, run_lean_kernel=run_lean_kernel)
-        rejected += int(not a_ok)
+        a_ok, a_code, _, a_ran, _ = audit_lean_source(atk, run_lean_kernel=run_lean_kernel)
+        rejected += int((not a_ok) and (a_ran or a_code != "no-lean-kernel"))
     tot = len(COUNTERFACTUAL_MUTANTS) + len(soundness_attacks)
     return {
-        "base_verified": ok, "theorems_checked": n_thms if ok else 0, "classical_choice_count": 0 if ok else 1,
+        "base_verified": ok, "theorems_checked": n_thms if ok else 0, "classical_choice_count": 0 if ok else None,
         "mutants_rejected": rejected, "mutants_total": tot, "lean_kernel_executed": k_ran,
         "lean_toolchain_pinned": PINNED_LEAN_TOOLCHAIN, "lean_version": ver_line,
     }
@@ -270,7 +271,7 @@ def run_wp14_gauss_bonnet_eisenstein_study(run_lean_kernel: bool = False) -> dic
     ))
     core = {
         "prereg_id": PREREG_ID,
-        "h1_lean_invariants": {k: lean_res[k] for k in ("base_verified", "theorems_checked", "classical_choice_count", "mutants_rejected", "mutants_total")},
+        "h1_lean_invariants": {k: lean_res[k] for k in ("base_verified", "theorems_checked", "classical_choice_count", "mutants_rejected", "mutants_total", "lean_kernel_executed", "lean_version")},
         "h2_yukawa_hierarchy": {
             "per_n": per_n, "c6_nonloesch_zero_strain_count": c6_nl_zero,
             "c6_nonloesch_min_excess": round(c6_nl_min_ex, 12),
