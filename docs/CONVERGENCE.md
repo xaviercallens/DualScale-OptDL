@@ -40,6 +40,7 @@ python3 scripts/check_convergence_links.py --root DOSSIER_DES_CLONES
 | L6 | FrustratedOptimality | FrustratedMatter | théorèmes T1 à T9, bibliothèque `frustopt` | base du dépôt, code appelé |
 | L7 | FrustratedMatter | DualScale-OptDL | théorèmes sur CHSH pondéré | réécrits sur les rationnels |
 | L8 | FrustratedOptimality | Ramanujan | zéros des zêtas de Niemeier (H1, NIEMEIER_SUP) | renvoi réciproque |
+| L9 | FrustratedOptimality | FrustratedMatter | critère du certificat dual, relié aux vecteurs de Born par un théorème Lean | fichier identique, théorème |
 
 Le script contrôle que la réutilisation existe, pas que les résultats sont justes. Trois faiblesses sont visibles :
 
@@ -47,11 +48,13 @@ Le script contrôle que la réutilisation existe, pas que les résultats sont ju
 - **L7** n'est pas un import. Les deux versions portent les mêmes noms, et aucun théorème ne les relie.
 - **Aucun lien trouvé** de l'IA vers les mathématiques ou la physique (recherche des noms de dépôts dans les fichiers).
 
-Deux liens de plus sont proposés et ne comptent pas encore :
+**L9 est le lien le plus fort entre optimisation et physique.** Un théorème Lean unique dit que le certificat dual existe si et
+seulement si aucun vecteur ne bat les signes, sur un cycle de toute longueur :
+[PR 51 de FrustratedMatter](https://github.com/xaviercallens/SocrateAI-Scientific-FrustratedMatter/pull/51), relue par agy
+(« accept with notes »). Le critère était déjà connu, et le théorème ne dit rien des graphes généraux.
 
-- **Optimisation et physique.** Un théorème Lean unique dit que le certificat dual existe si et seulement si aucun
-  vecteur ne bat les signes, sur un cycle de toute longueur :
-  [PR 51 de FrustratedMatter](https://github.com/xaviercallens/SocrateAI-Scientific-FrustratedMatter/pull/51).
+Un lien de plus ne compte pas ici :
+
 - **Les quatre travaux dans Kepa.** Ce dépôt est privé ; ses résultats ne sont pas repris ici.
 
 ## Ce qui reste dehors

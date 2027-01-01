@@ -2,15 +2,15 @@
  "depots": {
   "FrustratedOptimality": {
    "dossier": "SocrateAI-Scientific-FrustratedOptimality",
-   "commit": "9d824da29f831578efdcf449c38cda6fda24a3bd"
+   "commit": "36dbcc5e0538bb399604369b7e9c93ea51514712"
   },
   "FrustratedMatter": {
    "dossier": "SocrateAI-Scientific-FrustratedMatter",
-   "commit": "7a59f563d9abb7965bf057e40bfe118da4cc3ab8"
+   "commit": "5a780d52462ccdab8bd534339129d030659f7eec"
   },
   "Ramanujan": {
    "dossier": "SocrateAI-Scientific-Agora-RamanujanNeuroSymbolic",
-   "commit": "bc8065ba359c859ae47f4be65d77a0ec4899b24b"
+   "commit": "bc80a92efb9678716a0d7b668d7795cd8e1eea94"
   },
   "DualScale-OptDL": {
    "dossier": "DualScale-OptDL",
@@ -249,6 +249,36 @@
      "FrustratedOptimality",
      "README.md",
      "lean-niemeier"
+    ]
+   ]
+  },
+  {
+   "id": "L9",
+   "de": "FrustratedOptimality",
+   "vers": "FrustratedMatter",
+   "quoi": "critère des certificats duaux, copié tel quel, et théorème Lean unique qui le relie aux vecteurs de Born sur un cycle",
+   "identiques": [
+    [
+     [
+      "FrustratedOptimality",
+      "experiments/CV1_certificats_duaux/lean/SeriesCriterion.lean"
+     ],
+     [
+      "FrustratedMatter",
+      "experiments/CONV_bridge/lean/SeriesCriterion.lean"
+     ]
+    ]
+   ],
+   "contient": [
+    [
+     "FrustratedMatter",
+     "experiments/CONV_bridge/lean/BornSeriesBridge.lean",
+     "theorem no_born_advantage_iff_certificate"
+    ],
+    [
+     "FrustratedMatter",
+     "experiments/CONV_bridge/lean/BornSeriesBridge.lean",
+     "theorem equal_weights_born_advantage"
     ]
    ]
   }
