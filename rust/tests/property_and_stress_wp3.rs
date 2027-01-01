@@ -436,5 +436,10 @@ fn prop19_v2_outward_ulp_rounding_kills_add_sub_mul_div_sqr_sqrt_mutants() {
     assert!((DdReal::from_f64(v.sqrt()) * DdReal::from_f64(v.sqrt()) - DdReal::from_f64(v)).to_f64() > 0.0);
     let rt_lo = Iv::point(v).sqrt();
     assert!((DdReal::from_f64(rt_lo.lo) * DdReal::from_f64(rt_lo.lo) - DdReal::from_f64(v)).to_f64() < 0.0);
+
+    // 6. Width (.next_up()): 1.0 - (-2^-54) == 1.0 in nearest-even f64, so Iv::width must round outward >= 1 + 2^-52
+    let w_iv = Iv::new(-tiny, 1.0_f64);
+    assert!(w_iv.width() - 1.0_f64 >= ulp1, "Iv::width failed to round hi - lo outward above 1 + 2^-54");
+    assert!((DdReal::from_f64(w_iv.width()) - (DdReal::from_f64(1.0) - DdReal::from_f64(-tiny))).to_f64() > 0.0);
 }
 

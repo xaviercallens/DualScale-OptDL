@@ -1,9 +1,10 @@
 # WP5 Public Benchmark Report — `DSDL-UC-PUBLIC-01`
 
-- **Epistemic status:** Proposed Tier B/X (`Tier B` for exact rational dual & dyadic `OutwardIv` certificates on real `BCQS/16` instances; `Tier X` for empirical benchmarks on `mstz/optdigits`, Zenodo `10.5281/zenodo.22748040` Thomson sphere, `BCQS/36`, and Stanford `Gset G14`; awaiting independent Agora review).
+- **Epistemic status:** Proposed Tier B/X (`proposed Tier B` for exact rational dual & dyadic `OutwardIv` witnesses on real `BCQS/16` instances; `proposed Tier X` for empirical benchmarks on `mstz/optdigits`, Zenodo `10.5281/zenodo.22748040` Thomson sphere, `BCQS/36`, and Stanford `Gset G14`; awaiting independent Agora review).
 - **Pre-registration:** `prereg/DSDL-UC-PUBLIC-01.json` (git tag `prereg/DSDL-UC-PUBLIC-01`, seed `20261228`).
 - **Pinned public files verified:** `23/23` (`0` pickle files; environment `$HF_TOKEN` / `$ZENODO_TOKEN` Bearer auth with SHA-256 fail-closed gate).
 - **Deterministic metrics SHA-256:** `61c08f25d190e2e8c06549115efbd40f60914d1803b4b58278790c181dc0a758`
+- **Top-level pre-registered verdicts:** **`H1-UC1` `PARTIAL / FAIL`** (`3/4` sub-criteria PASS, `1/4` FAIL: clean GGN `lambda_max` ratio `1.1119 >= 1.0`, subsequently diagnosed and resolved in `WP5b` via incremental `Delta-LoRA`, `LL-19`) · `H2-UC2` `PASS` · `H3-UC3` `PASS` · `NC1–NC4` `PASS`.
 
 ## 1. Use Case 1 (`UC1`) — Federated Rank-8 LoRA + `E8-EF21` on Hugging Face `mstz/optdigits`
 
@@ -52,13 +53,13 @@
 
 ## 3. Use Case 3 (`UC3`) — Hugging Face `SecureFinAI-Lab` Spin Glasses & Stanford `Gset G14` Max-Cut
 
-### 3A. Exact Two-Sided Dual + Dyadic `OutwardIv` Certification on `10/10` Real `BCQS/16` Spin Glasses
+### 3A. Exact Two-Sided Dual + Dyadic `OutwardIv` Verification on `10/10` Real `BCQS/16` Spin Glasses
 
-- **Verified certificates:** `10/10` (`status == 'VERIFIED'`, `penalty_energy == 0.0`).
+- **Verified dual/interval witnesses:** `10/10` (`status == 'VERIFIED'`, `penalty_energy == 0.0`).
 - **Adversarial corruptions rejected (`NC4`):** `10/10` (`status == 'UNVERIFIED'`, `penalty_energy == 1e6`).
 - **Mean dual bound tightening over trivial `-||J||_1`:** `+2.1703`.
 
-| Instance | Packed Motifs | `-||J||_1` Floor | Certified `E_dual` | Exact `E_gs` | `F_var_upper` (`OutwardIv`) | Gate |
+| Instance | Packed Motifs | `-||J||_1` Floor | Verified `E_dual` | Exact `E_gs` | `F_var_upper` (`OutwardIv`) | Gate |
 |---|---:|---:|---:|---:|---:|---|
 | `HF_BCQS16_seed0` | `6` | `-13.36719` | `-12.08594` | `-11.19531` | `-10.05780` | `VERIFIED` |
 | `HF_BCQS16_seed1` | `5` | `-13.41406` | `-11.63281` | `-10.94531` | `-9.83262` | `VERIFIED` |

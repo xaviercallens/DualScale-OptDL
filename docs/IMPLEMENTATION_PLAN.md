@@ -1,12 +1,12 @@
-# Plan d'Implémentation Technique — DualScale-OptDL (v1.3 · Elenchus v2.0)
+# Plan d'Implémentation Technique — DualScale-OptDL (v2.0 · Exécuté `WP0`–`WP16` & Clôture `Portes G0`–`G4`)
 
 | Paramètre | Spécification opérationnelle |
 |---|---|
 | **Direction scientifique (T0)** | Xavier Callens — SocrateAI Lab (Association Loi 1901) |
-| **Statut** | Plan d'implémentation exploratoire **`[Proposed Tier C]`** — feuille d'exécution technique fichier par fichier pour les lots `WP0` à `WP4b` |
-| **Contraintes matérielles** | **≤ 8 Go VRAM local** (NVIDIA RTX 2070 8 Go + hôtes Linux 32 Go RAM) · Cloud Run `min_replicas=0` · aucun appel direct au T4 partagé hors PR étiquetée `agora:t4` approuvée par `T0` |
-| **Contraintes de gouvernance** | **WIP ≤ 2** · **Producteur (Claude Code) ≠ Vérificateur (`agy`)** · pré-enregistrement JSON validé et taggé **avant** tout code expérimental · aucune promotion de palier par un agent |
-| **Documents de référence** | [`SPECIFICATION.md`](./SPECIFICATION.md) · [`ROADMAP.md`](./ROADMAP.md) · [`SOURCE_AUDIT.md`](./SOURCE_AUDIT.md) · [`REUSABLE_BRICKS_CATALOG.md`](./REUSABLE_BRICKS_CATALOG.md) |
+| **Statut** | Plan d'implémentation exécuté **`[Proposed Tier C -> Proposed Tier A / A-arith / A-cond / B / X]`** — architecture fichier par fichier et commandes de validation à froid pour `WP0` à `WP16` (`Portes G0` à `G4`) |
+| **Contraintes matérielles** | **≤ 8 Go VRAM local** (NVIDIA RTX 2070 8 Go + hôtes Linux 32 Go RAM) · Cloud Run `min_replicas=0` · aucun appel direct au T4 partagé hors PR étiquetée `agora:t4` approuvée par `T0` (`AgoraSwarmHermes#79`) |
+| **Contraintes de gouvernance** | **WIP ≤ 2** · **Producteur ≠ Vérificateur** · `17` pré-enregistrements JSON scellés par tags Git et tous fusionnés sur `main` **avant** tout code expérimental · aucune promotion de palier par un agent (`tier_promoted: false`) |
+| **Documents de référence** | [`SPECIFICATION.md`](./SPECIFICATION.md) · [`ROADMAP.md`](./ROADMAP.md) · [`SOURCE_AUDIT.md`](./SOURCE_AUDIT.md) · [`REUSABLE_BRICKS_CATALOG.md`](./REUSABLE_BRICKS_CATALOG.md) · [`../papers/g4_preprint/PREPRINT_SYNTHESIS_G4.md`](../papers/g4_preprint/PREPRINT_SYNTHESIS_G4.md) |
 
 ---
 
@@ -23,7 +23,7 @@ flowchart TB
         LEDGER["RESULTS_LOG.md + LL.md\n+ SHA256SUMS.txt"]
     end
 
-    subgraph WP1_REPOS["WP1 — Noyaux Formels Lean 4 (v4.34.0-rc2)"]
+    subgraph WP1_REPOS["WP1 — Noyaux Formels Lean 4 (v4.26.0)"]
         FO["SocrateAI-Scientific-FrustratedOptimality\nlean/FrustratedCycles/ (MIT)"]
         LM["SocrateAI-Scientific-Agora-LeanMaster\nHodgeFrustration/ (Apache-2.0)"]
         QC["SocrateAI-Scientific-QuantumComputing\nA2TriangleBracket.lean (MIT)"]
@@ -39,7 +39,7 @@ flowchart TB
         TUO["triangular-universal-optimality-lean\nlean/Triangular/ (Tier A-cond, MIT)"]
     end
 
-    subgraph WP4_REPOS["WP4 — Optimisation Frustrée & Certification"]
+    subgraph WP4_REPOS["WP4 — Optimisation Frustrée & Encadrement Vérifiable"]
         NUM["SocrateAI-Numerica / Veridials (Privé)\nphase3/c1_checker (Arb 256b) + I7"]
         LF["SocrateAI-Scientific-Agora-LeanFlow (Privé)\nleanflow_mcp.lean.certify"]
         GW["GWAYA-GwenLayaOpenModel (MIT)\nast_audit.py + lean_gate.py"]
@@ -97,7 +97,7 @@ flowchart TB
 
 ### 3.1 Sous-lot `WP1a` — `FrustratedCycles` dans `SocrateAI-Scientific-FrustratedOptimality`
 
-- **Toolchain épinglé :** `leanprover/lean4:v4.34.0-rc2` (aligné sur `lean/lean-toolchain`).
+- **Toolchain épinglé :** `leanprover/lean4:v4.26.0` (aligné sur `lean/lean-toolchain`).
 - **Modification de `lean/lakefile.lean` :**
   ```lean
   lean_lib FrustratedCycles where
@@ -109,7 +109,7 @@ flowchart TB
   lean/
   ├── FrustratedCycles.lean
   └── FrustratedCycles/
-      ├── FrustratedCycleInt.lean          # Port de FrustratedCycle.lean (9 thms sur ℤ) vers v4.34.0-rc2
+      ├── FrustratedCycleInt.lean          # Port de FrustratedCycle.lean (9 thms sur ℤ) vers v4.26.0
       ├── FrustratedCycleReal.lean         # Théorèmes continus vectors_le_signs et one_third_real sur ℝ
       ├── BornCHSH.lean                    # Parties 1-5 extraites de Drive 1eLQb18...
       └── SeriesResistanceNecessity.lean   # Preuve constructive nouvelle (1/w4 < 1/w1 + 1/w2 + 1/w3)
@@ -130,7 +130,7 @@ flowchart TB
 
 ### 3.2 Sous-lot `WP1b` — `HodgeFrustration` dans `SocrateAI-Scientific-Agora-LeanMaster`
 
-- **Toolchain épinglé :** `leanprover/lean4:v4.34.0-rc2`.
+- **Toolchain épinglé :** `leanprover/lean4:v4.26.0` (aligné sur `lean/lean-toolchain`).
 - **Modification de `lakefile.lean` (fin de fichier, sans import inverse dans `DualScaleStream2`) :**
   ```lean
   lean_lib HodgeFrustration where
@@ -156,15 +156,15 @@ flowchart TB
 
 ### 4.1 Budget Mémoire Strict sur RTX 2070 (8 192 Mio VRAM)
 
-Avant tout lancement, `scripts/qlora_vram_estimate.py` (`HiveMind`) vérifie l'empreinte suivante sur `Qwen2.5-Coder-1.5B` (4-bit NF4, séquence $L = 1024$, micro-batch $b = 2$, accumulation de gradient $= 8$) :
+Avant tout lancement, `scripts/qlora_vram_estimate.py` (`HiveMind` / `experiments/wp2_grokking_occam_probe/qlora_vram_estimate.py`) vérifie l'empreinte analytique suivante sur `Qwen2.5-Coder-1.5B` (4-bit NF4, séquence $L = 1024$, micro-batch $b = 2$ sur RTX 2070 / $b = 1$ sur Tesla T4, accumulation de gradient $= 8$) :
 
-| Poste mémoire GPU | Empreinte mesurée / bornée | Justification |
+| Poste mémoire GPU | Empreinte analytique `qlora_vram_estimate.py` | Justification |
 |---|---|---|
-| Poids de base 1.5B en NF4 double-quant (`bitsandbytes`) | `~1 050 Mio` | Poids gelés |
-| Adaptateurs QLoRA (`q,k,v,o,gate,up,down`, rang $r = 16$, `bf16`/`fp32`) + états AdamW | `~160 Mio` | $\approx 18{,}5\text{ M}$ paramètres entraînables |
-| Activations avec `gradient_checkpointing=True` ($b=2, L=1024$) | `~2 300 Mio` | Re-calcul couche par couche |
-| Tampon sonde `GGN-SLQ` ($m = 16$ vecteurs de Krylov restreints aux seuls paramètres LoRA) | `~1 150 Mio` (pic JVP/VJP inclus) | Lanczos opère **uniquement** sur $d_{\text{LoRA}} \approx 18{,}5\text{ M}$ scalaires (`~74 Mo`/vecteur en `fp32`) |
-| **Pic total VRAM** | **`~4 660 Mio` (`<= 6 500 Mio` seuil dur)** | Marge de sécurité de `> 3,4 Go` contre tout OOM sur RTX 2070 |
+| Poids de base 1.5B en NF4 double-quant (`bitsandbytes`) | `858,50 Mio` | Poids gelés (`0,565` octet/param + métadonnées vocabulaire) |
+| Adaptateurs QLoRA (`q,k,v,o,gate,up,down`, rang $r = 16$) + états AdamW | `281,75 Mio` | $18\,464\,768$ paramètres entraînables |
+| Activations avec `gradient_checkpointing=True` ($b=2, L=1024$) + tampon CUDA (`420 Mio`) | `1 357,50 Mio` (`937,50 + 420,00`) | Re-calcul couche par couche (`888,75 Mio` = `468,75 + 420,00` à $b=1$) |
+| Tampon sonde `GGN-SLQ` ($m = 16$ vecteurs de Krylov restreints aux seuls paramètres LoRA) | `1 614,15 Mio` (pic JVP/VJP inclus) | Lanczos opère **uniquement** sur $d_{\text{LoRA}} = 18\,464\,768$ scalaires (`1 441,01 Mio` à $b=1$) |
+| **Pic total VRAM (`qlora_vram_estimate.py`)** | **`4 111,90 Mio` (`<= 6 500 Mio` RTX 2070)** · **`3 470,01 Mio` (`<= 4 800 Mio` T4 à $b=1$)** | Marge de sécurité `> 4,0 Go` sur RTX 2070 (à mesurer sur GPU réel via `NVML`) |
 
 ### 4.2 Modules Python à implémenter dans `HiveMind` (et pilote dans `DualScale-OptDL/experiments/`)
 
@@ -224,7 +224,7 @@ Tous les développements WP3 s'intègrent directement dans `xaviercallens/rusty-
   }
   ```
 - **Projection exacte des modes de jauge continus :** sur le tore périodique 2D ($N = 288$, dimension $2N = 576$), projeter à chaque itération de Lanczos hors du sous-espace de dimension 2 des translations uniformes $(e_x, e_y)$ afin que $\lambda_{\min,\text{proj}}$ mesure la première vraie valeur propre physique ($\lambda_3$ de `YUK-TRI-1`).
-- **Test de contrôle négatif obligatoire :** sur le réseau carré `ctl_neg_square_saddle` ($17 \times 17 = 289$), `lambda_min_proj` doit être certifié $< -0{,}40$ (valeur de référence `YUK-TRI-1` : `-0.4137`) et la perturbation le long de `unstable_direction` doit abaisser strictement l'énergie dès la relance CVODE.
+- **Test de contrôle négatif obligatoire :** sur le réseau carré `ctl_neg_square_saddle` ($17 \times 17 = 289$), `lambda_min_proj` doit être vérifié $< -0{,}40$ (valeur de référence `YUK-TRI-1` : `-0.4137`) et la perturbation le long de `unstable_direction` doit abaisser strictement l'énergie dès la relance CVODE.
 
 ### 5.3 Module 3 : `crates/qf-yukawa-crystal/src/ewald_homotopy.rs`
 
@@ -237,7 +237,7 @@ Tous les développements WP3 s'intègrent directement dans `xaviercallens/rusty-
 
 ---
 
-## 6. Lot `WP4` — `Hodge-PI-GNN` ($\mathbb{Z}_2$) & Certification Génératif (Semaines 13–22)
+## 6. Lot `WP4` — `Hodge-PI-GNN` ($\mathbb{Z}_2$) & Encadrement Génératif Vérifiable (Semaines 13–22)
 
 ### 6.1 Sous-lot `WP4a` — Prototype `Hodge-PI-GNN` (`experiments/wp4a_hodge_pignn/`)
 
@@ -255,7 +255,7 @@ Tous les développements WP3 s'intègrent directement dans `xaviercallens/rusty-
 - **Benchmark équitable ($n = 50$ instances/classe, temps mur égalisé sur RTX 2070) :**
   - Comparer `Hodge-PI-GNN` contre `PI-GNN` (Schuetz et al. 2022, sans transport parallèle ni projecteur de plaquettes), `Greedy (1-flip + 2-flip)` et `Parallel Tempering / Simulated Annealing` (exigence d'Angelini & Ricci-Tersenghi 2023).
 
-### 6.2 Sous-lot `WP4b` — Certification Duale (`RealNVP` + `Iv`/`Arb` + `LeanFlow` + `GWAYA`)
+### 6.2 Sous-lot `WP4b` — Encadrement Dual Vérifiable (`RealNVP` + `Iv`/`Arb` + `LeanFlow` + `GWAYA`)
 
 1. **Étape 1 (S13–S16) — Durcissement de `SocrateAI-Numerica/phase3/c1_checker` :**
    - Corriger les 2/4 mutants survivants documentés dans l'audit interne de `SocrateAI-Numerica` (recalcul obligatoire de la constante logarithmique unilatérale $\nu$ et de la majoration de queue du défaut dans le vérificateur, sans jamais faire confiance au $\nu$ déclaré par le producteur) $\to$ exiger **4/4 mutants tués**.
@@ -265,8 +265,8 @@ Tous les développements WP3 s'intègrent directement dans `xaviercallens/rusty-
    - *(Voie secondaire ODE 2D : conserver le couplage Probability Flow ODE 2D $\to$ `c1_checker` sur l'anneau XY 2D de WP1a comme démonstrateur continu.)*
 3. **Étape 3 (S20–S21) — Borne Inférieure Duale `[Tier A]` & Porte Fail-Closed `GWAYA` :**
    - Décomposer le graphe d'Ising frustré $G = (V, E, J)$ en une somme pondérée positive de triangles/cycles frustrés et d'arêtes résiduelles (extension directe de `A2TriangleBracket.lean` `B-WP1-02` et de la dualité faible LP `WassersteinCertificate.lean` `B-WP1-03`).
-   - Émettre le certificat rationnel JSON et l'envoyer à `leanflow_mcp.lean.certify` (`B-WP4-03`) + `GWAYA` (`gwaya/ast_audit.py` + `gwaya/lean_gate.py` `B-WP4-04`), vérifiant dans le noyau Lean 4 que $E_{\text{dual}} \le E(x) \le E(x^*)$ pour tout $x \in \{-1, +1\}^n$.
-   - **Test adversarial obligatoire :** soumettre **10 certificats corrompus** (borne duale gonflée de $+10^{-6}$, poids de plaquette négatif, somme de décomposition ne recollant pas à $J_{ij}$, `sorry` injecté, axiome forgé, intervalle `Iv` inversé) $\to$ **10/10 doivent retourner `UNVERIFIED` ($E = 10^6$)**.
+   - Émettre le témoin rationnel JSON et l'envoyer à `leanflow_mcp.lean.certify` (`B-WP4-03`) + `GWAYA` (`gwaya/ast_audit.py` + `gwaya/lean_gate.py` `B-WP4-04`), vérifiant dans le noyau Lean 4 que $E_{\text{dual}} \le E(x) \le E(x^*)$ pour tout $x \in \{-1, +1\}^n$.
+   - **Test adversarial obligatoire :** soumettre **10 témoins corrompus** (borne duale gonflée de $+10^{-6}$, poids de plaquette négatif, somme de décomposition ne recollant pas à $J_{ij}$, `sorry` injecté, axiome forgé, intervalle `Iv` inversé) $\to$ **10/10 doivent retourner `UNVERIFIED` ($E = 10^6$)**.
 
 ---
 
@@ -280,4 +280,12 @@ Tous les développements WP3 s'intègrent directement dans `xaviercallens/rusty-
 | **WP2** | `python3 scripts/qlora_vram_estimate.py` + run 4 bras appariés sous NVML+RAPL | `python3 scripts/gpu_receipt_check.py` + contrôle A/A NVML $\le 3\,\%$ + recalcul Wilcoxon / bootstrap depuis les logs bruts |
 | **WP3** | `cargo test --workspace` (dans `rusty-SUNDIALS`) + run 40 paires Yukawa | Contre-vérification `mpmath` 50 chiffres sur 2 configurations tirées au sort + contrôle `ctl_neg_square_saddle` + McNemar exact |
 | **WP4a** | `pytest experiments/wp4a_hodge_pignn/test_z2_gauge_invariance.py` + benchmark 50 instances | Rejeu du test d'invariance de jauge sur graine fraîche + audit équité temps/paramètres face à PI-GNN, Greedy et SA/PT |
-| **WP4b** | `cargo test` (`c1_checker` 4/4 mutants tués) + pipeline `RealNVP -> Iv/Arb -> LeanFlow -> GWAYA` | Injection à l'aveugle des 10 certificats corrompus (10/10 rejets requis) + `#print axioms` restreint à `{propext, Classical.choice, Quot.sound}` |
+| **WP4b** | `cargo test` (`c1_checker` 4/4 mutants tués) + pipeline `RealNVP -> Iv/Arb -> LeanFlow -> GWAYA` | Injection à l'aveugle des 10 témoins corrompus (10/10 rejets requis) + `#print axioms` restreint à `{propext, Classical.choice, Quot.sound}` |
+| **WP5 / WP5b** | `pytest -p no:cacheprovider -v experiments/wp5_public_use_cases/ experiments/wp5b_thomson_curved_jamming/` | Vérification `Optdigits` (`Delta-LoRA` `LL-19`), `BCQS/G14`, `Thomson` $S^2$ ($\sum (6-z_i)=12$) |
+| **WP6 & WP8** | `pytest -p no:cacheprovider -v experiments/wp6_frontier_physics/ experiments/wp8_deborah_c1_flow/` | Contrôle du verdict négatif `H2-B` (`LL-08`), sauts $W_2$ de Schmiedl–Seifert & `36/36` ODE `OutwardIv` |
+| **WP7 / WP9 / WP11** | `pytest -p no:cacheprovider -v experiments/wp7_lasserre_reflective_sos/ experiments/wp9_hypermetric_l3_sos/ experiments/wp11_heptagonal_l4_sos/` | Escalier SOS réflectif `Lean 4.26.0` (`0` `Classical.choice`, degrés 4, 5, 7 jusqu'à $N=40$) & barrière $K_9$ (`LL-16`) |
+| **WP10 / WP13 / WP14** | `pytest -p no:cacheprovider -v experiments/wp10_diloco_jamming_capstone/ experiments/wp13_parrinello_rahman_swarm/ experiments/wp14_gauss_bonnet_eisenstein/` | `Re-Basin` $K=8$ équivariant $S_8$, réfutation `LL-18` ($N=35$) & noyau `Lean 4.26.0` Gauss–Bonnet/HNF (`14/14` mutants) |
+| **WP12 & WP15** | `pytest -p no:cacheprovider -v experiments/wp12_gpu_hodge_scale/ experiments/wp15_ihara_tap_highgirth/` | `SparseHodgePIGNN` + Ihara–Bass/TAP ($N \le 512$, `g=8` vs `SA`, `LL-17`) & porte GPU `require_external_attestation` |
+| **WP16 (`Porte G4`)** | `pytest -p no:cacheprovider -v experiments/wp16_g4_triplet_capstone/` | Ablation `4` bras `72` évals, couronne $\mathbb{Z}_2^N \wr S_N$ (`LL-21`), `24/24` triplets liés à l'instance & `12/12` attaques rejetées |
+| **Clôture `Porte G4`** | `python3 -m unittest scripts/test_gate_g4_closure.py -v && python3 scripts/gate_g4_closure.py --strict` | `external-brief-gate` (« 10 premières minutes »), intégrité des verdicts négatifs, `CITATION.cff` & `zenodo_metadata.json` |
+
