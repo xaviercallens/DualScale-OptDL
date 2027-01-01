@@ -1,0 +1,133 @@
+=== STEP 1: python3 scripts/gate_exploratory.py --strict
+[PASS] DualScale-OptDL exploratory gate clean on <path>
+=== RC 1 = 0 (0 s)
+=== STEP 2: python3 -m unittest scripts/test_gate_exploratory.py -v
+=== RC 2 = 0 (1 s)
+=== STEP 3: python3 lean/scripts/verify_wp1_lean.py
+[PASS] WP1 Lean 4 verified: 22 theorems checked, 11/11 counterfactual mutants killed (11 passed)
+=== RC 3 = 0 (399 s)
+=== STEP 4: bash -c cd rust && cargo test --release
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== RC 4 = 0 (25 s)
+=== STEP 5: python3 rust/scripts/verify_wp3_mpmath.py
+[PASS] WP3 50-digit mpmath independent cross-check passed (DdReal rel_err=0.0, 2/2 Yukawa configs <= 1e-12)
+=== RC 5 = 0 (1 s)
+=== STEP 6: python3 -m pytest -p no:cacheprovider -v tests/ experiments/wp2_grokking_occam_probe/ experiments/wp4_frustrated_ising/ experiments/wp4b_leanflow_bridge/ experiments/wp5b_thomson_curved_jamming/ experiments/wp6_frontier_physics/ experiments/wp7_lasserre_reflective_sos/ experiments/wp8_deborah_c1_flow/ experiments/wp9_hypermetric_l3_sos/ experiments/wp10_diloco_jamming_capstone/ experiments/wp11_heptagonal_l4_sos/ experiments/wp12_gpu_hodge_scale/ experiments/wp13_parrinello_rahman_swarm/
+tests/test_cross_layer_end_to_end.py::test_bridge_wp1_dualscale_ubowl_floor_on_wp2_lora_and_ggn_spectra PASSED [  1%]
+tests/test_cross_layer_end_to_end.py::test_bridge_wp1_frustrated_cycles_to_wp3_rust_interval_receipt PASSED [  2%]
+tests/test_cross_layer_end_to_end.py::test_bridge_wp1_hodge_frustration_k3_and_p3_to_wp4_complex PASSED [  3%]
+tests/test_cross_layer_end_to_end.py::test_end_to_end_four_layer_federated_byzantine_to_certified_ising_pipeline PASSED [  4%]
+tests/test_cross_layer_end_to_end.py::test_prereg_receipts_and_unedited_negative_verdicts_governance PASSED [  5%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_bridge_wp1_dualscale_trace_floor_on_wp2_lora_and_ggn_spectra PASSED [  6%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_bridge_wp1_frustrated_cycles_to_wp3_rust_interval_receipt PASSED [  7%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_bridge_wp1_hodge_frustration_k3_and_p3_to_wp4_complex_and_certifier PASSED [  8%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_cross_language_lean_kernel_axiom_print_subprocess_integration PASSED [  9%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_cross_language_rust_cargo_and_50digit_mpmath_subprocess_integration PASSED [ 10%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_end_to_end_four_layer_dualscale_pipeline_dl_to_certified_frustrated_ising PASSED [ 11%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_prereg_to_receipt_and_results_log_governance_consistency PASSED [ 12%]
+tests/test_integration_cross_layer.py::CrossLayerIntegrationTests::test_subpackage_sha256_manifests_and_exploratory_hygiene_gate PASSED [ 13%]
+tests/test_unit_wp1_verifier.py::WP1VerifierUnitTests::test_all_eleven_mutant_targets_match_uniquely_in_live_lean_sources PASSED [ 14%]
+tests/test_unit_wp1_verifier.py::WP1VerifierUnitTests::test_forbidden_static_regex_catches_stubs_user_axioms_and_opaques PASSED [ 15%]
+tests/test_unit_wp1_verifier.py::WP1VerifierUnitTests::test_parse_axiom_output_flags_unauthorized_axioms_fail_closed PASSED [ 16%]
+tests/test_unit_wp1_verifier.py::WP1VerifierUnitTests::test_parse_axiom_output_multiline_and_axiom_free_theorems PASSED [ 17%]
+tests/test_unit_wp1_verifier.py::WP1VerifierUnitTests::test_strip_lean_comments_handles_nested_blocks_line_comments_and_escaped_strings PASSED [ 18%]
+tests/test_unit_wp1_verifier.py::WP1VerifierUnitTests::test_wind_egg_regex_catches_vacuous_prop_and_true_theorems PASSED [ 19%]
+tests/test_unit_wp1_verifier.py::WP1VerifierUnitTests::test_wp1_receipt_hashes_match_live_lean_files PASSED [ 20%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_dualscale_filter_lora_input_validation_and_dense_svd_equivalence PASSED [ 21%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_dualscale_sigma_schedule_endpoints_and_uv_floor PASSED [ 22%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_e8_lattice_defining_invariants_idempotence_and_padding PASSED [ 23%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_make_lora_ggn_matvec_matches_explicit_dense_jacobian_gram_matrix PASSED [ 24%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_neumaier_dot_and_lanczos_edge_cases PASSED [ 25%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_qlora_vram_monotonic_scaling_and_cap_violation_detection PASSED [ 26%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_random_orthogonal_8d_orthonormality PASSED [ 27%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_rapl_hardware_backend_32bit_wraparound_accounting_and_fail_closed_io PASSED [ 28%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_shapley_axioms_efficiency_symmetry_dummy_and_mc_branch PASSED [ 29%]
+tests/test_unit_wp2_components.py::WP2ComponentUnitTests::test_williams_ab_ba_cancels_linear_thermal_power_drift PASSED [ 30%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_apply_z2_gauge_involution_and_invalid_input_rejection PASSED [ 31%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_cellular_2torus_harmonic_betti_numbers_and_orthogonal_hodge_split PASSED [ 32%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_contractible_planar_patch_has_zero_harmonic_1forms PASSED [ 34%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_dyadic_quantization_exactness_and_non_dyadic_detection PASSED [ 35%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_dyadic_realnvp_interval_encloses_float64_point_forward_pass PASSED [ 36%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_exact_ground_state_ising_matches_unfixed_full_2_pow_n_enumeration PASSED [ 37%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_frustrated_3regular_degree_invariants_and_cycle_validity PASSED [ 38%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_gnn_parameter_parity_and_global_spin_flip_symmetry PASSED [ 39%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_greedy_one_two_flip_reaches_true_1flip_and_edge_2flip_local_minimum PASSED [ 40%]
+tests/test_unit_wp4_components.py::WP4ComponentUnitTests::test_outward_iv_monte_carlo_soundness_and_fail_closed_errors PASSED [ 41%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo01_gaussian_helmholtz_free_energy_gibbs_variational_and_mackay_occam PASSED [ 42%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo02_fokker_planck_ornstein_uhlenbeck_equipartition_and_einstein_covariance PASSED [ 43%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo03_jarzynski_nonequilibrium_work_equality_and_second_law_dissipation PASSED [ 44%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo04_kramers_fokker_planck_escape_and_dualscale_homotopy_barrier_collapse PASSED [ 45%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo05_dualscale_renormalization_group_semigroup_and_parseval_flow PASSED [ 46%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo06_spd_riemannian_kubo_ando_geodesic_convexity_and_self_dual_ubowl PASSED [ 47%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo07_e8_modular_theta_240_roots_voronoi_packing_and_deep_hole PASSED [ 48%]
+experiments/wp2_grokking_occam_probe/test_thermodynamic_physics.py::test_thermo08_landauer_energy_per_bit_ordering_and_thermal_drift_williams_cancellation PASSED [ 49%]
+experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_e8_beats_z8_near_conway_sloane_and_dynamic_ef21_contracts PASSED [ 50%]
+experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_ggn_slq_matches_diagonal_spd_spectrum PASSED [ 51%]
+experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_nc1_dualscale_svd_zero_sigma_is_identity PASSED [ 52%]
+experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_nc2_shapley_monotone_ratchet_excludes_poisoned_peer PASSED [ 53%]
+experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_nc3_energy_meter_fails_closed_without_counters FAILED [ 54%]
+experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_study_receipt_is_bit_identical_and_preserves_unedited_verdicts FAILED [ 55%]
+experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_vram_within_rtx2070_hard_cap PASSED [ 56%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys01_exact_canonical_thermodynamics_fluctuation_dissipation_and_degeneracy PASSED [ 57%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys02_nishimori_line_exact_gauge_disorder_internal_energy_theorem PASSED [ 58%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys03_van_der_waerden_high_temp_eulerian_cycle_expansion_via_ker_b1 PASSED [ 59%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys04_transfer_matrix_trace_matches_exact_frustrated_two_leg_ladder PASSED [ 60%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys05_toulouse_vortex_even_parity_and_cohomological_h1_wilson_loop_domain_wall PASSED [ 61%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys06_parisi_edwards_anderson_overlap_distribution_moments_and_gauge_invariance PASSED [ 62%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys07_metropolis_and_replica_exchange_exact_detailed_balance_and_arrhenius_gap PASSED [ 63%]
+experiments/wp4_frustrated_ising/test_complex_physics.py::test_phys08_lee_yang_unit_circle_theorem_and_antiferromagnetic_frustration_departure PASSED [ 64%]
+experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py::WP4Tests::test_chain_complex_b1_b2_zero_on_torus_and_3regular PASSED [ 65%]
+experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py::WP4Tests::test_h1_z2_gauge_invariance_100_random_transforms PASSED [ 67%]
+experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py::WP4Tests::test_h3_two_sided_certified_brackets_n12_to_n24 PASSED [ 68%]
+experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py::WP4Tests::test_h4_nc3_ten_adversarial_certificates_rejected_fail_closed PASSED [ 69%]
+experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py::WP4Tests::test_nc1_standard_pignn_breaks_z2_gauge_symmetry PASSED [ 70%]
+experiments/wp4_frustrated_ising/test_z2_gauge_invariance.py::WP4Tests::test_wp4_receipt_matches_saved_json_and_passes_verdicts PASSED [ 71%]
+experiments/wp4b_leanflow_bridge/test_leanflow_sdp_sos_bridge.py::test_h1_100_overlapping_spin_glasses_two_sided_brackets_and_sdp_tightening PASSED [ 72%]
+experiments/wp4b_leanflow_bridge/test_leanflow_sdp_sos_bridge.py::test_h2_and_h3_lean4_kernel_sentinel_and_snark_integrality_gap_boundary PASSED [ 73%]
+experiments/wp4b_leanflow_bridge/test_leanflow_sdp_sos_bridge.py::test_nc1_unfrustrated_bipartite_mattis_zero_gap_controls PASSED [ 74%]
+experiments/wp4b_leanflow_bridge/test_leanflow_sdp_sos_bridge.py::test_nc2_nc3_nc4_twelve_adversarial_mutants_and_two_oracle_disagreement PASSED [ 75%]
+experiments/wp5b_thomson_curved_jamming/test_thomson_curved_jamming.py::test_wp5b_thomson_saddle_escape_and_gauss_bonnet_twelve_pentagons PASSED [ 76%]
+experiments/wp5b_thomson_curved_jamming/test_thomson_curved_jamming.py::test_wp5b_delta_lora_fix_ll19_and_deterministic_sha256 PASSED [ 77%]
+experiments/wp6_frontier_physics/test_frontier_physics_study.py::test_h1_and_nc1_jamming_bezier_mode_connectivity_rg_escape_and_noise_null PASSED [ 78%]
+experiments/wp6_frontier_physics/test_frontier_physics_study.py::test_h2_nc2_crooks_bar_and_honest_h2b_fast_quench_retraction PASSED [ 79%]
+experiments/wp6_frontier_physics/test_frontier_physics_study.py::test_h3_h4_and_nc3_dirac_confinement_mattis_null_and_sk24_overlap_gap_boundary PASSED [ 80%]
+experiments/wp6_frontier_physics/test_frontier_physics_study.py::test_nc4_three_fail_closed_physics_invariant_guards PASSED [ 81%]
+experiments/wp6_frontier_physics/test_frontier_physics_study.py::test_deterministic_canonical_receipt_sha256_replay PASSED [ 82%]
+experiments/wp7_lasserre_reflective_sos/test_lasserre_reflective_sos.py::test_wp7_h1_h3_nc1_nc4_campaign_and_deterministic_receipt PASSED [ 83%]
+experiments/wp7_lasserre_reflective_sos/test_lasserre_reflective_sos.py::test_wp7_nc2_nc3_nc4_twelve_adversarial_mutants_and_two_oracle_guard PASSED [ 84%]
+experiments/wp7_lasserre_reflective_sos/test_lasserre_reflective_sos.py::test_wp7_h2_live_lean4_constructive_reflective_kernel FAILED [ 85%]
+experiments/wp8_deborah_c1_flow/test_deborah_c1_flow_study.py::test_wp8_h1_h2_h3_nc1_nc3_nc4_campaign_and_deterministic_receipt PASSED [ 86%]
+experiments/wp8_deborah_c1_flow/test_deborah_c1_flow_study.py::test_wp8_nc2_six_c1checker_and_liouville_mutants_rejected_fail_closed PASSED [ 87%]
+experiments/wp9_hypermetric_l3_sos/test_hypermetric_l3_sos.py::test_pentagonal_5clique_identity_and_k7_dual_witness PASSED [ 88%]
+experiments/wp9_hypermetric_l3_sos/test_hypermetric_l3_sos.py::test_wp9_mutants_and_oracle_disagreement_fail_closed PASSED [ 89%]
+experiments/wp9_hypermetric_l3_sos/test_hypermetric_l3_sos.py::test_wp9_full_preregistered_study_and_determinism FAILED [ 90%]
+experiments/wp10_diloco_jamming_capstone/test_diloco_jamming_capstone.py::test_wp10_ll05_voronoi_and_nc4_fail_closed PASSED [ 91%]
+experiments/wp10_diloco_jamming_capstone/test_diloco_jamming_capstone.py::test_wp10_full_preregistered_capstone_and_determinism PASSED [ 92%]
+experiments/wp11_heptagonal_l4_sos/test_heptagonal_l4_sos.py::test_heptagonal_7clique_identity_and_k9_dual_witness PASSED [ 93%]
+experiments/wp11_heptagonal_l4_sos/test_heptagonal_l4_sos.py::test_wp11_mutants_and_oracle_disagreement_fail_closed PASSED [ 94%]
+experiments/wp11_heptagonal_l4_sos/test_heptagonal_l4_sos.py::test_wp11_full_preregistered_study_and_determinism FAILED [ 95%]
+experiments/wp12_gpu_hodge_scale/test_gpu_hodge_scale.py::test_turnkey_gpu_campaign_plans_and_10_mutant_receipt_gate PASSED [ 96%]
+experiments/wp12_gpu_hodge_scale/test_gpu_hodge_scale.py::test_wp12_large_graph_scaleup_angelini_boundary_and_determinism PASSED [ 97%]
+experiments/wp13_parrinello_rahman_swarm/test_parrinello_rahman_swarm.py::test_wp13_parrinello_rahman_honest_ll18_refutation_and_k8_rebasin PASSED [ 98%]
+experiments/wp13_parrinello_rahman_swarm/test_parrinello_rahman_swarm.py::test_wp13_negative_controls_and_deterministic_sha256_replay PASSED [100%]
+E       AssertionError: 'MEASURED' != 'UNMEASURED'
+E       - MEASURED
+E       + UNMEASURED
+E       ? ++
+E           AssertionError: False is not true
+E       assert (0 == 0 and 0 == 0 and 31.976 <= 25.0)
+E           assert 41.3724 <= 28.0
+E           assert 84.2437 <= 75.0
+FAILED experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_nc3_energy_meter_fails_closed_without_counters
+FAILED experiments/wp2_grokking_occam_probe/test_wp2.py::WP2Tests::test_study_receipt_is_bit_identical_and_preserves_unedited_verdicts
+FAILED experiments/wp7_lasserre_reflective_sos/test_lasserre_reflective_sos.py::test_wp7_h2_live_lean4_constructive_reflective_kernel
+FAILED experiments/wp9_hypermetric_l3_sos/test_hypermetric_l3_sos.py::test_wp9_full_preregistered_study_and_determinism
+FAILED experiments/wp11_heptagonal_l4_sos/test_heptagonal_l4_sos.py::test_wp11_full_preregistered_study_and_determinism
+============= 5 failed, 92 passed, 1 warning in 1173.56s (0:19:33) =============
+=== RC 6 = 1 (1179 s)
+=== DONE

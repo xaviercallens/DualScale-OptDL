@@ -1,0 +1,286 @@
+{
+ "depots": {
+  "FrustratedOptimality": {
+   "dossier": "SocrateAI-Scientific-FrustratedOptimality",
+   "commit": "36dbcc5e0538bb399604369b7e9c93ea51514712"
+  },
+  "FrustratedMatter": {
+   "dossier": "SocrateAI-Scientific-FrustratedMatter",
+   "commit": "5a780d52462ccdab8bd534339129d030659f7eec"
+  },
+  "Ramanujan": {
+   "dossier": "SocrateAI-Scientific-Agora-RamanujanNeuroSymbolic",
+   "commit": "bc80a92efb9678716a0d7b668d7795cd8e1eea94"
+  },
+  "DualScale-OptDL": {
+   "dossier": "DualScale-OptDL",
+   "commit": "a2163342f5064f518b5b0fadc6f7f33d519b10eb"
+  }
+ },
+ "liens": [
+  {
+   "id": "L1",
+   "de": "FrustratedOptimality",
+   "vers": "Ramanujan",
+   "quoi": "paquet Lean lean-m5 (série de Leech, borne de Hecke, zéro certifié), importé comme dépendance",
+   "contient": [
+    [
+     "Ramanujan",
+     "dualscale/lean-niemeier/lakefile.toml",
+     "SocrateAI-Scientific-FrustratedOptimality.git\", subDir = \"lean-m5\""
+    ],
+    [
+     "Ramanujan",
+     "dualscale/lean-niemeier/Niemeier/Frustrated.lean",
+     "import LeechM5.Bridge"
+    ],
+    [
+     "Ramanujan",
+     "dualscale/lean-niemeier/Niemeier/Frustrated.lean",
+     "FrustratedOptimality.Leech.norm_tau_le"
+    ],
+    [
+     "FrustratedOptimality",
+     "lean/FrustratedOptimality/LeechHecke.lean",
+     "norm_tau_le"
+    ]
+   ]
+  },
+  {
+   "id": "L2",
+   "de": "Ramanujan",
+   "vers": "FrustratedOptimality",
+   "quoi": "scripts en arithmétique exacte du round 10, rejoués pour contrôler F32, F41 et F47",
+   "identiques": [
+    [
+     [
+      "Ramanujan",
+      "docs/elenchus/autoresearch/experiments/h115.py"
+     ],
+     [
+      "FrustratedOptimality",
+      "experiments/XCHECK_ramanujan_round10/h115.py"
+     ]
+    ],
+    [
+     [
+      "Ramanujan",
+      "docs/elenchus/autoresearch/experiments/h116.py"
+     ],
+     [
+      "FrustratedOptimality",
+      "experiments/XCHECK_ramanujan_round10/h116.py"
+     ]
+    ],
+    [
+     [
+      "Ramanujan",
+      "docs/elenchus/autoresearch/experiments/h117.py"
+     ],
+     [
+      "FrustratedOptimality",
+      "experiments/XCHECK_ramanujan_round10/h117.py"
+     ]
+    ],
+    [
+     [
+      "Ramanujan",
+      "docs/elenchus/autoresearch/experiments/h123.py"
+     ],
+     [
+      "FrustratedOptimality",
+      "experiments/XCHECK_ramanujan_round10/h123.py"
+     ]
+    ],
+    [
+     [
+      "Ramanujan",
+      "docs/elenchus/autoresearch/experiments/h130.py"
+     ],
+     [
+      "FrustratedOptimality",
+      "experiments/XCHECK_ramanujan_round10/h130.py"
+     ]
+    ],
+    [
+     [
+      "Ramanujan",
+      "docs/elenchus/autoresearch/experiments/round10_lib.py"
+     ],
+     [
+      "FrustratedOptimality",
+      "experiments/XCHECK_ramanujan_round10/round10_lib.py"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "L3",
+   "de": "Ramanujan",
+   "vers": "FrustratedOptimality",
+   "quoi": "énoncé et preuve à la main sur la somme chargée de Z^6 (H101, H102), testés dans F49",
+   "contient": [
+    [
+     "FrustratedOptimality",
+     "experiments/F49_z6_temoin/PROPOSITION.md",
+     "round9.tex`, hypotheses H101 and H102 there"
+    ],
+    [
+     "Ramanujan",
+     "docs/elenchus/autoresearch/paper_principles/round9.tex",
+     "H101"
+    ]
+   ]
+  },
+  {
+   "id": "L4",
+   "de": "Ramanujan",
+   "vers": "FrustratedMatter",
+   "quoi": "énoncé et preuve à la main sur les empilements cubique et hexagonal (H103, H104), testés dans la piste K",
+   "contient": [
+    [
+     "FrustratedMatter",
+     "experiments/K_stacking_extremes/PROPOSITION.md",
+     "round9.tex`, H103 and H104 there"
+    ],
+    [
+     "Ramanujan",
+     "docs/elenchus/autoresearch/paper_principles/round9.tex",
+     "H103"
+    ]
+   ]
+  },
+  {
+   "id": "L5",
+   "de": "FrustratedMatter",
+   "vers": "Ramanujan",
+   "quoi": "résultat de la piste K, cité en retour dans les théorèmes candidats",
+   "contient": [
+    [
+     "Ramanujan",
+     "docs/elenchus/autoresearch/candidate_theorems/CANDIDATES.md",
+     "experiments/K_stacking_extremes"
+    ]
+   ]
+  },
+  {
+   "id": "L6",
+   "de": "FrustratedOptimality",
+   "vers": "FrustratedMatter",
+   "quoi": "théorèmes T1 à T9 sur les réseaux, base de la physique du dépôt, et bibliothèque Rust frustopt",
+   "contient": [
+    [
+     "FrustratedMatter",
+     "FOUNDATIONS.md",
+     "Source: SocrateAI-Scientific-FrustratedOptimality"
+    ],
+    [
+     "FrustratedMatter",
+     "experiments/P1_phase_diagram/p1scan/Cargo.toml",
+     "frustopt = { path ="
+    ],
+    [
+     "FrustratedOptimality",
+     "rust/frustopt/Cargo.toml",
+     "name = \"frustopt\""
+    ]
+   ]
+  },
+  {
+   "id": "L7",
+   "de": "FrustratedMatter",
+   "vers": "DualScale-OptDL",
+   "quoi": "théorèmes sur CHSH pondéré, réécrits sur les rationnels ; mêmes noms, aucun théorème ne relie encore les deux versions",
+   "contient": [
+    [
+     "FrustratedMatter",
+     "experiments/EPR_born_chsh/lean/BornCHSH.lean",
+     "theorem born_weighted_one_third_gap"
+    ],
+    [
+     "DualScale-OptDL",
+     "lean/DualScaleOptDL/FrustratedCycles.lean",
+     "theorem born_weighted_one_third_gap"
+    ],
+    [
+     "FrustratedMatter",
+     "experiments/EPR_born_chsh/lean/BornCHSH.lean",
+     "theorem born_symplectic_floor_raises_threshold"
+    ],
+    [
+     "DualScale-OptDL",
+     "lean/DualScaleOptDL/FrustratedCycles.lean",
+     "theorem born_symplectic_floor_raises_threshold"
+    ],
+    [
+     "FrustratedMatter",
+     "experiments/EPR_born_chsh/lean/BornCHSH.lean",
+     "theorem chsh_classical_bound"
+    ],
+    [
+     "DualScale-OptDL",
+     "lean/DualScaleOptDL/FrustratedCycles.lean",
+     "theorem chsh_classical_bound"
+    ]
+   ]
+  },
+  {
+   "id": "L8",
+   "de": "FrustratedOptimality",
+   "vers": "Ramanujan",
+   "quoi": "zéros des fonctions zêta des réseaux de Niemeier : valeurs certifiées de H1 et du lot NIEMEIER_SUP, renvoi inscrit dans les deux dépôts",
+   "contient": [
+    [
+     "Ramanujan",
+     "dualscale/lean-niemeier/README.md",
+     "experiments/F9_frontier/H1/RESULT.md"
+    ],
+    [
+     "Ramanujan",
+     "dualscale/lean-niemeier/README.md",
+     "experiments/NIEMEIER_SUP/"
+    ],
+    [
+     "FrustratedOptimality",
+     "README.md",
+     "`experiments/F9_frontier/H1/`, `experiments/NIEMEIER_SUP/`"
+    ],
+    [
+     "FrustratedOptimality",
+     "README.md",
+     "lean-niemeier"
+    ]
+   ]
+  },
+  {
+   "id": "L9",
+   "de": "FrustratedOptimality",
+   "vers": "FrustratedMatter",
+   "quoi": "critère des certificats duaux, copié tel quel, et théorème Lean unique qui le relie aux vecteurs de Born sur un cycle",
+   "identiques": [
+    [
+     [
+      "FrustratedOptimality",
+      "experiments/CV1_certificats_duaux/lean/SeriesCriterion.lean"
+     ],
+     [
+      "FrustratedMatter",
+      "experiments/CONV_bridge/lean/SeriesCriterion.lean"
+     ]
+    ]
+   ],
+   "contient": [
+    [
+     "FrustratedMatter",
+     "experiments/CONV_bridge/lean/BornSeriesBridge.lean",
+     "theorem no_born_advantage_iff_certificate"
+    ],
+    [
+     "FrustratedMatter",
+     "experiments/CONV_bridge/lean/BornSeriesBridge.lean",
+     "theorem equal_weights_born_advantage"
+    ]
+   ]
+  }
+ ]
+}

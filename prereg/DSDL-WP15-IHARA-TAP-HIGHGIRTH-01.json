@@ -1,0 +1,54 @@
+{
+  "id": "DSDL-WP15-IHARA-TAP-HIGHGIRTH-01",
+  "title": "WP15 — Z2-Equivariant Ihara-Bass Non-Backtracking & Thouless-Anderson-Palmer (TAP) Onsager Free-Energy PI-GNN on Girth-6 and Girth-8 Frustrated Spin Glasses (Addressing LL-17)",
+  "declared": "2026-12-29T23:04:30Z",
+  "tier": "proposed Tier B/X (awaiting cross-model Claude Code V2 review and T0 sign-off)",
+  "hypotheses": [
+    {
+      "id": "H1-Exact-Z2-Gauge-Equivariance-And-Universal-5Strata-Dominance-Over-WP12",
+      "statement": "At strictly matched parameter count (264 parameters) and matched iteration budget (n_iters = 110) with 0 extra local-search sweeps, SparseIharaTAPPIGNN — combining Z2-equivariant second-order Ihara-Bass non-backtracking propagation v^{(t+1)} = r A_J v^{(t)} - r^2 (D_{J^2} - I) v^{(t-1)} with gauge-invariant Ihara edge cycle frustration f_e^{IB} = (1 - c_e)/2 and Layer-2 Thouless-Anderson-Palmer (TAP) Onsager cavity reaction subtraction -gamma_TAP * m_u * sum_{v~u} J_{uv}^2 (1 - m_v^2) — exhibits <= 1e-12 max discrete-energy drift across 40 random Z2 vertex gauges at N = 512 (vs >= 8.0 mean drift for StandardSparsePIGNN), strictly improves mean Ising energy over WP12 SparseHodgePIGNN across all 5/5 benchmark strata (80 total instances, n = 16 per stratum: EA2D_Torus_256, EA3D_Torus_512, CubicPlaquette_256, Reg8_HighGirth6_512, and exact global BFS girth >= 8 Cubic_Girth8_256), and achieves overall paired win rate >= 0.78 over WP12 SparseHodgePIGNN and >= 0.95 over StandardSparsePIGNN.",
+      "quantitative_target": "max_z2_gauge_drift_n512 <= 1e-12 AND mean_std_z2_drift_n512 >= 8.0 AND strata_improving_over_wp12 == 5/5 AND paired_win_rate_over_wp12 >= 0.78 AND paired_win_rate_over_std >= 0.95"
+    },
+    {
+      "id": "H2-Factorial-2x2-Causal-Ablation-And-HighGirth-LL17-Resolution",
+      "statement": "A pre-registered 2x2 factorial ablation (Weiss+Backtracking [WP12 baseline], Weiss+Ihara, TAP+Backtracking, TAP+Ihara [WP15]) across the two plaquette-free high-girth strata (faces == (), where WP12's cellular 2-face frustration vanishes identically) isolates both physical mechanisms and delineates the degree-dependent OGP boundary: (a) on locally tree-like cubic girth >= 8 spin glasses (Cubic_Girth8_256, exact global BFS girth >= 8, d <= 3, N = 256), both Weiss+Ihara and TAP+Backtracking independently improve mean energy over Weiss+Backtracking by >= 3.0 units each, and combined TAP+Ihara improves over WP12 by >= 6.5 units while surpassing 110-sweep sequential Metropolis SA by >= 2.5 units; (b) on denser d = 8 girth-6 spin glasses (Reg8_HighGirth6_512, N = 512), combined TAP+Ihara exhibits positive super-additive synergy ((E_00 - E_11) > (E_00 - E_10) + (E_00 - E_01)) and improves over WP12 SparseHodgePIGNN by >= 14.0 units (cutting WP12's LL-17 gap to 110-sweep SA by >= 50%), while any remaining sequential-SA advantage on d = 8 is reported verbatim as the synchronous 1-RSB / OGP boundary.",
+      "quantitative_target": "s5_min_global_bfs_girth >= 8 AND s5_ihara_only_gain >= 3.0 AND s5_tap_only_gain >= 3.0 AND s5_tap_ihara_gain_over_wp12 >= 6.5 AND s5_tap_ihara_gain_over_sa >= 2.5 AND s4_tap_ihara_gain_over_wp12 >= 14.0 AND s4_ll17_gap_reduction_frac >= 0.50 AND s4_superadditive_synergy > 0.0"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1-Unfrustrated-Mattis-Girth8-GroundState-And-Cycle-Consistency-Control",
+      "description": "Evaluate SparseIharaTAPPIGNN across 12 unfrustrated Mattis-gauged girth >= 8 cubic spin glasses at N = 256 (J_{uv} = +|J_{uv}| tau_u tau_v with random Z2 vertex gauges tau in {-1, +1}^256 and faces == ()).",
+      "expected_outcome": "Exact global BFS girth >= 8 on 12/12 graphs, Ihara non-backtracking frustration vanishes relative to frustrated controls (mean f_e^{IB} <= 0.12 vs >= 0.30 on frustrated S5), and SparseIharaTAPPIGNN recovers >= 0.96 of the exact Mattis ground-state energy -sum |J_e| with 0.0 Z2 gauge drift."
+    },
+    {
+      "id": "NC2-Backtracking-Echo-Cancellation-Identity-On-Trees",
+      "description": "Test the 2-step Ihara-Bass non-backtracking operator T_2(J) v = A_J (A_J v) - D_{J^2} v from a localized source vertex u_0 on 10 random Z2-gauged trees of N = 64 vertices.",
+      "expected_outcome": "Zero self-return echo at the source vertex (|(T_2(J) e_{u_0})_{u_0}| <= 1e-14 on 10/10 trees, vs >= 2.0 backtracking self-echo for ordinary A_J^2 e_{u_0}) and exact Z2 equivariance <= 1e-14."
+    },
+    {
+      "id": "NC3-Matched-264-Parameter-And-110-Iteration-Budget-Audit",
+      "description": "Verify exact equality of trainable/bank parameter counts (264) and relaxation iterations (110) across StandardSparsePIGNN, SparseHodgePIGNN (WP12), and all 4 factorial arms of SparseIharaTAPPIGNN, and inject 6 adversarial corruptions (parameter count mismatch, iteration overrun 111 > 110, gauge-breaking raw sign(J) Onsager term, negative J^2 degree, girth-6 shortcut chord injected into S5 girth >= 8 validator, and spoofed 0-VRAM GPU claim).",
+      "expected_outcome": "0 clean budget mismatches across all 80 instances and 6/6 adversarial corruptions rejected fail-closed."
+    }
+  ],
+  "setup": {
+    "seed": 20261241,
+    "instances_per_stratum": 16,
+    "total_instances": 80,
+    "n_iters": 110,
+    "d_hidden": 8,
+    "param_count": 264,
+    "input_distribution": "Deterministic NumPy PCG64 streams: Strata S1-S4 draw n = 16 instances each from WP12's generator _build_large_stratum_instance (indices 0..15 EA2D_Torus_256, 20..35 EA3D_Torus_512, 40..55 CubicPlaquette_256, 60..75 Reg8_HighGirth6_512 Sidon girth-6 bipartite d=8 N=512); Stratum S5 (Cubic_Girth8_256, n = 16, N = 256, |E| in [382, 384]) starts from a 256-cycle and adds random chords conditioned on BFS distance > 6 (certified exact global BFS girth >= 8 over all 256 vertices) with couplings J_e ~ Unif({-1.0, -0.75, +0.75, +1.0}) masked by random Z2 vertex gauges tau ~ Unif({-1, +1}^256).",
+    "sample_size_justification": "n = 80 paired instances (16 per stratum across 5 strata): for paired win-rate hypothesis H1 (p2 >= 0.78 vs null p0 = 0.50), required n = 16 * 0.64 * 0.36 / (0.28)^2 = 47 (< 80, > 99.5% power at alpha = 0.01); within each 16-instance high-girth stratum (S4 and S5), observed paired energy gain SD is <= 5.5 units against mean gains >= 6.5 (S5) and >= 14.0 (S4), providing paired t / Wilcoxon signed-rank power > 99% at alpha = 0.01."
+  },
+  "kill_criterion": {
+    "condition": "Retract WP15 immediately if SparseIharaTAPPIGNN exhibits Z2 gauge drift > 1e-12 on any of the 40 N=512 gauge trials, OR fails to improve mean energy over WP12 SparseHodgePIGNN on any of the 5 strata, OR fails to cut WP12's LL-17 high-girth S4 gap to SA by >= 50%, OR if any S5 instance has global BFS girth < 8, OR if any of the 6 fail-closed mutants in NC3 survives.",
+    "action_on_trigger": "Leave prereg/DSDL-WP15-IHARA-TAP-HIGHGIRTH-01.json unedited, record all failed or inverted metrics in LL.md and RESULTS_LOG.md, and publish via AMCP."
+  },
+  "limits": [
+    "Does not claim circumvention of the Overlap Gap Property (OGP) or 1-RSB/full-RSB barriers on high-degree random regular spin glasses: on d = 8 Reg8_HighGirth6_512, synchronous deterministic TAP+Ihara closes >= 50% of WP12's LL-17 gap while sequential Metropolis SA retains a smaller residual symmetry-breaking margin reported verbatim.",
+    "All benchmarks in this pre-registered study execute deterministically on CPU (0 MiB GPU VRAM); physical Tesla T4 / RTX 2070 timings remain governed by WP12's fail-closed --require-gpu harness (AgoraSwarmHermes#79).",
+    "Epistemic status remains proposed Tier B/X awaiting independent cross-model Claude Code V2 verification and human T0 decision."
+  ]
+}

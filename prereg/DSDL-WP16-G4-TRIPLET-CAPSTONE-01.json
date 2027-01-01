@@ -1,0 +1,55 @@
+{
+  "id": "DSDL-WP16-G4-TRIPLET-CAPSTONE-01",
+  "title": "WP16 (Porte G4 Capstone) — 4-Arm Grid-Matched DiLoCo-Delta-LoRA Ablation, Z2 wr S_N Wreath-Equivariant Hodge-Ihara-TAP PI-GNN (Closing LL-21), Stereographic S1 Lean 4.26.0 Kernel, and Instance-Bound Certified Triplet",
+  "declared": "2026-12-30T14:22:00Z",
+  "tier": "proposed Tier A-arith/B/X (awaiting cross-model Claude Code V2 review)",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "Roadmap S4.1 Complete 4-Arm Matched DiLoCo-Delta-LoRA Ablation with Grid-Tuned Baseline & 3-Rotation O(8) Control: Across 16 paired 6-worker federated rank-8 LoRA multi-round synchronization trials (R = 12 outer rounds, d = 16, r = 8, independent random improper orthogonal gauges Q_k in O(8), UV worker noise, and 1 poisoned worker on 8/16 trials) where Arm-0 (Standard DiLoCo-LoRA, sigma = 0) receives its own 3x3 grid-tuned outer step-size and weight-decay, Arm-1 (Re-Basin + dynamic-RMS E8-EF21 averaged/checked across 3 shared Haar-O(8) basis rotations, sigma = 0) beats Arm-0 on >= 7/8 clean trials with <= 0.05 relative rotation spread, Arm-2 (Delta-LoRA sigma(t) + dynamic E8-EF21 + Re-Basin) beats Arm-1 on >= 7/8 clean trials with GGN-SLQ curvature ratio <= 0.85, and Arm-3 (Delta-LoRA + dynamic E8-EF21 + Re-Basin + GGN-SLQ Occam + Shapley-energy) wins >= 14/16 overall paired trials vs grid-tuned Arm-0 (exact sign-test p <= 0.0021) and assigns 0.0 weight to the poisoned worker on 8/8 attacked trials at matched 72 worker-round evaluations."
+    },
+    {
+      "id": "H2",
+      "claim": "Constructive Pinned Lean 4.26.0 Wreath & Stereographic S1 Kernel + WreathEquivariantHodgePIGNN Closing Vertex-Permutation Drift (LL-21): Pinned +leanprover/lean4:v4.26.0 compiles 8/8 constructive 0-Classical.choice theorems (quartic Z2-wreath phase-lock identity (s*u)^3*(s*v) = u^3*v for s^2 = 1, finite-sum wreath covariance, stereographic S1 identity (1 - t^2)^2 + (2*t)^2 = (1 + t^2)^2, strict planar-rotor advantage over Ising signs at w4 = 1/4 < 1/3, and exact threshold balance at w4 = 1/3) and kills 10/10 counterfactual Lean mutants. Across 40 random joint wreath transformations (pi, rho, s) in S_N x S_|E| x {-1, +1}^N on frustrated spin-glass complexes (N in {24, 36}), legacy anchor-seeded HodgePIGNN exhibits <= 1e-12 pure-(Z2 x S_|E|) drift but > 0.5 S_N vertex-relabelling drift (LL-21), whereas WreathEquivariantHodgePIGNN (spectral eigenspace seeding phase-locked by sum_i u_1(i)^3 u_k(i) + Ihara-Bass + TAP Onsager at matched 264 parameters and 110 steps) achieves <= 1e-12 maximum energy drift across all 40/40 full wreath transformations while achieving mean discrete energy <= legacy HodgePIGNN + 0.25."
+    },
+    {
+      "id": "H3",
+      "claim": "Porte G4 End-to-End Instance-Bound Certified Triplet (x_cand, F_var_upper, E_dual_lower): Across 24 frustrated Ising spin-glass instances (N in {12, 16, 20, 24}: triangular ladders, frustrated tori, odd-clique paste graphs, and cubic spin glasses), the unified 4-layer G4 pipeline emits 24/24 valid certified triplets satisfying E_dual <= E_gs_exact <= E(x_cand) <= F_var_upper, compiles 6/6 representative instance-bound hypermetric SOS theorems in pinned +leanprover/lean4:v4.26.0 with 0 Classical.choice (explicitly binding the target graph's scaled edge-coupling list inside the theorem statement), and rejects 12/12 adversarial triplet mutants fail-closed (status == UNVERIFIED, penalty_energy == 1000000.0), including cross-instance valid-certificate swap, same-name weakened Lean theorem, compensated SOS weight shift, and inverted OutwardIv bound."
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC1",
+      "description": "Unfrustrated Mattis Zero-Gap Triplet & Homogeneous Noiseless 4-Arm Identity Control: Evaluate WreathEquivariantHodgePIGNN and the G4 certified triplet on 8 unfrustrated Mattis spin glasses (N = 16) under random Z2 wr S_16 transformations, and run all 4 DiLoCo arms on noiseless aligned workers.",
+      "expected_outcome": "8/8 Mattis instances reach exact ground-state energy E(x_cand) == E_gs_exact == E_dual (zero duality gap <= 1e-12) with 0.0 wreath drift, and noiseless aligned Arm-0/Arm-2/Arm-3 recover target low-rank product to <= 1e-6 MSE."
+    },
+    {
+      "id": "NC2",
+      "description": "Legacy Anchor-0 Vertex-Relabelling Diagnostic Control (LL-21): Test legacy WP4 HodgePIGNN separately under 20 pure (Z2 x S_|E|) transformations (fixed vertex labels, random edge order and Z2 gauge) vs 20 full S_N vertex permutations.",
+      "expected_outcome": "Confirm pure (Z2 x S_|E|) drift is <= 1e-12 while S_N vertex permutation induces drift >= 0.50 on frustrated 2D tori, isolating vertex-index anchor seeding as the exact mechanism closed by WreathEquivariantHodgePIGNN."
+    },
+    {
+      "id": "NC3",
+      "description": "12-Mutant Instance-Bound Triplet & SOS Adversarial Suite (covering V2C Pass-2 Consignes E & F): Inject 12 tampered triplets including (1) valid Lean SOS certificate swapped from a different N-vertex graph, (2) Lean source proving a weaker bound under the expected theorem name, (3) compensated SOS square weight perturbation (+2/-2 keeping total weight sum constant), (4) near-cancelling high-degree monomial perturbation, (5) Classical.choice token injection, (6) sorry/axiom injection, (7) truncated edge list, (8) oracle disagreement, (9-12) non-dyadic RealNVP weight, inverted OutwardIv, inflated E_dual, and SHA-256 tamper.",
+      "expected_outcome": "12/12 tampered triplets are rejected fail-closed with status == UNVERIFIED and penalty_energy == 1000000.0."
+    },
+    {
+      "id": "NC4",
+      "description": "Strict 4-Arm Compute-Budget Parity & Pinned Lean 4.26.0 Offline/Online Distinction: Verify every DiLoCo arm consumes exactly 72 worker-round evaluations per trial and verify offline run_lean_kernel=False sets lean_kernel_executed=False with distinct status_tag.",
+      "expected_outcome": "0 budget mismatches across 64 arm-trials, tampered budget count 73 != 72 rejected fail-closed, and offline vs online receipts explicitly distinguish lean_kernel_executed."
+    }
+  ],
+  "setup": {
+    "seed": 20261242,
+    "input_distribution": "H1: 16 paired 6-worker rank-8 (16x8, 8x16) federated trials over R = 12 outer rounds with Haar-O(8) worker gauges, heavy-tailed UV rank-tail noise, and 1 Byzantine sign-flipped worker on trials 8..15; H2: 40 random (pi, rho, s) wreath transforms on 6x6 frustrated EA tori (N=36) and 24-vertex cubic plaquette complexes; H3: 24 frustrated Ising graphs across N in {12, 16, 20, 24} (6 per size: triangular ladder, frustrated torus/grid, K5-paste, cubic spin glass) with exact 2^N ground-state enumeration.",
+    "sample_size_justification": "n = 16 paired 4-arm trials provides 99.6% exact binomial sign-test power at alpha = 0.005 when true win probability >= 0.90 (14/16 threshold p = 0.00209); 40 random wreath group elements in Z2^N wr S_N x S_|E| reduce accidental symmetry-collision probability below 10^-20; 24 exact-enumerated Ising instances across 4 sizes + 12 deterministic adversarial triplet mutants + 10 Lean kernel mutants give deterministic fail-closed coverage."
+  },
+  "kill_criterion": {
+    "condition": "Kill WP16 Gate G4 claim if Arm-3 fails to beat grid-tuned Arm-0 on >= 14/16 paired trials at equal 72-eval budget, OR if WreathEquivariantHodgePIGNN exhibits > 1e-11 drift on any of the 40 full Z2 wr S_N x S_|E| transforms, OR if any of the 8 Lean 4.26.0 theorems uses Classical.choice / sorryAx, OR if any of the 24 G4 triplets violates E_dual <= E_gs <= E_cand <= F_var_upper, OR if any of the 12 adversarial triplet mutants or 10 Lean mutants survives."
+  },
+  "limits": [
+    "CPU-only deterministic execution (0 MiB GPU VRAM); multi-node network latency and physical NVML/RAPL Joule savings on 1.5B QLoRA remain subject to daytime Tesla T4 / RTX 2070 hardware execution (AgoraSwarmHermes#79).",
+    "WreathEquivariantHodgePIGNN relies on non-degenerate top eigenvalues of the Hodge-decorated signed connection operator; exact eigenvalue multiplicities on maximally symmetric graphs without frustration break down to subspace invariance unless broken by degree/Hodge invariants (explicitly tested on transitive graphs).",
+    "Exact 2^N ground-state reference in H3 is restricted to N <= 24; for larger N, the certified triplet bounds the unknown E_gs via [E_dual, F_var_upper] subject to Laurent-Poljak hypermetric gap barriers (LL-16) and high-girth OGP barriers (LL-17)."
+  ]
+}
