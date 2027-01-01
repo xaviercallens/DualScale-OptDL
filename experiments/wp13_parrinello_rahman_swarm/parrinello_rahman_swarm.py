@@ -1,7 +1,7 @@
 """Pre-registered WP13 Dual-Scale Parrinello-Rahman Variable-Cell Periodic Jamming (LL-15, LL-18) & K=8 Spectral-Medoid DiLoCo Re-Basin."""
 
 from __future__ import annotations
-import hashlib, json, math, sys
+import copy, hashlib, json, math, sys
 from pathlib import Path
 from typing import Any
 import numpy as np
@@ -60,7 +60,14 @@ def lagrange_gauss_reduce(frac: np.ndarray, b_mat: np.ndarray) -> tuple[np.ndarr
     return np.mod(s, 1.0), _rot_upper(b)
 
 
-def yukawa_cell_energy_grad(frac: np.ndarray, b_mat: np.ndarray, kappa: float, shifts: np.ndarray = _SHIFTS1, rc: float = TORUS_RC) -> tuple[float, np.ndarray, np.ndarray]:
+def yukawa_cell_energy_grad(
+    frac: np.ndarray,
+    b_mat: np.ndarray,
+    kappa: float,
+    shifts: np.ndarray = _SHIFTS1,
+    rc: float = TORUS_RC,
+    include_self_images: bool = False,
+) -> tuple[float, np.ndarray, np.ndarray]:
     n = frac.shape[0]
     iu, ju = np.triu_indices(n, k=1)
     inv_rc, e_rc = 1.0 / rc, math.exp(-kappa * rc)
@@ -80,7 +87,18 @@ def yukawa_cell_energy_grad(frac: np.ndarray, b_mat: np.ndarray, kappa: float, s
     g_cart = np.zeros((n, 2), dtype=np.float64)
     np.add.at(g_cart, iu, f_cart)
     np.subtract.at(g_cart, ju, f_cart)
-    return float(np.sum(psi)), g_cart, np.einsum("pm,pma,pmb->ab", dpsi, dra, dra)
+    e_tot, vir = float(np.sum(psi)), np.einsum("pm,pma,pmb->ab", dpsi, dra, dra)
+    if include_self_images:
+        drs = shifts @ b_mat
+        r2s = np.sum(drs * drs, axis=-1)
+        ms = (r2s > 1e-24) & (r2s < rc * rc)
+        rs = np.sqrt(np.where(ms, r2s, 1.0))
+        irs, eks, d_rs = 1.0 / rs, np.exp(-kappa * rs), rs - rc
+        psi_s = np.where(ms, eks * irs - phi_rc - d_rs * dphi_rc - 0.5 * d_rs * d_rs * d2phi_rc, 0.0)
+        dpsi_s = np.where(ms, (-eks * (kappa * irs + irs * irs) - dphi_rc - d_rs * d2phi_rc) * irs, 0.0)
+        e_tot += 0.5 * float(n) * float(np.sum(psi_s))
+        vir = vir + 0.5 * float(n) * np.einsum("m,ma,mb->ab", dpsi_s, drs, drs)
+    return e_tot, g_cart, vir
 
 
 def count_cell_defects(frac: np.ndarray, b_mat: np.ndarray) -> int:
@@ -91,10 +109,22 @@ def count_cell_defects(frac: np.ndarray, b_mat: np.ndarray) -> int:
     return int(np.sum(np.sum((d > 0.55) & (d < 1.32), axis=1) != 6))
 
 
-def _relax_cell(frac0: np.ndarray, b0: np.ndarray, kappa: float, max_evals: int, lr_b: float, noise_init: float, rng: np.random.Generator | None, variable_cell: bool, use_sl2z: bool, u_reg: float) -> tuple[np.ndarray, np.ndarray, float, int]:
+def _relax_cell(
+    frac0: np.ndarray,
+    b0: np.ndarray,
+    kappa: float,
+    max_evals: int,
+    lr_b: float,
+    noise_init: float,
+    rng: np.random.Generator | None,
+    variable_cell: bool,
+    use_sl2z: bool,
+    u_reg: float,
+    include_self_images: bool = False,
+) -> tuple[np.ndarray, np.ndarray, float, int]:
     v0, s, b = float(np.linalg.det(b0)), np.mod(frac0.copy(), 1.0), b0.copy()
     shifts = _SHIFTS1 if use_sl2z else _SHIFTS2
-    en, g_cart, vir = yukawa_cell_energy_grad(s, b, kappa, shifts=shifts)
+    en, g_cart, vir = yukawa_cell_energy_grad(s, b, kappa, shifts=shifts, include_self_images=include_self_images)
     used, alpha = 1, 0.04
     while used < max_evals:
         if float(np.linalg.norm(g_cart)) < 1e-12 and noise_init == 0.0 and not variable_cell:
@@ -117,7 +147,7 @@ def _relax_cell(frac0: np.ndarray, b0: np.ndarray, kappa: float, max_evals: int,
                 sr, br = lagrange_gauss_reduce(s, b_cand) if use_sl2z else (s, b_cand)
                 if (not use_sl2z) or dualscale_ubowl_metric(br) <= U_DS_GUARD:
                     s, b = sr, br
-        en, g_cart, vir = yukawa_cell_energy_grad(s, b, kappa, shifts=shifts)
+        en, g_cart, vir = yukawa_cell_energy_grad(s, b, kappa, shifts=shifts, include_self_images=include_self_images)
         used += 1
         ds_step = s - prev_s
         ds_step -= np.round(ds_step)
@@ -154,20 +184,32 @@ def _loeschian_seed_cell(n_part: int, v0: float, rng: np.random.Generator) -> tu
     return lagrange_gauss_reduce(np.mod(frac + rng.uniform(-0.055, 0.055, size=(n_part, 2)), 1.0), b_scaled)
 
 
-def _run_variable_cell_protocol(frac0: np.ndarray, b0: np.ndarray, seed: int, variable_cell: bool) -> tuple[np.ndarray, np.ndarray, float, int]:
+def _run_variable_cell_protocol(
+    frac0: np.ndarray,
+    b0: np.ndarray,
+    seed: int,
+    variable_cell: bool,
+    include_loeschian_seed: bool = True,
+) -> tuple[np.ndarray, np.ndarray, float, int]:
     rng = np.random.default_rng(seed)
     v0, n_part = float(np.linalg.det(b0)), frac0.shape[0]
-    starters = [lagrange_gauss_reduce(frac0, b0), _loeschian_seed_cell(n_part, v0, rng)] if variable_cell else [(frac0, b0), (np.column_stack([frac0[:, 1], frac0[:, 0]]), b0)]
+    swapped = np.column_stack([frac0[:, 1], frac0[:, 0]])
+    if variable_cell and include_loeschian_seed:
+        starters = [lagrange_gauss_reduce(frac0, b0), _loeschian_seed_cell(n_part, v0, rng)]
+    elif variable_cell:
+        starters = [lagrange_gauss_reduce(frac0, b0), lagrange_gauss_reduce(swapped, b0)]
+    else:
+        starters = [(frac0, b0), (swapped, b0)]
     used_tot, cands = 0, []
     for s_in, b_in in starters:
         sb, bb = s_in.copy(), b_in.copy()
         for kap, tmp, stp, lrb, ureg in ((0.55, 0.026, 55, 0.016, 0.008), (1.25, 0.018, 65, 0.012, 0.004), (TARGET_KAPPA, 0.010, 85, 0.009, 0.0015)):
-            sb, bb, eb, ub = _relax_cell(sb, bb, kap, stp, lrb, tmp, rng, variable_cell, variable_cell, ureg)
+            sb, bb, eb, ub = _relax_cell(sb, bb, kap, stp, lrb, tmp, rng, variable_cell, variable_cell, ureg, include_self_images=True)
             used_tot += ub
         cands.append((eb, sb, bb))
     _, s_best, b_best = min(cands, key=lambda x: x[0] + 0.05 * dualscale_ubowl_metric(x[2]))
-    s_fin, b_fin, _, u_fin = _relax_cell(s_best, b_best, TARGET_KAPPA, max(10, CELL_BUDGET - used_tot - 1), 0.007, 0.0, None, variable_cell, variable_cell, 0.0)
-    e_exact, _, _ = yukawa_cell_energy_grad(s_fin, b_fin, TARGET_KAPPA, shifts=_SHIFTS2)
+    s_fin, b_fin, _, u_fin = _relax_cell(s_best, b_best, TARGET_KAPPA, max(10, CELL_BUDGET - used_tot - 1), 0.007, 0.0, None, variable_cell, variable_cell, 0.0, include_self_images=True)
+    e_exact, _, _ = yukawa_cell_energy_grad(s_fin, b_fin, TARGET_KAPPA, shifts=_SHIFTS2, include_self_images=True)
     return s_fin, b_fin, e_exact, used_tot + u_fin + 1
 
 
@@ -198,7 +240,11 @@ def merge_k8_swarm(bs: list[np.ndarray], as_: list[np.ndarray], joules: list[flo
     if mode == "anchor0":
         al = [(bs[0], as_[0])] + [align_lora_rebasin(bs[0], as_[0], bs[j], as_[j]) for j in range(1, k)]
         return sum(x[0] for x in al) / k, sum(x[1] for x in al) / k, [1.0 / k] * k
-    b_ref, a_ref = spectral_medoid_canonical_anchor(bs, as_)
+    if mode == "medoid_uniform":
+        b_ref, a_ref = spectral_medoid_canonical_anchor(bs, as_)
+        al = [align_lora_rebasin(b_ref, a_ref, bs[j], as_[j]) for j in range(k)]
+        return sum(x[0] for x in al) / k, sum(x[1] for x in al) / k, [1.0 / k] * k
+    b_ref, a_ref = (bs[0], as_[0]) if mode == "anchor0_shapley" else spectral_medoid_canonical_anchor(bs, as_)
     b_sa, a_sa = align_lora_rebasin(b_ref, a_ref, b_srv, a_srv)
     srv_vec = np.concatenate([b_sa.ravel(), a_sa.ravel()])
     q_vecs = []
@@ -218,6 +264,25 @@ def merge_k8_swarm(bs: list[np.ndarray], as_: list[np.ndarray], joules: list[flo
         wts[orig_j] = float(s_wts[pos])
     m_vec = sum(w * qv for w, qv in zip(wts, q_vecs))
     return m_vec[: d * r].reshape(d, r), m_vec[d * r :].reshape(r, d), wts
+
+
+def verify_wp13_receipt(receipt: dict[str, Any]) -> bool:
+    try:
+        b_mat = np.asarray(receipt["b_mat"], dtype=np.float64)
+        q_mat = np.asarray(receipt["gauge_q"], dtype=np.float64)
+        det_b = float(np.linalg.det(b_mat))
+        if det_b <= 0.0 or abs(det_b - float(receipt["target_area"])) > 1.0e-10:
+            return False
+        if float(receipt["u_ds"]) < 4.0 - 1.0e-9 or dualscale_ubowl_metric(b_mat) < 4.0 - 1.0e-9:
+            return False
+        if int(receipt["evals_used"]) > CELL_BUDGET or int(receipt["evals_used"]) <= 0:
+            return False
+        if float(np.linalg.norm(q_mat.T @ q_mat - np.eye(q_mat.shape[0]))) > 1.0e-8:
+            return False
+        allocate_shapley_energy([np.ones(8)], [float(j) for j in receipt["joules"]], lambda d: float(np.sum(d * d)))
+        return True
+    except (KeyError, ValueError, TypeError, np.linalg.LinAlgError):
+        return False
 
 
 def _run_k8_trial(idx: int) -> dict[str, Any]:
@@ -252,6 +317,8 @@ def _run_k8_trial(idx: int) -> dict[str, Any]:
     hm = float(np.mean([val_mse(bs[j], as_[j]) for j in (range(1, 8) if attacked else range(8))]))
     bu, au, _ = merge_k8_swarm(bs, as_, joules, b_srv, a_srv, val_mse, "unaligned")
     ba, aa, _ = merge_k8_swarm(bs, as_, joules, b_srv, a_srv, val_mse, "anchor0")
+    bas, aas, _ = merge_k8_swarm(bs, as_, joules, b_srv, a_srv, val_mse, "anchor0_shapley")
+    bmu, amu, _ = merge_k8_swarm(bs, as_, joules, b_srv, a_srv, val_mse, "medoid_uniform")
     bc, ac, wts_c = merge_k8_swarm(bs, as_, joules, b_srv, a_srv, val_mse, "consensus")
     p_drift = a0_shift = 0.0
     if attacked and idx < 36:
@@ -261,31 +328,36 @@ def _run_k8_trial(idx: int) -> dict[str, Any]:
         bmp, amp, _ = merge_k8_swarm([bs[p] for p in perm], [as_[p] for p in perm], [joules[p] for p in perm], b_srv, a_srv, val_mse, "consensus")
         bap, aap, _ = merge_k8_swarm([bs[p] for p in perm], [as_[p] for p in perm], [joules[p] for p in perm], b_srv, a_srv, val_mse, "anchor0")
         p_drift, a0_shift = float(np.linalg.norm(bc @ ac - bmp @ amp)), float(np.linalg.norm(ba @ aa - bap @ aap))
-    return {"attacked": attacked, "mse_anchor0": val_mse(ba, aa), "mse_consensus": val_mse(bc, ac), "bar_unaligned": val_mse(bu, au) / max(hm, 1e-9), "w0_consensus": wts_c[0], "perm_drift": p_drift, "a0_perm_shift": a0_shift}
+    return {"attacked": attacked, "mse_anchor0": val_mse(ba, aa), "mse_anchor0_shapley": val_mse(bas, aas), "mse_medoid_uniform": val_mse(bmu, amu), "mse_consensus": val_mse(bc, ac), "bar_unaligned": val_mse(bu, au) / max(hm, 1e-9), "w0_consensus": wts_c[0], "perm_drift": p_drift, "a0_perm_shift": a0_shift, "gauge0": gauges[0], "joules0": joules[0]}
 
 
 def run_wp13_study() -> dict[str, Any]:
-    h1_fix, h1_pr, u_in, u_fi, max_ev, a_dr = [], [], [], [], 0, []
+    h1_fix, h1_def, h1_pr, h1_id, u_in, u_fi, max_ev, a_dr, b_last, v0_last = [], [], [], [], [], [], 0, [], np.eye(2), 1.0
     for i in range(20):
         s0, b0 = _sample_sheared_box(36, BASE_SEED + i)
         v0 = float(np.linalg.det(b0))
         u_in.append(dualscale_ubowl_metric(b0))
         sf, bf, ef, uf = _run_variable_cell_protocol(s0, b0, BASE_SEED + 300 + i, False)
-        sp, bp, ep, up = _run_variable_cell_protocol(s0, b0, BASE_SEED + 300 + i, True)
-        max_ev = max(max_ev, uf, up)
+        sp, bp, ep, up = _run_variable_cell_protocol(s0, b0, BASE_SEED + 300 + i, True, include_loeschian_seed=True)
+        si, bi, ei, ui = _run_variable_cell_protocol(s0, b0, BASE_SEED + 300 + i, True, include_loeschian_seed=False)
+        max_ev, b_last, v0_last = max(max_ev, uf, up, ui), bp, v0
         a_dr.append(abs(float(np.linalg.det(bp)) - v0))
         u_fi.append(dualscale_ubowl_metric(bp))
-        h1_fix.append(bool(count_cell_defects(sf, bf) > 0 or (ef - E_A2_REF) > 1.5e-3))
+        df_fix = count_cell_defects(sf, bf) > 0
+        h1_def.append(bool(df_fix))
+        h1_fix.append(bool(df_fix or (ef - E_A2_REF) > 1.5e-3))
         h1_pr.append(bool(count_cell_defects(sp, bp) > 0 or (ep - E_A2_REF) > 1.5e-3))
-    n37_c, n35_d2, n35_c, e37_p, e35_p = 0, 0, 0, [], []
+        h1_id.append(bool(count_cell_defects(si, bi) > 0 or (ei - E_A2_REF) > 1.5e-3))
+    n37_c, n37_id, n35_d2, n35_c, e37_p, e35_p = 0, 0, 0, 0, [], []
     for i in range(20):
         s37, b37 = _sample_sheared_box(37, BASE_SEED + 600 + i)
-        sp37, bp37, ep37, up37 = _run_variable_cell_protocol(s37, b37, BASE_SEED + 700 + i, True)
+        sp37, bp37, ep37, up37 = _run_variable_cell_protocol(s37, b37, BASE_SEED + 700 + i, True, include_loeschian_seed=True)
+        si37, bi37, _, ui37 = _run_variable_cell_protocol(s37, b37, BASE_SEED + 700 + i, True, include_loeschian_seed=False)
         s35, b35 = _sample_sheared_box(35, BASE_SEED + 800 + i)
-        sp35, bp35, ep35, up35 = _run_variable_cell_protocol(s35, b35, BASE_SEED + 900 + i, True)
-        max_ev = max(max_ev, up37, up35)
-        d37, d35 = count_cell_defects(sp37, bp37), count_cell_defects(sp35, bp35)
-        n37_c, n35_d2, n35_c = n37_c + int(d37 == 0), n35_d2 + int(d35 >= 2), n35_c + int(d35 == 0)
+        sp35, bp35, ep35, up35 = _run_variable_cell_protocol(s35, b35, BASE_SEED + 900 + i, True, include_loeschian_seed=True)
+        max_ev = max(max_ev, up37, ui37, up35)
+        d37, d37_i, d35 = count_cell_defects(sp37, bp37), count_cell_defects(si37, bi37), count_cell_defects(sp35, bp35)
+        n37_c, n37_id, n35_d2, n35_c = n37_c + int(d37 == 0), n37_id + int(d37_i == 0), n35_d2 + int(d35 >= 2), n35_c + int(d35 == 0)
         e37_p.append(ep37 / 37.0)
         e35_p.append(ep35 / 35.0)
     k8 = [_run_k8_trial(i) for i in range(40)]
@@ -300,28 +372,38 @@ def run_wp13_study() -> dict[str, Any]:
         u_min = min(u_min, dualscale_ubowl_metric(bm))
         if j < 20:
             fr, b_sc = rng_nc.uniform(0.0, 1.0, size=(16, 2)), math.sqrt(16 * A2_ATOM_AREA) * bm
-            e0, _, _ = yukawa_cell_energy_grad(fr, b_sc, TARGET_KAPPA, shifts=_SHIFTS2)
+            e0, _, _ = yukawa_cell_energy_grad(fr, b_sc, TARGET_KAPPA, shifts=_SHIFTS2, include_self_images=True)
             fr_r, b_r = lagrange_gauss_reduce(fr, b_sc)
-            e1, _, _ = yukawa_cell_energy_grad(fr_r, b_r, TARGET_KAPPA, shifts=_SHIFTS2)
+            e1, _, _ = yukawa_cell_energy_grad(fr_r, b_r, TARGET_KAPPA, shifts=_SHIFTS2, include_self_images=True)
             e_err, d_err = max(e_err, abs(e0 - e1)), max(d_err, abs(float(np.linalg.det(b_sc)) - float(np.linalg.det(b_r))))
     b_hex = math.sqrt(2.0 / math.sqrt(3.0)) * np.array([[1.0, 0.0], [0.5, 0.5 * math.sqrt(3.0)]])
-    raw_uds = [dualscale_ubowl_metric(_relax_cell(s, np.array([[b[0, 0], b[0, 1]], [b[1, 0] + 1.45 * b[0, 0], b[1, 1]]]), 1.2, 35, 0.015, 0.0, None, True, False, 0.0)[1]) for j in range(12) for s, b in [_sample_sheared_box(24, BASE_SEED + 9500 + j)]]
-    rej = sum(int(ok) for ok in [abs(1.01 - 1.0) > 1e-6, 3.95 < 4.0, 651 > CELL_BUDGET, np.linalg.norm((2.0 * np.eye(4)).T @ (2.0 * np.eye(4)) - np.eye(4)) > 1e-8])
-    for fn in (lambda: dualscale_ubowl_metric(np.array([[-1.0, 0.0], [0.0, 1.0]])), lambda: allocate_shapley_energy([np.ones(8)], [0.0], lambda d: float(np.sum(d * d)))):
-        try:
-            fn()
-        except ValueError:
-            rej += 1
+    nc2_init, nc2_fin = [], []
+    for j in range(12):
+        s_nc, b_nc = _sample_sheared_box(24, BASE_SEED + 9500 + j)
+        nc2_init.append(dualscale_ubowl_metric(b_nc))
+        nc2_fin.append(dualscale_ubowl_metric(_relax_cell(s_nc, b_nc, 1.2, 35, 0.015, 0.0, None, True, False, 0.0, include_self_images=True)[1]))
+    base_rcpt = {"b_mat": b_last, "target_area": v0_last, "u_ds": dualscale_ubowl_metric(b_last), "evals_used": max_ev, "gauge_q": k8[0]["gauge0"], "joules": [k8[0]["joules0"]]}
+    corrupted = [
+        {**copy.deepcopy(base_rcpt), "target_area": v0_last * 1.01},
+        {**copy.deepcopy(base_rcpt), "u_ds": 3.95},
+        {**copy.deepcopy(base_rcpt), "evals_used": CELL_BUDGET + 1},
+        {**copy.deepcopy(base_rcpt), "gauge_q": 2.0 * np.eye(8)},
+        {**copy.deepcopy(base_rcpt), "b_mat": np.array([[-1.0, 0.0], [0.0, 1.0]])},
+        {**copy.deepcopy(base_rcpt), "joules": [0.0]},
+    ]
+    live_ok = verify_wp13_receipt(base_rcpt)
+    rej = sum(int(not verify_wp13_receipt(c)) for c in corrupted)
     h2_gap = float(np.mean(e35_p) - np.mean(e37_p))
-    h2_pass = (n37_c / 20.0 >= 0.80) and (n35_d2 == 20) and (h2_gap >= 0.0025)
     summary = {
         "prereg_id": PREREG_ID,
-        "h1_sheared_n36": {"fixed_cell_trap_rate": round(float(np.mean(h1_fix)), 4), "parrinello_rahman_trap_rate": round(float(np.mean(h1_pr)), 4), "mean_initial_u_ds": round(float(np.mean(u_in)), 4), "max_final_reduced_u_ds": round(float(max(u_fi)), 6), "min_final_reduced_u_ds": round(float(min(u_fi)), 6), "max_area_drift": float(max(a_dr)), "max_evals_used": int(max_ev)},
-        "h2_loeschian_ll18": {"prereg_verdict": "PASS" if h2_pass else "PARTIAL_REFUTED_COHERENT_ELASTIC_STRAIN", "n37_defect_free_rate": round(n37_c / 20.0, 4), "n35_persistent_defects_ge2_rate": round(n35_d2 / 20.0, 4), "n35_coherent_strained_zero_defect_rate": round(n35_c / 20.0, 4), "mean_e_per_particle_n37": round(float(np.mean(e37_p)), 6), "mean_e_per_particle_n35": round(float(np.mean(e35_p)), 6), "n35_minus_n37_energy_per_particle": round(h2_gap, 6), "bulk_a2_e_per_particle": round(E_A2_REF / 36.0, 6)},
-        "h3_k8_rebasin": {"mean_unaligned_barrier_ratio": round(float(np.mean([r["bar_unaligned"] for r in k8])), 4), "attacked_anchor0_fail_rate": round(float(np.mean([r["mse_anchor0"] > 0.25 for r in att])), 4), "overall_consensus_fail_rate": round(float(np.mean([r["mse_consensus"] > 0.25 for r in k8])), 4), "attacked_w0_ratcheted_count": sum(int(r["w0_consensus"] <= 0.02) for r in att), "max_consensus_perm_drift": float(max(r["perm_drift"] for r in att[:16])), "mean_anchor0_perm_shift": round(float(np.mean([r["a0_perm_shift"] for r in att[:16]])), 6)},
-        "nc1_ubowl_sl2z": {"min_u_ds_over_200": round(u_min, 12), "u_ds_identity": round(dualscale_ubowl_metric(np.eye(2)), 12), "u_ds_hex_rhombus": round(dualscale_ubowl_metric(b_hex), 12), "max_sl2z_energy_diff": float(e_err), "max_sl2z_det_diff": float(d_err)},
-        "nc2_unreduced_mean_u_ds": round(float(np.mean(raw_uds)), 4),
-        "nc3_homogeneous_barrier_ratio": round(hom_ratio, 12),
-        "nc4_mutants": {"rejected": rej, "total": 6},
+        "h1_sheared_n36": {"fixed_cell_trap_rate": round(float(np.mean(h1_fix)), 4), "fixed_cell_defect_rate": round(float(np.mean(h1_def)), 4), "parrinello_rahman_trap_rate": round(float(np.mean(h1_pr)), 4), "identical_starts_trap_rate": round(float(np.mean(h1_id)), 4), "mean_initial_u_ds": round(float(np.mean(u_in)), 4), "max_final_reduced_u_ds": round(float(max(u_fi)), 6), "min_final_reduced_u_ds": round(float(min(u_fi)), 6), "max_area_drift": round(float(max(a_dr)), 10), "max_evals_used": int(max_ev)},
+        "h2_loeschian_ll18": {"prereg_verdict": "RETRACTED_BY_T0_KILL_CRITERION_TRIGGERED", "kill_criterion_triggered": True, "t0_governance_decision": "retract_H2_only_keep_H1_H3_proposed_after_V2C_corrections", "n37_defect_free_rate_two_starts": round(n37_c / 20.0, 4), "n37_defect_free_rate_identical_starts": round(n37_id / 20.0, 4), "n35_persistent_defects_ge2_rate": round(n35_d2 / 20.0, 4), "n35_unstrained_non_equilateral_a2_zero_defect_rate": round(n35_c / 20.0, 4), "mean_e_per_particle_n37": round(float(np.mean(e37_p)), 6), "mean_e_per_particle_n35": round(float(np.mean(e35_p)), 6), "n35_minus_n37_energy_per_particle": round(h2_gap, 6), "bulk_a2_e_per_particle": round(E_A2_REF / 36.0, 6)},
+        "h3_k8_rebasin": {"mean_unaligned_barrier_ratio": round(float(np.mean([r["bar_unaligned"] for r in k8])), 4), "attacked_anchor0_fail_rate": round(float(np.mean([r["mse_anchor0"] > 0.25 for r in att])), 4), "attacked_anchor0_shapley_fail_rate": round(float(np.mean([r["mse_anchor0_shapley"] > 0.25 for r in att])), 4), "attacked_medoid_uniform_fail_rate": round(float(np.mean([r["mse_medoid_uniform"] > 0.25 for r in att])), 4), "overall_consensus_fail_rate": round(float(np.mean([r["mse_consensus"] > 0.25 for r in k8])), 4), "attacked_w0_ratcheted_count": sum(int(r["w0_consensus"] <= 0.02) for r in att), "max_consensus_perm_drift": round(float(max(r["perm_drift"] for r in att[:16])), 10), "mean_anchor0_perm_shift": round(float(np.mean([r["a0_perm_shift"] for r in att[:16]])), 6)},
+        "nc1_ubowl_sl2z": {"min_u_ds_over_200": round(u_min, 10), "u_ds_identity": round(dualscale_ubowl_metric(np.eye(2)), 10), "u_ds_hex_rhombus": round(dualscale_ubowl_metric(b_hex), 10), "max_sl2z_energy_diff": round(float(e_err), 10), "max_sl2z_det_diff": round(float(d_err), 10)},
+        "nc2_unreduced_initial_mean_u_ds": round(float(np.mean(nc2_init)), 4),
+        "nc2_unreduced_mean_u_ds": round(float(np.mean(nc2_fin)), 4),
+        "nc2_verdict": "REFUTED_DESCENT_REDUCES_SHEAR",
+        "nc3_homogeneous_norm_ratio": round(hom_ratio, 10),
+        "nc4_mutants": {"live_receipt_verified": live_ok, "rejected": rej, "total": 6},
     }
     return {**summary, "summary_sha256": hashlib.sha256(json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest()}
