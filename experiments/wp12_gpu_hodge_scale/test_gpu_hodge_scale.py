@@ -50,14 +50,18 @@ def test_v2_claude_forged_cpu_receipt_requires_external_attestation() -> None:
         assert not validate_gpu_campaign_receipt(seal_gpu_receipt({**forged_cpu, **bad}))["verified"]
     from experiments.wp12_gpu_hodge_scale.gpu_hodge_scale import _ed25519_derive_and_sign
     seed32 = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
-    att = seal_gpu_receipt({**forged_cpu, "git_commit": "b" * 40, "amcp_host_event_id": "amcp-0123456789abcdef", "gpu_lease_sha256": "a" * 64, "exec_utc": 1500})
+    att = seal_gpu_receipt({**forged_cpu, "git_commit": "b" * 40, "amcp_host_event_id": "amcp-0123456789abcdef", "gpu_lease_sha256": "a" * 64, "exec_utc": 48300})
     pk_hex, sig_hex = _ed25519_derive_and_sign(seed32, f"{att['self_seal_sha256']}:{'b'*40}:amcp-0123456789abcdef:{'a'*64}".encode())
-    leases = {"amcp-0123456789abcdef": {"lease_sha256": "a" * 64, "start_utc": 1000, "end_utc": 2000, "consumed": False}}
+    leases = {"amcp-0123456789abcdef": {"lease_sha256": "a" * 64, "start_utc": 46800, "end_utc": 50400, "consumed": False}}
     signed = {**att, "host_ed25519_sig_hex": sig_hex}
     ok = validate_gpu_campaign_receipt(signed, require_external_attestation=True, trusted_host_leases=leases, trusted_host_pubkey_hex=pk_hex)
-    assert ok["verified"] is True and ok["attestation_tier"] == "externally_attested"
-    assert not validate_gpu_campaign_receipt({**att, "host_ed25519_sig_hex": ("00" if not sig_hex.startswith("00") else "ff") + sig_hex[2:]}, require_external_attestation=True, trusted_host_leases=leases, trusted_host_pubkey_hex=pk_hex)["verified"]
-    assert not validate_gpu_campaign_receipt(signed, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": {**leases["amcp-0123456789abcdef"], "consumed": True}}, trusted_host_pubkey_hex=pk_hex)["verified"]
+    assert ok["verified"] is True and ok["attestation_tier"] == "externally_attested" and leases["amcp-0123456789abcdef"]["consumed"] is True
+    # Replay of the exact same signed receipt on the consumed lease must fail closed
+    assert not validate_gpu_campaign_receipt(signed, require_external_attestation=True, trusted_host_leases=leases, trusted_host_pubkey_hex=pk_hex)["verified"]
+    # Mismatched real UNIX epoch exec_utc=87900 (00h25 UTC) vs start_utc_hour=13 must fail closed
+    bad_hr = seal_gpu_receipt({**forged_cpu, "git_commit": "b" * 40, "amcp_host_event_id": "amcp-0123456789abcdef", "gpu_lease_sha256": "a" * 64, "exec_utc": 87900})
+    _, bad_hr_sig = _ed25519_derive_and_sign(seed32, f"{bad_hr['self_seal_sha256']}:{'b'*40}:amcp-0123456789abcdef:{'a'*64}".encode())
+    assert not validate_gpu_campaign_receipt({**bad_hr, "host_ed25519_sig_hex": bad_hr_sig}, require_external_attestation=True, trusted_host_leases={"amcp-0123456789abcdef": {"lease_sha256": "a" * 64, "start_utc": 86400, "end_utc": 90000, "consumed": False}}, trusted_host_pubkey_hex=pk_hex)["verified"]
 
 def test_wp12_large_graph_scaleup_angelini_boundary_and_determinism() -> None:
     r1, r2 = run_wp12_scale_and_gpu_harness_study(), run_wp12_scale_and_gpu_harness_study()

@@ -29,7 +29,7 @@ def find_lean_binary() -> str | None:
         if cand and Path(cand).is_file():
             try:
                 proc = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=5, check=False)
-                if proc.returncode == 0 and "4.26.0" in (proc.stdout or ""):
+                if proc.returncode == 0 and "version 4.26.0," in (proc.stdout or ""):
                     return cand
             except (OSError, subprocess.SubprocessError):
                 continue
@@ -281,7 +281,7 @@ def _packet_for_complex(cpx: SignedComplex2D, thm_name: str, seed: int, level: i
         e_iv = e_iv - OutwardIv.point(float(j_raw)) * (m_iv[u] * m_iv[v])
     sentinel = f"{SENTINEL_PREFIX}{hashlib.sha256(f'{thm_name}:{seed}'.encode()).hexdigest()[:16]}"
     w_flat = [float(x) for arr in flow.all_weight_lists().values() for x in np.asarray(arr).ravel()]
-    return {"sos_cert": cert, "e_best_spin": e_best, "f_var_interval": [e_iv.lo, e_iv.hi], "flow_dyadic_weights": w_flat, "thm_name": thm_name, "sentinel": sentinel, "lean_source": render_lean4_reflective_module(cert, thm_name, sentinel)}
+    return {"sos_cert": cert, "e_best_spin": e_best, "x_best_spin": [float(x) for x in best_spin], "f_var_interval": [e_iv.lo, e_iv.hi], "flow_dyadic_weights": w_flat, "thm_name": thm_name, "sentinel": sentinel, "lean_source": render_lean4_reflective_module(cert, thm_name, sentinel)}
 
 def verify_wp11_l4_bracket(packet: dict[str, Any], run_lean_kernel: bool = False) -> dict[str, Any]:
     return verify_reflective_sos_packet(packet, run_lean_kernel, exact_multilinear_sos_oracle, audit_constructive_lean_source, render_lean4_reflective_module, strip_lean_comments_and_strings)
@@ -308,7 +308,9 @@ def verify_h2_lean4_benchmarks(run_lean_kernel: bool = True) -> dict[str, Any]:
         ok_cnt, dis_cnt, cc_cnt, bad_ax, total_sec = ok_cnt + int(bool(res["verified"])), dis_cnt + int(res.get("code") == "oracle-disagreement"), cc_cnt + int("Classical.choice" in axs), bad_ax + int(any(a not in CONSTRUCTIVE_AXIOMS for a in axs)), total_sec + float(la.get("kernel_sec", 0.0))
         rows.append({"name": label, "n_vertices": cpx.n_vertices, "e_l4_sos": round(pkt["sos_cert"]["e_dual_float"], 6), "verified": res["verified"], "axioms": axs, "kernel_sec": round(float(la.get("kernel_sec", 0.0)), 4), "lean_kernel_executed": bool(la.get("lean_kernel_executed", False))})
     lk = bool(rows and all(r["lean_kernel_executed"] for r in rows))
-    return {"verified_count": ok_cnt, "total": len(items), "lean_kernel_executed": lk, "lean_version": "4.26.0" if lk else "static-only", "classical_choice_count": cc_cnt, "custom_or_sorry_axioms": bad_ax, "oracle_disagreements": dis_cnt, "total_kernel_sec": round(total_sec, 4), "benchmarks": rows}
+    lb = find_lean_binary() if lk else None
+    lver = subprocess.run([lb, "--version"], capture_output=True, text=True, timeout=5, check=False).stdout.splitlines()[0].strip() if lb else "static-only"
+    return {"verified_count": ok_cnt, "total": len(items), "lean_kernel_executed": lk, "lean_version": lver, "classical_choice_count": cc_cnt, "custom_or_sorry_axioms": bad_ax, "oracle_disagreements": dis_cnt, "total_kernel_sec": round(total_sec, 4), "benchmarks": rows}
 
 def run_adversarial_mutant_suite(run_lean_kernel: bool = False) -> dict[str, Any]:
     base, rej = _packet_for_complex(_canonical_hypermetric_benchmarks()["K_7"][0], "wp11_mut_k7", BASE_SEED + 900, level=4), 0

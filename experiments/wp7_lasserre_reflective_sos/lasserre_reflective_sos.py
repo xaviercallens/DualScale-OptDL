@@ -30,7 +30,7 @@ def find_lean_binary() -> str | None:
         if cand and Path(cand).is_file():
             try:
                 proc = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=5, check=False)
-                if proc.returncode == 0 and "4.26.0" in (proc.stdout or ""):
+                if proc.returncode == 0 and "version 4.26.0," in (proc.stdout or ""):
                     return cand
             except (OSError, subprocess.SubprocessError):
                 continue
@@ -270,7 +270,7 @@ def _packet_for_complex(cpx: SignedComplex2D, thm_name: str, seed: int, use_tria
     for (u, v), j_raw in zip(cpx.edges, cpx.couplings): e_iv = e_iv - OutwardIv.point(float(j_raw)) * (m_iv[u] * m_iv[v])
     sentinel = f"{SENTINEL_PREFIX}{hashlib.sha256(f'{thm_name}:{seed}'.encode()).hexdigest()[:16]}"
     w_flat = [float(x) for arr in flow.all_weight_lists().values() for x in np.asarray(arr).ravel()]
-    return {"sos_cert": cert, "e_best_spin": e_best, "f_var_interval": [e_iv.lo, e_iv.hi], "flow_dyadic_weights": w_flat, "thm_name": thm_name, "sentinel": sentinel, "lean_source": render_lean4_reflective_module(cert, thm_name, sentinel)}
+    return {"sos_cert": cert, "e_best_spin": e_best, "x_best_spin": [float(x) for x in best_spin], "f_var_interval": [e_iv.lo, e_iv.hi], "flow_dyadic_weights": w_flat, "thm_name": thm_name, "sentinel": sentinel, "lean_source": render_lean4_reflective_module(cert, thm_name, sentinel)}
 
 def verify_wp7_reflective_bracket(packet: dict[str, Any], run_lean_kernel: bool = False) -> dict[str, Any]:
     return verify_reflective_sos_packet(packet, run_lean_kernel, exact_multilinear_sos_oracle, audit_constructive_lean_source, render_lean4_reflective_module, strip_lean_comments_and_strings)
@@ -304,7 +304,9 @@ def verify_h2_lean4_benchmarks(run_lean_kernel: bool = True) -> dict[str, Any]:
         res = verify_wp7_reflective_bracket(_packet_for_complex(tc, f"wp7_h2_{tn}", BASE_SEED + 500 + idx, True), run_lean_kernel=run_lean_kernel)
         lean_ran = lean_ran or bool(res["lean_audit"]["lean_kernel_executed"]); h2_ver += int(res["verified"]); ksec += float(res["lean_audit"].get("kernel_sec", 0.0))
         axs = res["lean_audit"].get("axioms", []); choice_cnt += int("Classical.choice" in axs); bad_ax += int(any(a not in CONSTRUCTIVE_AXIOMS for a in axs))
-    return {"h2_reflective_verified": h2_ver, "h2_classical_choice_count": choice_cnt, "h2_bad_axioms": bad_ax, "lean_kernel_executed": lean_ran, "lean_version": "4.26.0" if lean_ran else "static-only", "lean_elapsed_sec": round(ksec, 3)}
+    lb = find_lean_binary() if lean_ran else None
+    lver = subprocess.run([lb, "--version"], capture_output=True, text=True, timeout=5, check=False).stdout.splitlines()[0].strip() if lb else "static-only"
+    return {"h2_reflective_verified": h2_ver, "h2_classical_choice_count": choice_cnt, "h2_bad_axioms": bad_ax, "lean_kernel_executed": lean_ran, "lean_version": lver, "lean_elapsed_sec": round(ksec, 3)}
 
 def run_wp7_campaign(run_lean_kernel: bool = True) -> dict[str, Any]:
     valid_b, dom_c, gains, fail_l, fail_s, strata = 0, 0, [], 0, 0, {s: [] for s in ("EA_3x4", "EA_4x4", "EA_4x5", "K5_Chain_24")}

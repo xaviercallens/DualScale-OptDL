@@ -349,11 +349,17 @@ def validate_gpu_campaign_receipt(
     fmt_ok = bool(AMCP_EVENT_ID_RE.match(ev_id) and HEX64_RE.match(l_sha))
     lr = trusted_host_leases.get(ev_id) if (fmt_ok and isinstance(trusted_host_leases, dict)) else None
     ex_utc = receipt.get("exec_utc")
-    lease_ok = bool(isinstance(lr, dict) and lr.get("lease_sha256") == l_sha and not bool(lr.get("consumed", False)) and isinstance(ex_utc, int) and not isinstance(ex_utc, bool) and int(lr.get("start_utc", 1)) <= ex_utc <= int(lr.get("end_utc", -1)))
+    wc_s = receipt.get("wall_clock_s", 0.0)
+    wc_i = int(float(wc_s)) if (isinstance(wc_s, (int, float)) and not isinstance(wc_s, bool) and math.isfinite(float(wc_s)) and float(wc_s) >= 0.0) else 0
+    if tgt == "t4" and isinstance(ex_utc, int) and not isinstance(ex_utc, bool) and ex_utc >= 86400 and receipt.get("start_utc_hour") not in {(ex_utc // 3600) % 24, (max(0, ex_utc - wc_i) // 3600) % 24}:
+        probs.append("t4_exec_utc_hour_mismatch")
+    lease_ok = bool(isinstance(lr, dict) and lr.get("lease_sha256") == l_sha and not bool(lr.get("consumed", False)) and "start_utc" in lr and "end_utc" in lr and isinstance(lr["start_utc"], int) and not isinstance(lr["start_utc"], bool) and isinstance(lr["end_utc"], int) and not isinstance(lr["end_utc"], bool) and isinstance(ex_utc, int) and not isinstance(ex_utc, bool) and lr["start_utc"] <= ex_utc <= lr["end_utc"])
     crypto_ok = bool(lease_ok and HEX40_64_RE.match(commit) and isinstance(trusted_host_pubkey_hex, str) and exp_seal and _verify_ed25519_sig(trusted_host_pubkey_hex, f"{exp_seal}:{commit}:{ev_id}:{l_sha}".encode(), sig_hex))
+    if crypto_ok and isinstance(lr, dict) and len(probs) == 0:
+        lr["consumed"] = True
     if require_external_attestation and not crypto_ok:
         probs.append("missing_external_host_or_lease_attestation" if not fmt_ok else "missing_verified_cryptographic_host_signature")
-    tier = "externally_attested" if crypto_ok else ("attestation_fields_present_unverified" if fmt_ok else "syntactic_self_seal_only")
+    tier = "externally_attested" if (crypto_ok and len(probs) == 0) else ("attestation_fields_present_unverified" if fmt_ok else "syntactic_self_seal_only")
     return {"verified": len(probs) == 0, "problems": probs, "attestation_tier": tier}
 
 

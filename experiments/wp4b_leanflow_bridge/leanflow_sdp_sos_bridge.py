@@ -235,6 +235,7 @@ def build_and_verify_wp4b_bracket(cpx: SignedComplex2D, seed: int = BASE_SEED) -
         e_iv = e_iv - OutwardIv.point(float(j_raw)) * (m_iv[u] * m_iv[v])
     cert = {
         "sos": sos, "e_gs_exact": e_gs, "e_hodge": hod_res.discrete_energy,
+        "x_hodge_spins": [float(s) for s in hod_res.spins],
         "e_cycle_packing": greedy_edge_disjoint_cycle_bound(cpx), "f_iv": [e_iv.lo, e_iv.hi],
         "ldj_iv": [ldj_iv.lo, ldj_iv.hi], "f_realnvp_hi": e_iv.hi,
         "dyadic_bits": DYADIC_SCALE_BITS, "weights": flow.all_weight_lists(),
@@ -269,6 +270,14 @@ def _verify_wp4b_inner(cert: dict[str, Any], target_cpx: SignedComplex2D | None 
     if not (math.isfinite(lo) and math.isfinite(hi) and lo <= hi and f_hi >= hi and abs(float(sos["e_sdp_sos_float"]) - e_sdp) <= 1e-9):
         return fail("invalid-outward-interval")
     bits = strict_int(cert["dyadic_bits"])
+    if not (1 <= bits <= 52):
+        return fail("dyadic-bits-out-of-range")
+    xh = cert.get("x_hodge_spins")
+    if not isinstance(xh, list) or len(xh) != nv or any(float(v) not in (-1.0, 1.0) for v in xh):
+        return fail("missing-or-invalid-x-hodge-spins")
+    e_hod_calc = sum(-float(Fraction(js)) * float(xh[u]) * float(xh[v]) for (u, v), js in zip(c_edges, sos["couplings"]))
+    if abs(e_hod - e_hod_calc) > 1e-9:
+        return fail("forged-e-hodge-spin-energy")
     e_iv, _ = DyadicRealNVP.from_weight_dict(nv, cert["weights"], bits=bits).eval_ising_energy_iv([(u, v, float(Fraction(js))) for (u, v), js in zip(c_edges, sos["couplings"])], np.zeros(nv, dtype=np.float64))
     if lo > e_iv.lo + 1e-12 or hi < e_iv.hi - 1e-12 or f_hi < e_iv.hi - 1e-12:
         return fail("forged-realnvp-upper-bound")
