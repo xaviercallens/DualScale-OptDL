@@ -61,5 +61,8 @@ def test_wp16_g4_capstone_four_arm_ablation_and_instance_bound_triplets() -> Non
     m_forged_hi = copy.deepcopy(p0); m_forged_hi["flow_dyadic_weights"] = [0.0] * len(p0["flow_dyadic_weights"])
     m_forged_hi["f_var_interval"] = [p0["e_cand"], p0["e_cand"]]; m_forged_hi["f_var_upper"] = p0["e_cand"]; m_forged_hi = _seal(m_forged_hi)
     m_sos_def = copy.deepcopy(p0); m_sos_def["lean_source"] = p0["lean_source"].replace("def sos_g4_reg_0", "def sos_other", 1); m_sos_def = _seal(m_sos_def)
-    for bad in (None, m_backdoor, m_bool, m_bool_x, m_nan_d, m_forged_hi, m_sos_def):
+    m_ising0 = copy.deepcopy(p0); m_ising0["lean_source"] = p0["lean_source"].replace("(-j) * (spin s u * spin s v) + evalIsing s rest", "0", 1); m_ising0 = _seal(m_ising0)
+    for bad in (None, m_backdoor, m_bool, m_bool_x, m_nan_d, m_forged_hi, m_sos_def, m_ising0):
         assert verify_g4_triplet(bad, c0, False)["status"] == "UNVERIFIED"  # type: ignore[arg-type]
+    if has_pinned:
+        assert verify_g4_triplet(m_ising0, c0, True)["status"] == "UNVERIFIED"

@@ -58,7 +58,7 @@ def resolve_pinned_lean_cmd() -> tuple[tuple[str, ...], str] | None:
         except (OSError, subprocess.SubprocessError):
             continue
         first = (ver.stdout or "").strip().splitlines()[0] if (ver.stdout or "").strip() else ""
-        if ver.returncode == 0 and "4.26.0" in first:
+        if ver.returncode == 0 and "version 4.26.0," in first:
             return cmd, first
     return None
 

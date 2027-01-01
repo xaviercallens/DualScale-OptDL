@@ -37,7 +37,8 @@ def resolve_pinned_lean_cmd() -> tuple[list[str], str] | None:
     for cmd in cands:
         try:
             p = subprocess.run([*cmd, "--version"], capture_output=True, text=True, timeout=8, check=False)
-            if p.returncode == 0 and "4.26.0" in (p.stdout or ""): return cmd, (p.stdout or "").splitlines()[0].strip()
+            first = (p.stdout or "").splitlines()[0].strip() if (p.stdout or "").strip() else ""
+            if p.returncode == 0 and "version 4.26.0," in first: return cmd, first
         except (OSError, subprocess.SubprocessError): continue
     return None
 
@@ -278,14 +279,12 @@ def verify_g4_triplet(pkt: dict[str, Any], target_cpx: SignedComplex2D, run_lean
             _strict_int(w)
             for mono, coeff in poly:
                 _strict_int(coeff); [_strict_int(v) for v in mono]
-        exp_full, exp_def_e, exp_sig = _render_bound_triplet_lean(cert, str(pkt["thm_name"]), str(pkt["sentinel"]))
-        cleaned, exp_clean = strip_lean_comments_and_strings(str(pkt["lean_source"])), strip_lean_comments_and_strings(exp_full)
-        exp_sos = next(ln for ln in exp_clean.splitlines() if ln.startswith(f"def sos_{pkt['thm_name']} "))
-        if exp_def_e not in cleaned or exp_sos not in cleaned or exp_sig not in cleaned: return rej("lean-theorem-instance-signature-mismatch")
+        exp_full, _, _ = _render_bound_triplet_lean(cert, str(pkt["thm_name"]), str(pkt["sentinel"]))
+        if str(pkt["lean_source"]).strip() != exp_full.strip(): return rej("lean-source-canonical-mismatch")
         oracle_ok, reason = exact_multilinear_sos_oracle(cert)
         lean_res = _audit_lean_source(str(pkt["lean_source"]), (str(pkt["thm_name"]),), str(pkt["sentinel"]), run_lean_kernel)
         if not oracle_ok or not bool(lean_res["verified"]): return rej(f"sos-or-lean-failed:{reason}:{lean_res['code']}")
-        _nb = lambda o: not isinstance(o, bool) and (all(_nb(v) for v in o) if isinstance(o, (list, tuple)) else True)
+        _nb = lambda o: (all(_nb(v) for v in o) if isinstance(o, (list, tuple)) else (not isinstance(o, bool) and isinstance(o, (int, float, np.integer, np.floating))))
         if not isinstance(pkt["x_cand"], list) or not isinstance(pkt["f_var_interval"], list) or len(pkt["f_var_interval"]) != 2 or not isinstance(pkt["flow_dyadic_weights"], list) or not _nb([pkt["x_cand"], pkt["e_cand"], pkt["f_var_interval"], pkt["f_var_upper"], pkt["flow_dyadic_weights"], cert["e_dual_float"]]): return rej("bool-or-malformed-numeric-field")
         x_arr = np.asarray(pkt["x_cand"], dtype=np.float64)
         if x_arr.shape != (nv,) or not np.all(np.isin(x_arr, [-1.0, 1.0])): return rej("invalid-spin")
