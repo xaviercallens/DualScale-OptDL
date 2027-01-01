@@ -2,7 +2,7 @@
 
 | Champ | Détail |
 |---|---|
-| **Périmètre scanné** | **64 dépôts clonés localement** (`/home/antigravity/xaviercallens/*`, publics + privés), **436 dépôts GitHub** du compte `xaviercallens`, et **l'intégralité du Google Drive** (68 documents techniques filtrés sur mots-clés Dual-Scale / Frustration / Elenchus) |
+| **Périmètre scanné** | **64 dépôts clonés localement** (`xaviercallens/*`, publics + privés), **436 dépôts GitHub** du compte `xaviercallens`, et **l'intégralité du Google Drive** (68 documents techniques filtrés sur mots-clés Dual-Scale / Frustration / Elenchus) |
 | **Date du scan** | 28 décembre 2026 |
 | **Bilan exécutif** | Environ **65 % de l'infrastructure technique** de DualScale-OptDL existe déjà sous forme de briques testées dispersées dans d'autres dépôts du laboratoire (arithmétique d'intervalles pure Rust + 2-jets Hessien dans `frustopt`, sonde Lanczos compensée de Kahan dans `QuantumComputing`, théorèmes Lean 4 de bornes duales de plaquettes $A_2$ et LP dans `QuantumComputing` et `QuantumFluids`, suite complète de linters Elenchus dans `QuantumComputing` et `AgoraSwarmHermes`, harnais NVML Williams dans `OptimalEnergyAI` + `HiveMind`, vérificateur ODE Arb 256-bit dans `SocrateAI-Numerica` et générateur de certificats Lean dans `LeanFlow`). |
 | **Niveaux de maturité** | **`DROP-IN`** : prêt à l'emploi tel quel · **`ADAPT / PORT`** : algorithme déjà codé/testé à adapter ou porter (ex. Python → Rust) · **`BLUEPRINT / DRAFT`** : brouillon Lean/Python ou spécification formelle complète sur Google Drive · **`DO NOT REUSE AS-IS`** : brique contenant `sorry`, `opaque`/`axiom` ou faille connue à éviter |

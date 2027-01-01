@@ -1,146 +1,115 @@
-# Feuille de Route Opérationnelle — DualScale-OptDL (v1.3 · Q1–Q2 2027 · 22 Semaines)
+# Feuille de Route Exécutée & Clôture Exploratoire — DualScale-OptDL (v2.0 · Portes G0–G4)
 
-| Paramètre de pilotage | Règle contraignante (Elenchus v2.0 + Guide Anti-Dispersion 2026–2027) |
+| Paramètre de pilotage | État d'exécution final (`v2.0` — 1er janvier 2027 · `v0.3.0-exploratory` · Elenchus v2.0) |
 |---|---|
-| **Direction scientifique (T0)** | Xavier Callens — SocrateAI Lab (Association Loi 1901) |
-| **Version & Base d'audit** | **v1.3** (28 déc. 2026 — calibrée sur les **14 dépôts cibles** + scan transversal de réutilisation sur **64 dépôts clonés, 436 dépôts GitHub et 68 documents Google Drive**) |
-| **Horizon & Contraintes** | **22 semaines (5 mois)** · **WIP ≤ 2** · **Zéro nouveau dépôt GitHub** · **≤ 8 Go VRAM local** (RTX 2070 + laptops Linux 32 Go RAM ; Cloud Run `min_replicas=0`) · **Producteur (Claude Code) ≠ Vérificateur (`agy`)** |
-| **Accélérateurs clés réutilisés (~65 % du socle déjà codé)** | • **Phase 0 :** linters `prereg_lint.py`, `power_calc.py`, `lean_axioms_gate.py`, `gpu_receipt_check.py` (`QuantumComputing/scripts/`) + anti-vacuité *Wind-Egg* `elenchus_gate.py` (`AgoraSwarmHermes`).\ • **WP1 & WP4b (Lean 4) :** `A2TriangleBracket.lean` (plancher triangle Ising + borne duale d'Anderson, `QuantumComputing`) + `WassersteinCertificate.lean` (dualité faible LP, `QuantumFluids`).\ • **WP2 :** harnais NVML Williams (`OptimalEnergyAI`) + thread `pynvml` (`HiveMind/scripts/e15_lib.py`) + `lattice_quantizer.py` ($E_8$ + EF21) + mini-banc Grokking N5-A (Drive `1OEfWUT...`).\ • **WP3 :** `sundials-core/src/dual.rs` (nombres duaux) + portage Rust de `kahan_lanczos_min_eig` (`QuantumComputing`) + `cholesky_lower`/`det_spd` (`frustopt/src/linalg.rs`).\ • **WP4 :** intervalles purs Rust `Iv` + 2-jets Hessien `Jet` (`FrustratedOptimality/rust/frustopt/src/{interval,cert}.rs`) + `SocrateAI-Numerica` (`Ball(arb_struct)`, `c1_checker`, `I7`) + `LeanFlow` (`leanflow_mcp.lean.certify`) + `GWAYA` + `xgudhi-devel` + `equivariant_gnn.py`. |
-| **Documents associés** | Catalogue des briques : [`REUSABLE_BRICKS_CATALOG_DualScale_OptDL.md`](./REUSABLE_BRICKS_CATALOG.md) · Spécification v1.2 : [`SPECIFICATION_DualScale_OptDL.md`](./SPECIFICATION.md) · Audit v1.2 : [`SOURCE_AUDIT_DualScale_OptDL.md`](./SOURCE_AUDIT.md) · Prereg WP1 : [`prereg/DSDL-WP1-01.json`](../prereg/DSDL-WP1-01.json) |
+| **Direction scientifique (`T0`)** | Xavier Callens — SocrateAI Lab (Association Loi 1901) |
+| **Version & Couverture** | **v2.0 — Clôture exploratoire `Portes G0` à `G4`** (succède au plan prospectif `v1.3` du 28 déc. 2026 ; couvre **`17` pré-enregistrements `prereg/*.json` scellés par tags Git et tous fusionnés sur `main`**, les lots **`WP0` à `WP16`** fusionnés sur `main`, le registre de convergence [`CONVERGENCE.md`](./CONVERGENCE.md) `PR #62`, les verdicts contradictoires `V2`/`V2C` `PRs #51, #60, #61, #66, #67` et les remédiations finales `PRs #64, #65, #70`) |
+| **Statut épistémique strict** | **`Proposed Tier A / A-arith / A-cond / B / X (awaiting final T0 decision)`** — aucune auto-promotion de palier (`tier_promoted: false`), aucune archive Zenodo déclarée publiée avant déclenchement humain (`doi_published: false`), exécutions numériques scellées **in silico sur CPU (`0 Mio` VRAM)**, harnais GPU diurne `--require-gpu` prêt (`AgoraSwarmHermes#79`). |
+| **Intégrité des résultats négatifs** | **Sept verdicts négatifs / retraits / réfutations partielles / clauses non reproduites et sept barrières structurelles conservés intacts en tête de registre** : `WP2 H3 FAIL` (`LL-05`), `WP3 H4 FAIL` (`LL-06`), `WP5 H1-UC1 PARTIEL/FAIL` (`LL-19`), `WP6 H2-B FAIL/RÉTRACTÉ` (`LL-08`), `WP11 H2` plafond `75,0 s` non reproduit sur `1/3` machine (`84,24 s`, `PRs #51, #60, #61`), **`WP13 H2 RETIRÉE PAR T0` & `NC2 RÉFUTÉ` (`LL-18`, cristal $A_2$ exact non équilatéral $5e_1 \times 7e_2$ sans déformation, `PRs #67, #70`)**, clause `w4 = 1/4` réfutée vs $w_4 = 1/2 > 1/3$ prouvé `25 515 > 24 565` (`WP16 H2`, `LL-22`), plus `LL-09` (`SK_24`), `LL-10`/`LL-11`/`LL-13`/`LL-16` ($K_3 \to K_5 \to K_7 \to K_9$), `LL-17` ($d=8$ maille $6$), `LL-20` et `LL-21` ($S_N$ résolu en couronne). |
+| **Livrables associés** | Spécification : [`SPECIFICATION.md`](./SPECIFICATION.md) · Plan d'implémentation v2.0 : [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) · Audit des sources : [`SOURCE_AUDIT.md`](./SOURCE_AUDIT.md) · Convergence : [`CONVERGENCE.md`](./CONVERGENCE.md) · Catalogue des briques : [`REUSABLE_BRICKS_CATALOG.md`](./REUSABLE_BRICKS_CATALOG.md) · Préprint de synthèse G4 : [`../papers/g4_preprint/PREPRINT_SYNTHESIS_G4.md`](../papers/g4_preprint/PREPRINT_SYNTHESIS_G4.md) · Brief externe 10 min : [`../papers/g4_preprint/EXTERNAL_BRIEF_QA_10MIN.md`](../papers/g4_preprint/EXTERNAL_BRIEF_QA_10MIN.md) · Citation & métadonnées Zenodo : [`../CITATION.cff`](../CITATION.cff), [`../papers/g4_preprint/zenodo_metadata.json`](../papers/g4_preprint/zenodo_metadata.json) |
 
 ---
 
-## 1. Architecture des Dépendances et Séquencement (WIP ≤ 2)
+## 1. Architecture Exécutée des Dépendances (`G0` $\to$ `G4`, `WP0` $\to$ `WP16`)
 
 ```mermaid
 flowchart LR
-    P0["Phase 0 (S0)\nHygiène DOI, Gate Unifié,\nPinning Tier L & Lock"] --> WP1A["WP1a / Étape 1 (S1-S4)\nFrustratedCycles & BornCHSH\nLean 4 Tier A"]
-    P0 --> WP1B["WP1b / Étape 2 (S1-S4)\nHodgeFrustration Z2\nLean 4 Tier A"]
+    P0["Phase 0 / Porte G0\nPurge DOI, Corpus Tier L,\ngate_exploratory.py (LIVRÉ)"] --> WP1A["WP1a — FrustratedCycles\nLean 4.26.0 : cycles + BornCHSH\n(LIVRÉ, 6/6 mutants tués)"]
+    P0 --> WP1B["WP1b — HodgeFrustration\nLean 4.26.0 : Hodge Z2 + DualScaleTrace\n(LIVRÉ, 5/5 mutants tués)"]
 
-    WP1A --> G1{"Porte G1 (S4)\nAudit agy + T0\nRelecture Porte 1"}
+    WP1A --> G1{"Porte G1\n22/22 thms Lean 4.26.0\nRevue V2 Claude Accept (PR #51)"}
     WP1B --> G1
 
-    G1 --> WP2["WP2 / Étape 4 (S5-S12)\nSVD QLoRA + E8 + GGN-SLQ\nPortage NVML OptimalEnergyAI + RAPL\nHiveMind + OptimalEnergyAI"]
-    G1 --> WP3["WP3 / Étape 3 (S5-S12)\nYukawa 288: Ewald kappa(t)\nKahan/f128 + Lanczos/Occam\nrusty-SUNDIALS"]
+    G1 --> WP2["WP2 — DL Moindre Énergie\nSVD QLoRA, E8-EF21, GGN-SLQ,\nNVML/RAPL fail-closed (H3 FAIL LL-05)"]
+    G1 --> WP3["WP3 — Yukawa 2D Rust\nDdReal, Iv, Lanczos, Ewald\n48/48 tests (V2C Accept PR #60)"]
 
-    WP2 --> G2{"Porte G2 (S12)\nReçus SHA-256\nTests Puissance"}
+    WP2 --> G2{"Porte G2\nReçus SHA-256 + Correctifs V2/V2C\n(PR #52 Accept, PR #53 + LL-22)"}
     WP3 --> G2
 
-    G2 --> WP4A["WP4a / Étape 5 (S13-S17)\nHodge-PI-GNN (Z2) PyTorch\nvs PI-GNN, Greedy, SA/PT"]
-    WP3 --> WP4B_PREP["Prérequis WP4b (S13-S16)\nDurcissement c1_checker (mutants)\n+ Pont leanflow_mcp.lean.certify"]
+    G2 --> WP4A["WP4a — Hodge-PI-GNN Z2\nvs PI-GNN, Greedy, PT/SA\n+ Wegner-Wilson (LIVRÉ)"]
+    WP3 --> WP4B["WP4b — RealNVP Dyadique\n+ Pont SDP-SOS Shor -> Lean 4\nOutwardIv recalculé (LIVRÉ)"]
 
-    WP4A --> G3{"Porte G3 (S17)\nInvariance Jauge\n& Pont Intervalles"}
-    WP4B_PREP --> WP4B["WP4b / Étape 6 (S17-S22)\nBoltzmann Generator Certifié\nVeridials + LeanFlow + GWAYA"]
-    G3 --> WP4B
+    WP4A --> G3{"Porte G3\nExtensions Falsifiables\nWP5..WP15 (11 lots fusionnés)"}
+    WP4B --> G3
 
-    WP4B --> G4{"Porte G4 (S22)\nTriplet Certifié\nPreprint + Archive Zenodo"}
+    G3 --> EXT["WP5/5b (S2 + Delta-LoRA) · WP6 (Crooks/SK24)\nWP7/9/11 (SOS L2->L3->L4 deg 7, 0 choice)\nWP8 (W2 + c1_checker) · WP10/13/14 (Re-Basin, PR-SL2Z, HNF)\nWP12 (CSR N=512 + Ed25519 GPU gate) · WP15 (Ihara-Bass + TAP)"]
+    EXT --> WP16["WP16 — Capstone Porte G4\n4 bras DiLoCo sans fuite + Couronne Z2 wr S_N\n+ 24/24 Triplets liés à l'instance"]
+    WP16 --> G4{"Porte G4\nPréprint + Brief 10 min\nCITATION.cff + Zenodo prêt T0"}
 ```
 
 ---
 
-## 2. Phase 0 — Hygiène, Réparation des Sources & Outillage (Semaine 0 · 3–5 jours)
+## 2. Phase 0 & `Porte G0` — Hygiène des Sources, Corpus `[Tier L]` & Portes Mécaniques (`COMPLÉTÉ`)
 
-| Tâche | Action concrète | Critère de fin (Definition of Done) | Responsable |
-|---|---|---|---|
-| **P0.1 — Purge des DOI erronés** | Corriger `10.5281/zenodo.20068724` (Kwon & Shin → `24216837`/`24534472`/`24539567`) et `10.5281/zenodo.23095224` (Laya-LoRA → `25570824`/`23123923`), mettre à jour `FrustratedOptimality` vers `25485659` et corriger §2.3 CKMRV/$A_2$ dans les docs Drive actifs. | 0 DOI erroné ; dossier Drive v1.2 scellé SHA-256. | T0 + agy |
-| **P0.2 — Script de porte unifié** | Créer `tools/gate_dualscale.sh` dans `LeanMaster` et `FrustratedOptimality` enchaînant les scripts réellement présents : `lake build`, `tools/statement_lock.py --check`, `tools/axiom_audit.py`, `tools/sorry_grep.py`, `repro/lean_certify.sh` et `leanchecker` (+ réutilisation du pattern `Controls.lean` d'`OptimalEnergyAI`). | Exit `0` sur `DualScaleStream2`, exit ≠ `0` sur mutant planté (`ctl_sorry`/`ctl_cheat`). | Claude Code → agy |
-| **P0.3 — Épinglage corpus [Tier L]** | Générer `papers/foundations/MANIFEST_2026.md` (PDF + TXT + SHA-256) pour toutes les références Tier L (dont Angelini–Ricci-Tersenghi 2023, Lawson–Linden–Popescu 2010, MacKay 2003, CKMRV 2022, Ketcheson 2019, Conway–Sloane 1982). | `sha256sum -c` vert à 100 %. | T0 / agy |
-| **P0.4 — Publication des 2 brouillons Zenodo Numerica (décision T0)** | Statuer sur la décision D1 de `SocrateAI-Numerica/papers/ZENODO_DRAFTS.md` (publier ou garder en brouillon `24929802` C1 v3 et `24929879` BIOMD742 avant de les citer). | Décision consignée ; aucun DOI réservé non publié cité comme publié. | T0 |
-
----
-
-## 3. Phase 1 — Noyaux Formels Lean 4 : Cycles Frustrés & Hodge $\mathbb{Z}_2$ (Semaines 1–4 · WIP = 2)
-
-> **Cible externe :** deux modules autonomes [Tier A], directement relisibles par **François Habdry (ENS)** et **Frédéric Legoff** (Porte 1).
-
-### 3.1 WP1a (Étape 1) — `FrustratedCycles` & `BornCHSH` (`SocrateAI-Scientific-FrustratedOptimality`)
-- **Cible :** `lean/FrustratedCycles/` (`lean/lakefile.lean`, toolchain `leanprover/lean4:v4.34.0-rc2`).
-- **S1 :** Valider et tagger `prereg/DSDL-WP1-01` ([`prereg/DSDL-WP1-01.json`](../prereg/DSDL-WP1-01.json)) ; committer les brouillons Drive (`FrustratedCycle.lean`, `FrustratedCycleReal.lean`, `BornCHSH.lean` Parties 1–5) + signature verrouillée `SeriesResistanceNecessity.lean`.
-- **S2–S3 (Claude Code — Producteur) :**
-  - Porter `FrustratedCycle.lean` (Lean 4.26.0 → `v4.34.0-rc2`) et compiler `BornCHSH.lean` (Parties 1–5 dont plancher symplectique $S_{(1,1,1,1/3)} \le 8/3 - \delta^4/6$ et témoin $\delta=3/5$) + `FrustratedCycleReal.lean` sous Mathlib4.
-  - Prouver `SeriesResistanceNecessity.lean` ($1/w_4 < \sum_{j=1}^3 1/w_j \implies$ avantage vectoriel strict par perturbation quadratique $\varepsilon_j = \varepsilon/w_j$).
-  - Citer explicitement `Mathlib/Algebra/Star/CHSH.lean` et Lawson–Linden–Popescu (`arXiv:1011.6245`).
-- **S4 (agy — Vérificateur) :** Rejeu `lake build` + `leanchecker` sur clone neuf, axiomes `{propext, Classical.choice, Quot.sound}` uniquement, **6/6 mutants M1–M6 tués**, contrôle négatif $\Phi = 0$, plus contre-vérification `mpmath` 50 chiffres de `born_chsh_phaseA.py`.
-
-### 3.2 WP1b (Étape 2) — `HodgeFrustration` (`SocrateAI-Scientific-Agora-LeanMaster`)
-- **Cible :** bibliothèque isolée `lean_lib HodgeFrustration` dans `lakefile.lean` (`v4.34.0-rc2`, import unidirectionnel hors `DualScaleStream2`).
-- **S1 :** Committer `HodgeFrustration/Statements.lean` (Parties 1–4 depuis Drive `1SFqbPS...`), contrôle symbolique SymPy sur $K_3$ et $P_3$, verrouillage `tools/statement_lock.py`.
-- **S2–S3 (Claude Code — Producteur) :** Prouver `hodge_decomposition_exists_unique` ($C^1(K) = \operatorname{Im}(\operatorname{grad}) \oplus \operatorname{Im}(\operatorname{curl}^*) \oplus \mathcal{H}^1(K)$ avec unicité et orthogonalité exacte) ; repli si friction `starProjection` : Gram–Schmidt / théorème du rang en dimension finie $\mathbb{R}^{|E|}$.
-- **S4 (agy — Vérificateur) :** `tools/statement_lock.py --check`, `tools/axiom_audit.py`, `tools/sorry_grep.py`, `leanchecker`, contrôle positif $K_3$, contrôle négatif `treeP3` ($\mathcal{H}^1 = \{0\}$), **5/5 mutants tués**.
-
-### 3.3 Porte de Sortie G1 (Fin Semaine 4)
-- `AUDIT_REPORT_WP1A.md` & `AUDIT_REPORT_WP1B.md` `PASS` (autre famille de modèles) → décision T0 [Tier A] → envoi mono-sujet Porte 1.
+| Tâche initialement planifiée | Réalisation vérifiée dans le dépôt | Statut |
+|---|---|---|
+| **P0.1 — Purge des DOI erronés** | Purge complète des DOI inexistants ou hors-sujet (`20068724`, `23095224`, `11653594`), alignement de `FrustratedOptimality` (`10.5281/zenodo.25485659`) et qualification explicite de `Tier A-cond` (Montgomery 1988 vs CKMRV 2022 en 2D) consignés dans [`SOURCE_AUDIT.md`](./SOURCE_AUDIT.md) (`LL-01`, `LL-02`, `LL-22`). | **LIVRÉ (`6f6ad5e` $\to$ `G4`)** |
+| **P0.2 — Portes mécaniques stdlib** | [`scripts/gate_exploratory.py`](../scripts/gate_exploratory.py) + [`scripts/test_gate_exploratory.py`](../scripts/test_gate_exploratory.py) (`1` positif + `4` mutants négatifs) complétés à la clôture par [`scripts/gate_g4_closure.py`](../scripts/gate_g4_closure.py) + [`scripts/test_gate_g4_closure.py`](../scripts/test_gate_g4_closure.py) (`1` positif + `10` mutants négatifs). | **LIVRÉ (`v0.1.0` $\to$ `G4`)** |
+| **P0.3 — Épinglage corpus `[Tier L]`** | [`papers/foundations/MANIFEST_2026.md`](../papers/foundations/MANIFEST_2026.md) scellé dans [`SHA256SUMS.txt`](../SHA256SUMS.txt) (MacKay 2003, CKMRV 2022, Montgomery 1988, Conway & Sloane 1982/1999, Angelini & Ricci-Tersenghi 2023, Schmiedl & Seifert 2007, Laurent & Poljak 1995, Bass 1992). | **LIVRÉ (`SHA256SUMS.txt`)** |
+| **P0.4 — Brouillons Zenodo non publiés** | Liste blanche stricte des DOI Zenodo audités imposée automatiquement par `gate_g4_closure.py` ; aucun DOI réservé ou non vérifié n'est admis. | **LIVRÉ (porte active)** |
 
 ---
 
-## 4. Phase 2 — Bancs Empiriques & Numériques Sous Contrainte (Semaines 5–12 · WIP = 2)
+## 3. Phase 1 & `Porte G1` — Noyaux Formels `Lean 4.26.0` (`COMPLÉTÉ`, Revue V2 Passe 1 `Accept`)
 
-### 4.1 WP2 (Étape 4) — Optimiseur DL Moindre Énergie & Double Échelle (`HiveMind` + `OptimalEnergyAI`)
-
-**Accélération issue du scan `OptimalEnergyAI` :**
-- Au lieu d'écrire une sonde NVML de zéro, on **porte directement le protocole NVML calibré** d'`OptimalEnergyAI/experiments/poc_energy_e0/` (fenêtres entrelacées de Williams, contrôle A/A ≤ 3 %, MDE 0,29 %) dans `HiveMind`, et on y ajoute la **mesure CPU/DRAM Linux RAPL** (`/sys/class/powercap/intel-rapl`, explicitement absente de `poc_energy_prefix/run.py`) afin de comptabiliser aussi le coût CPU du filtrage SVD et du quantificateur $E_8$ !
-- On intègre dès la conception la leçon mesurée de `poc_energy_kernels` (H23.1 FAIL : sur GPU power-capped, les Joules suivent le temps mur) : **chaque bras rapporte conjointement $\Delta\mathcal{L}_{\text{val}}$, le temps mur, les Joules GPU NVML, les Joules CPU RAPL et le rendement total $\eta_{\text{phys}} = \Delta\mathcal{L}_{\text{val}} / E_{\text{tot}}$**.
-
-- **S5–S6 :** Pré-enregistrement `prereg/DSDL-WP2-01.json` + tag Git. Modèle ≤ 8 Go VRAM (`Qwen2.5-Coder-1.5B` NF4 QLoRA $r=16$, pic VRAM ≤ 6,5 Go). 4 bras strictement appariés sur $K \ge 5$ graines × 3 rounds de fusion (15 paires Wilcoxon, budget Joules total identique) :
-  - `Arm-0` (contrôle négatif) : DiLoCo-QLoRA standard ($\sigma=0$, pas de GGN-SLQ, moyenne simple).
-  - `Arm-1` (ablation) : DiLoCo-QLoRA + quantification $E_8$ (`lattice_quantizer.py`, $\sigma=0$) — sépare le coût $E_8$ du gain homotopique.
-  - `Arm-2` : Homotopie spectrale SVD $\sigma(t)$ ($s_k(\sigma) = s_k e^{-\sigma^2 (k/r)^2}$) + $E_8$.
-  - `Arm-3` : Homotopie SVD $\sigma(t)$ + régularisation/sélection **GGN-SLQ (MacKay)** + pondération locale **Shapley-énergie** $\eta_i = \phi_i / E_i$.
-  - *(Note contrôle issue d'`OptimalEnergyAI` v0.7.0 : fixer/randomiser les orientations de base SVD/$E_8$ sur ≥ 3 rotations de contrôle pour éviter l'artefact de 7–28 % observé en KLT.)*
-- **S7–S9 (Claude Code — Producteur) :**
-  - `src/hivemind/telemetry/energy_meter.py` (portage NVML Williams d'`OptimalEnergyAI` + RAPL CPU fail-closed `UNMEASURED`).
-  - `src/hivemind/compress/dualscale_svd.py` (homotopie $\sigma(t)$ + $E_8$ + EF21 résiduel).
-  - `src/hivemind/optim/ggn_slq_probe.py` (Gauss-Newton généralisée + Stochastic Lanczos Quadrature matrix-free, surcoût VRAM < 512 Mo).
-  - `src/hivemind/swarm/local_shapley_energy.py` (Shapley local par voisinage + $\eta_i = \phi_i / E_i$).
-- **S10–S12 (Exécution RTX 2070 + Audit agy) :** Scellement SHA-256, contrôle A/A NVML ≤ 3 % obligatoire. **Kill Criterion :** si `Arm-2`/`Arm-3` n'améliorent ni $\mathcal{L}_{\text{val}}$ (IC 95 %) ni la platitude GGN-SLQ à Joules totaux égaux, publier le résultat négatif en tête de tableau.
-
-### 4.2 WP3 (Étape 3) — Banc Jamming Yukawa, Homotopie d'Ewald & Sonde Hessienne Rust (`rusty-SUNDIALS`)
-
-**Ancrage `YUK-TRI-1` vérifié :** Sur `main_kappa2`, `hf_oc20/quench` donne 0/20 parfaits, 15/20 défectueux et **0/20 cols** (`hess_negative_runs = 0`).
-- **S5–S6 :** Pré-enregistrement `prereg/DSDL-WP3-01.json` + tag Git.
-  - **Puissance ≥ 80 % :** $n = 40$ configurations initiales appariées (`20 hf_oc20 + 20 uniform` déjà présentes dans `crates/qf-yukawa-crystal/data/initial/` ; nécessaire $n \ge 25$ pour passer de 75 % à 35 % de défauts ; test exact de McNemar apparié + IC Wilson 95 %).
-  - **Budget `rhs_evals` strictement égal** entre `Arm-Quench` (contrôle négatif `YUK-TRI-1`), `Arm-Anneal` (Langevin existant) et `Arm-Ewald-Homotopy` (rampe $\kappa(t) : \kappa_0 \to \kappa_{\text{cible}}$ + trempe CVODE).
-  - Ancrage $A_2$ étiqueté **`Tier A-cond`** (`triangular-universal-optimality-lean`), avec rappel de la limite harmonique `10.5281/zenodo.23721616`.
-- **S7–S10 (Claude Code — Producteur) :**
-  - `crates/sundials-core/src/compensated.rs` : sommation compensée Neumaier / double-double vérifiée contre `mpmath` 50 chiffres.
-  - `crates/sundials-core/src/hessian_probe.rs` : sonde Hessienne matrix-free Lanczos (réorthogonalisée) + échappement de cols + facteur d'Occam $\frac{1}{2}\log\det(H^+)$.
-  - `crates/qf-yukawa-crystal/src/ewald_homotopy.rs` : homotopie d'échelle $\kappa(t)$ + contrôle unilatéral `floor_check` contre $e_{\text{tri}}$.
-- **S11–S12 (Campagne + Audit agy) :** 40 paires appariées + 3 contrôles obligatoires (`ctl_pos_perfect`, `ctl_neg_square_saddle` devant échapper les 72 modes négatifs, `ctl_neg_incommensurate_box` $N=289$). **Kill Criterion :** McNemar $p \ge 0{,}05$ à budget `rhs_evals` égal ou échec sur `ctl_neg_square_saddle`.
-
-### 4.3 Porte de Sortie G2 (Fin Semaine 12)
-- `AUDIT_REPORT_WP2.md` & `AUDIT_REPORT_WP3.md` vérifiés indépendamment + mise à jour `RESULTS_LOG.md` / `LL.md` → décision T0 d'ouverture de Phase 3.
+- **`WP1` (`prereg/DSDL-WP1-01.json`, `PR #1` fusionnée `d73853a`) :**
+  - [`lean/DualScaleOptDL/DualScaleTrace.lean`](../lean/DualScaleOptDL/DualScaleTrace.lean) : plancher auto-dual $\operatorname{tr} G + \operatorname{tr} G^{-1} \ge 2d$ (`dualScale_ge`).
+  - [`lean/DualScaleOptDL/FrustratedCycles.lean`](../lean/DualScaleOptDL/FrustratedCycles.lean) : cycles frustrés pondérés, seuil exact $w = 1/3$ des résistances en série et borne algébrique `BornCHSH` (`6/6` mutants `M1`–`M6` tués).
+  - [`lean/DualScaleOptDL/HodgeFrustration.lean`](../lean/DualScaleOptDL/HodgeFrustration.lean) : décomposition orthogonale constructive `hodge_decomposition_exists_unique` ($C^1 = \operatorname{Im}(\operatorname{grad}) \oplus \operatorname{Im}(\operatorname{curl}^*) \oplus \mathcal{H}^1$), invariance de jauge $\mathbb{Z}_2$, témoin frustré $K_3$ et contrôle négatif `treeP3` (`5/5` mutants `M7`–`M11` tués).
+  - **Extensions constructives `0` `Classical.choice` (`{propext, Quot.sound}` uniquement, mode fail-closed sans binaire Lean) :**
+    - `WP14` (`PR #49` fusionnée `114918d` + durcissement `LL-22`) : identité de Gauss–Bonnet discrète $\sum_i (6 - z_i) = 6\chi$ et arithmétique d'Eisenstein–Loesch $\mathbb{Z}[\omega]$ (`14/14` théorèmes, `14/14` mutants rejetés par le noyau `Lean 4.26.0` sans liste textuelle).
+    - `WP16` (`H2`, `PR #57` fusionnée `effb413` + durcissement `LL-22`) : invariance quartique en couronne $\mathbb{Z}_2 \wr S_N$ (`wreath_quartic_sum_inv`) et paramétrisation rationnelle stéréographique $S^1$ à $w_4 = 1/2 > 1/3$ et $w_4 = 1/3$ (`8/8` théorèmes, `10/10` mutants tués ; coquille de prose `w4 = 1/4` du pré-enregistrement divulguée en `LL-22`).
+- **Verdict `Porte G1` :** `22/22` théorèmes `WP1` audités **Accept** par `Claude Code` en Passe 1 (`PR #51`), statut maintenu `Proposed Tier A` en attente de décision `T0`.
 
 ---
 
-## 5. Phase 3 — Descente vers l'Optimisation Frustrée & Certification (Semaines 13–22)
+## 4. Phase 2 & `Porte G2` — Bancs Deep Learning Sobre & Cristallisation Rust (`COMPLÉTÉ` + Correctifs V2/V2C)
 
-### 5.1 WP4a (Étape 5) — Prototype `Hodge-PI-GNN` ($\mathbb{Z}_2$) (Semaines 13–17 · WIP = 2 avec Prérequis WP4b)
-- **Dépôt cible :** `SocrateAI-Scientific-FrustratedOptimality/experiments/hodge_pignn/` (zéro nouveau dépôt).
-- **S13 :** Pré-enregistrement `prereg/DSDL-WP4A-01.json` ($n = 50$ instances/classe : Max-Cut $d$-réguliers $d \in \{3,5,8\}$, $n \in \{100,500,1000\}$ ; Edwards–Anderson 2D $L \in \{16,32\}$ et 3D $L \in \{6,8\}$).
-- **Baselines obligatoires (contre-mesure Angelini & Ricci-Tersenghi 2023) :** `PI-GNN` standard (Schuetz 2022) + **Greedy (1/2-flip)** + **Recuit Simulé / Parallel Tempering** à budget temps/FLOPs égal.
-- **S14–S16 (Claude Code) :** Couche de projection de Hodge discrète ($B_1, B_2 \to \operatorname{Im}(B_2^\top) \oplus \mathcal{H}^1$) strictement invariante sous $J_{ij} \to s_i s_j J_{ij}$ ; test unitaire d'invariance de jauge ($< 10^{-6}$ en `f32`, $< 10^{-12}$ en `f64` sur 100 transformations aléatoires).
-- **S17 (Porte G3 — Audit agy) :** **Kill Criterion :** échec invariance de jauge OU `Hodge-PI-GNN` inférieur à `PI-GNN` sur graphes denses frustrés. *(Si `Hodge-PI-GNN > PI-GNN` mais `< SA/PT`, publier honnêtement ce résultat comme validation architecturale GNN + confirmation OGP/SA.)*
+### 4.1 `WP2` + Ablations Multi-Tours `WP5b`, `WP10`, `WP13`, `WP16` (Couches 1 & 2)
+- **Socle `WP2` (`prereg/DSDL-WP2-01.json`, `PR #2` `f685580` + correctif déterminisme NVML & `EnergyReceipt.sources` `PR #53` `be87b4f` `LL-20`) :**
+  - Empreinte mémoire analytique NF4 QLoRA `Qwen2.5-Coder-1.5B` bornée à `4 111,90 Mio <= 6 500 Mio` en `micro_batch = 2` sur RTX 2070 (`3 470,01 Mio <= 4 800 Mio` en `micro_batch = 1` sur Tesla T4, `H1` PASS) ; sonde matrix-free `GGN-SLQ` + filtrage SVD (`10/10` graines appariées, ratio de courbure `0,245 <= 0,85`, `H2` PASS) ; télémètre matériel `NVML + RAPL` fail-closed (`UNMEASURED` sans estimation `TDP * temps`, champ `sources`, protocole AB/BA de Williams, `H4` PASS).
+  - **Verdict négatif préservé (`H3` FAIL, `LL-05`) :** à échelle fixe, $\mathrm{MSE}(E_8)/\mathrm{MSE}(\mathbb{Z}^8) = 0{,}855226 > 0{,}85$ (limite asymptotique de Conway–Sloane $929/1080 = 0{,}860185$).
+- **Fermeture complète des ablations §4.1 de la feuille de route :**
+  - `WP5` & `WP5b` (`PRs #10, #43`, `LL-19`) : constat honnête `H1-UC1 PARTIEL/FAIL` (`ratio GGN = 1,1119 >= 1,0`) sous amortissement multiplicatif cumulé (`0,3525`), résolu par le filtrage incrémental `Delta-LoRA` (`0,0107`).
+  - `WP10` & `WP13` (`PRs #30, #41`, `LL-14`) : normalisation RMS dynamique $E_8$-EF21 (`0,000005`) et alignement spectral-médoïde `Re-Basin` $O(8)$ jusqu'à $K = 8$ travailleurs équivariant $S_8$ (`1,11e-15`, `0/40` échecs sous attaque du travailleur `0`).
+  - **`WP16 H1` (Ablation finale à `4` bras appariés §4.1, budget strict `72` évaluations mini-lots/essai, zéro fuite de validation `LL-22`) :** `Arm-0` optimisé sur grille `3x3` (`1,7768`), `Arm-1` ($E_8$-EF21 dynamique + `Re-Basin` vérifié sur `3` rotations orthogonales $O(8)$ avec écart relatif `0,0083 <= 0,05`, battant `Arm-0` sur `8/8` essais propres), `Arm-2` (`Delta-LoRA` $\sigma(t)$ + $E_8$-EF21 + `Re-Basin`, battant `Arm-1` sur `7/8` essais propres avec ratio de courbure GGN `0,7501 <= 0,85`), et `Arm-3` (+ `GGN-SLQ` Occam + `Shapley-énergie` évalués sur sonde synthétique de consensus médian sans accès à `(x_val, y_val)`, abaissant la MSE globale à `0,0620`, gagnant `16/16` essais face à `Arm-0` et attribuant un poids `0,0` au travailleur corrompu sur `8/8` essais attaqués).
 
-### 5.2 Prérequis WP4b (parallèle S13–S16) — Durcissement Veridials `c1_checker` + Pont `leanflow_mcp`
-**Révision majeure v1.2 grâce au scan de `SocrateAI-Numerica` et `LeanFlow` :**
-Au lieu d'inventer un crate `sundials-enclose` ex nihilo en 4 semaines, on s'appuie sur les briques **déjà éprouvées** des deux dépôts privés :
-1. **Durcir `SocrateAI-Numerica/phase3/c1_checker`** : corriger les **2/4 mutants** détectés lors de son propre audit (`ν` optimiste et défaut tronqué qui passaient les barrières sans recoupement producteur) — porte préalable indispensable avant de certifier des bornes d'énergie libre !
-2. **Valider l'adaptateur `SocrateAI-Scientific-Agora-LeanFlow/src/leanflow_mcp/lean/certify.py`** : relier la sortie JSON d'encadrement (`Arb` 256-bit / rationnels dyadiques) au générateur de certificats Lean 4 fail-closed (`interval claim → Lean → #print axioms`, ~1,7 s/certificat) et à `GWAYA` (`gwaya/ast_audit.py` + `gwaya/lean_gate.py`).
-3. **Décision d'architecture réaliste (leçon Michaelis–Menten 13,7 ms/pas) :** pour le Boltzmann Generator en WP4b, prévoir deux voies pré-enregistrées :
-   - **Voie A (Flux continu 2D/faible dim.) :** Probability Flow ODE polynomiale/lisse encadrée par `c1_checker` (Rust/Arb 256-bit) + `I7.stepRun` (Lean).
-   - **Voie B (Ising $n \in \{12,16,20,24\}$ — recommandée par défaut contre le *wrapping effect*) :** Flux normalisant à **couplage affine triangulaire (RealNVP)** dont le Jacobien $\log|\det J|$ est une somme algébrique exacte certifiable directement en arithmétique de boules `Arb` + **`leanflow_mcp.lean.certify`** sans millions de pas ODE !
-
-### 5.3 WP4b (Étape 6) — Boltzmann Generator Certifié & Boucle Duale Fail-Closed (Semaines 18–22 · WIP = 1)
-- **Dépôts cibles :** `SocrateAI-Numerica` (`phase3/c1_checker` + `phase5/i7_verified_kernel`) + `SocrateAI-Scientific-Agora-LeanFlow` (`leanflow_mcp.lean`) + `GWAYA-GwenLayaOpenModel` (`ast_audit.py`, `lean_gate.py`) + `SocrateAI-Scientific-Agora-LeanMaster`.
-- **S18 :** Pré-enregistrement `prereg/DSDL-WP4B-01.json` sur instances Ising/Max-Cut frustrées $n \in \{12, 16, 20, 24\}$.
-- **S19–S20 :** Entraînement Boltzmann Generator léger (≤ 8 Go VRAM) + certification [Tier B] de la borne supérieure sur $F(q_\theta)$ (via `Arb` / `c1_checker`) + certification [Tier A] d'une borne inférieure duale rationnelle (relaxation SDP/LP ou décomposition de cycles) via **`leanflow_mcp.lean.certify`** + porte fail-closed **`GWAYA`**.
-- **S21 (Tests adversariaux & Audit agy) :** Injecter **10 certificats duaux volontairement corrompus** (borne trop haute de $+10^{-6}$, `sorry`, axiome caché, intervalle non englobant, mutant `ν`) → **10/10 doivent être rejetés (`UNVERIFIED`, $E = 10^6$)**.
-- **S22 (Porte G4) :** Rejeu clone neuf, contrôle `external-brief-gate` (« 10 premières minutes hostiles »), bilan complet honnête (incluant tous négatifs et limites OGP) et archivage Zenodo.
+### 4.2 `WP3` + Extensions Géométriques `WP5b`, `WP10`, `WP13`, `WP14` (Couche 3)
+- **Socle Rust `WP3` (`prereg/DSDL-WP3-01.json`, `PR #3` `23e120f` + `PRs #9, #11, #52` `b15e7ac` — `V2C Accept` en `PR #60`) :**
+  - Crate `#![forbid(unsafe_code)]` (`DdReal` `106` bits, intervalles sortants `Iv` vérifiés à `1` ULP sur les `16/16` sites `+,-,*,/,sqr,sqrt,width` contre `DdReal` et mutant `R2` en `PR #52` validé `15/15` en `PR #60` + `Iv::width`, sonde Lanczos + Jacobi `LL-07`, contre-vérification `mpmath` 50 chiffres, `48/48` tests Rust).
+  - **Verdict négatif préservé (`H4` FAIL, `LL-06`) :** à boîte périodique fixe et $T=0$, l'homotopie d'Ewald élimine `100 %` des défauts locaux mais laisse `15/24` réseaux dans le secteur d'enroulement orthogonal (`-0,2083` vs `-0,2500`).
+- **Résolution physique et arithmétique (`WP5b`, `WP10`, `WP13`, `WP14`) :**
+  - `WP10` (`PR #30`) : recuit couplé Thermal-Ewald (`0/60` piégeage sur tore commensurable, barrière `20/20` sur tore fixe cisaillé `LL-15`).
+  - `WP13` (`PRs #41, #67, #70`) : relaxation cellulaire de Parrinello–Rahman + réduction $SL(2,\mathbb{Z})$ (`20/20 -> 0/20` sur $N=36$, `1/20` avec départs identiques ; `35 %` de défauts en cellule fixe), **`H2` retirée par `T0` (`LL-18`, critère d'arrêt déclenché : $N=35 = 5\times 7$ forme un cristal $A_2$ exact non équilatéral $5e_1 \times 7e_2$ sans déformation sur `18/20` essais, et sans départ construit $N=37$ descend à `13/20 < 0,80`)**, et `NC2` réfuté (`5,56 -> 4,63`).
+  - `WP5b` & `WP14` (`PRs #43, #49`) : séparation formelle (`Lean 4.26.0`, `0` `Classical.choice`) et numérique entre charge topologique de courbure sur $S^2$ ($\sum (6 - z_i) = 12$) et commensurabilité HNF d'Eisenstein sur $T^2$ (`0/48` non-loeschien sur losange $60^\circ$ vs `96/96` en sous-réseau HNF de Minkowski).
 
 ---
 
-## 6. Checklist d'Exécution Immédiate (Semaine 0 → Jour 1)
+## 5. Phase 3, Extensions `WP6`–`WP15` & `Porte G3` $\to$ `Porte G4` (`COMPLÉTÉ`)
 
-1. **Valider les corrections v1.2** ([`SOURCE_AUDIT_DualScale_OptDL.md`](./SOURCE_AUDIT.md)) — notamment la purge des DOI `20068724` et `23095224` et la décision sur les 2 brouillons Zenodo de `SocrateAI-Numerica` (`24929802`, `24929879`).
-2. **Choisir le dépôt hôte** pour archiver ces 4 fichiers (zéro nouveau dépôt : ex. `docs/dualscale_optdl/` dans `SocrateAI-Scientific-FrustratedOptimality` ou `SocrateAI-Scientific-Agora-LeanMaster`).
-3. **Verrouiller et tagger [`prereg/DSDL-WP1-01.json`](../prereg/DSDL-WP1-01.json)** (`git tag prereg/DSDL-WP1-01`) pour lancer Phase 1 (**WP1a `FrustratedCycles`** + **WP1b `HodgeFrustration`**, WIP = 2).
+### 5.1 Descente Équivariante sur Graphes Signés Frustrés (`WP4a`, `WP12`, `WP15`, `WP16 H2`)
+- **`WP4a` (`PR #4`) & `WP12` (`PR #36`, `PR #53` + `LL-22`) :** `HodgePIGNN` et `SparseHodgePIGNN` CSR jusqu'à $N = 512$ (`0,0` dérive $\mathbb{Z}_2$, `+45,10` unités sur graphes structurés `S1..S3`, `12/12` Mattis 3D `8x8x8`, porte matérielle `--require-gpu` exigeant une signature `RFC 8032 Ed25519` de l'hôte + bail actif non consommé pour `externally_attested`, rétrogradant tout reçu non signé à `attestation_fields_present_unverified`).
+- **Limites OGP documentées et atténuation non-retournante (`WP6`, `WP12`, `WP15`) :** confirmation d'Angelini & Ricci-Tersenghi (2023) sur `SK_24` (`LL-09`) et sur $d=8$ maille $g=6$ (`LL-17`, `+36,23` unités pour `SA`), réduite de `73,11 %` (`+8,91`) en `WP15` (`PR #50` fusionnée `1524d00`) grâce à l'opérateur d'Ihara–Bass et au terme de réaction d'Onsager TAP, qui dépasse `110` balayages `SA` de `+6,06` unités à grande maille $g=8$.
+- **Fermeture de la dérive de renumérotation $S_N$ (`WP16 H2`, `LL-21`) :** diagnostic de la dérive `8,0` sous permutation des sommets $S_N$ induite par l'ancrage sur l'indice `0` dans `WP4`, et résolution exacte (`0,0` dérive sur `40/40` transformations complètes $\mathbb{Z}_2^N \wr S_N \times S_{|E|}$, gain énergétique moyen `-1,65` unité sur l'ancrage `WP4`) par ensemencement spectral verrouillé via l'invariant quartique $\gamma_k = \sum_i u_1(i)^3 u_k(i)$.
+
+### 5.2 Escalier d'Encadrement Dual `Lean 4.26.0` & Intervalles Sortants (`WP4b`, `WP7`, `WP8`, `WP9`, `WP11`, `WP16 H3`)
+- **Flux continus & intervalles sortants recalculés (`WP4`, `WP4b`, `WP8`, `LL-22`) :** reconstruction systématique du flot `DyadicRealNVP` et recalcul `OutwardIv` de la borne supérieure variationnelle (tuant le mutant `wp4_haut.py` de `PR #60`), géodésique $W_2$ optimale de Schmiedl–Seifert résolvant `LL-08`, et `36/36` trajectoires ODE de Liouville vérifiées par `c1_checker` (`4/4` mutants `ν`/troncature tués).
+- **Escalier SOS réflectif constructif `Lean 4.26.0` (`[propext]` seul, `0` `Classical.choice`, `0` validé si Lean absent) :**
+  - Niveau 1 (`WP4b`, Shor SDP) $\to$ écart $-4/3$ sur $K_3$ (`LL-10`) ;
+  - Niveau 2 (`WP7`, triangles Lasserre, $N \le 24$) $\to$ ferme $K_3$, barrière `0,5049` sur $K_5$ (`LL-11`) ;
+  - Niveau 3 (`WP9`, hypermétrique pentagonal degré 5, $N \le 32$) $\to$ ferme $K_5$, barrière `0,5068` sur $K_7$ (`LL-13`) ;
+  - Niveau 4 (`WP11`, hypermétrique heptagonal degré 7 `mergeTree` WHNF, $N \le 40$) $\to$ ferme $K_7$, démontre la barrière de Laurent–Poljak `0,5088` sur $K_9$ (`LL-16`), avec plafond horloge `<= 75,0 s` de `H2` **non reproduit sur `1` machine sur `3`** (`62,71 s`, `61,80 s`, `84,24 s`, décision `T0` `PR #61`).
+- **Triplet Vérifiable de Clôture `Porte G4` (`WP16 H3`) :**
+  - Sur `24` instances frustrées ($N \in \{12, 16, 20, 24\}$), `24/24` triplets $(x_{\text{cand}}, F_{\text{var,upper}}, E_{\text{dual}})$ vérifient $E_{\text{dual}} \le E_{\text{gs}} \le E(x_{\text{cand}}) \le F_{\text{var,upper}}$ avec recalcul `OutwardIv` du flot `DyadicRealNVP` (écart nul `0,0` sur `8/8` verres de Mattis `NC1`), `6/6` théorèmes représentatifs compilent dans `+leanprover/lean4:v4.26.0` en **liant explicitement les arêtes et les termes SOS de l'instance dans l'énoncé du théorème**, et **`12/12` triplets adversariaux** (sans aucune clé `force_lean_verdict`) sont rejetés en `UNVERIFIED` (`pénalité = 10^6`).
+
+---
+
+## 6. Clôture `Porte G4` — État des Revues Croisées & Portes Humaines `T0`
+
+| Jalon de sortie `Porte G4` | Livrable dans le dépôt | Autorité restante (`T0` humain uniquement) |
+|---|---|---|
+| **Revues contradictoires V2 / V2C & Passe `Elephant-Goldfish`** | Passe 1 `Claude Code` [`PR #51`](https://github.com/xaviercallens/DualScale-OptDL/pull/51) (`WP1` Accept) ; Verdict `V2C` Consigne A [`PR #60`](https://github.com/xaviercallens/DualScale-OptDL/pull/60) fusionné sur `main` (`WP3` `PR #52` **Accept** + retours sur `WP4`, `WP7/9/11`, `WP12`, `WP14`) ; passe d'auto-vérification `Elephant-Goldfish` (`agora-egm-verify` + `Gemini Flash` à contexte zéro, [`reviews/EGM_GOLDFISH_PREFLIGHT_2026-12-31.md`](../reviews/EGM_GOLDFISH_PREFLIGHT_2026-12-31.md)) ayant corrigé `LL-22` avant relecture finale `Claude Code`. | Verdict inter-familles `Claude Code` sur les correctifs `LL-22` / `WP15` / `WP16` et fusion par `T0` (`no self-merge`). |
+| **Seconde passe V2 à l'aveugle (`V2C`)** | Consignes [`PR #54`](https://github.com/xaviercallens/DualScale-OptDL/pull/54) (`reviews/V2C_CONSIGNES_SECONDE_PASSE.md`), table de correspondance des paliers [`docs/PALIERS_CORRESPONDANCE.md`](./PALIERS_CORRESPONDANCE.md) (`PR #59` fusionnée) et dossier récapitulatif [`reviews/V2_FINAL_CLOSURE_DOSSIER_G0_G4.md`](../reviews/V2_FINAL_CLOSURE_DOSSIER_G0_G4.md). | Validation finale par `Claude Code` et `T0`. |
+| **Synthèse `Porte G4` & `external-brief-gate`** | [`papers/g4_preprint/PREPRINT_SYNTHESIS_G4.md`](../papers/g4_preprint/PREPRINT_SYNTHESIS_G4.md) + [`papers/g4_preprint/EXTERNAL_BRIEF_QA_10MIN.md`](../papers/g4_preprint/EXTERNAL_BRIEF_QA_10MIN.md) vérifiés mécaniquement par [`scripts/gate_g4_closure.py`](../scripts/gate_g4_closure.py) (`10/10` mutants rejetés). | Revue visuelle humaine finale (`T0`) avant tout partage externe. |
+| **Campagne GPU physique (`H-GCP`)** | Harnais `--require-gpu` + signature `Ed25519` de bail hôte (`WP12`) et requête de créneau diurne `07h–16h59 UTC` [`AgoraSwarmHermes#79`](https://github.com/xaviercallens/AgoraSwarmHermes/pull/79). | Exécution supervisée sur Tesla T4 / RTX 2070 libre sur décision `T0`. |
+| **Promotion de palier (`H-TIER`) & Dépôt Zenodo (`H-PUB`)** | [`CITATION.cff`](../CITATION.cff) et [`papers/g4_preprint/zenodo_metadata.json`](../papers/g4_preprint/zenodo_metadata.json) (`doi_published: false`, `tier_promoted: false`). | Décision souveraine `T0` de promotion de palier et de publication Zenodo. |

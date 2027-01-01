@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "DualScale-OptDL: Exploratory Formal, Numerical & Deep Learning Suite (Portes G0-G4)"
+message: "If you use this exploratory software, its Lean 4 / Rust verification kernels, or its pre-registered protocols, please cite it using these metadata. All epistemic tiers remain proposed (awaiting human scientific direction decision); no Zenodo archive is claimed as published prior to human deposition."
+type: software
+authors:
+  - family-names: Callens
+    given-names: Xavier
+    affiliation: "SocrateAI Lab (Association Loi 1901)"
+repository-code: "https://github.com/xaviercallens/DualScale-OptDL"
+url: "https://github.com/xaviercallens/DualScale-OptDL"
+license: MIT
+version: "0.3.0-exploratory"
+date-released: "2027-01-01"
+keywords:
+  - deep-learning
+  - lora
+  - diloco
+  - lattice-quantization
+  - lean4
+  - sum-of-squares
+  - ising-spin-glass
+  - hodge-decomposition
+  - interval-arithmetic
+  - pre-registration
