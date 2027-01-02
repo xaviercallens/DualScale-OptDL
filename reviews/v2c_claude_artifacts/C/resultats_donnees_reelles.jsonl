@@ -1,0 +1,40 @@
+{"partie": "zenodo_5000", "n": 5000, "energie": 12304608.498272162, "ecart_sphere": 2.220446049250313e-16, "force_rms_sur_n": 2.1430595717913674e-07, "erreurs_relatives": {"code(-0.55230,+0.068)": 1.0465272557439184e-05, "(-0.5523,+0.0689)": 1.0470444463451537e-05, "constante_conjecturee(-0.5530512933)": 1.1512745104080189e-05}}
+{"partie": "spins16", "graine": 0, "e0": -11.1953125, "accord": true, "duale": -12.0859375, "sup": -10.057797233129989}
+{"partie": "spins16", "graine": 1, "e0": -10.9453125, "accord": true, "duale": -11.6328125, "sup": -9.83262347506082}
+{"partie": "spins16", "graine": 2, "e0": -11.8828125, "accord": true, "duale": -12.2265625, "sup": -10.660113529616545}
+{"partie": "spins16", "graine": 3, "e0": -11.2421875, "accord": true, "duale": -12.4609375, "sup": -10.09790835417702}
+{"partie": "spins16", "graine": 4, "e0": -11.9765625, "accord": true, "duale": -12.7734375, "sup": -10.750422762279351}
+{"partie": "spins16", "graine": 5, "e0": -11.609375, "accord": true, "duale": -12.265625, "sup": -10.430232825114391}
+{"partie": "spins16", "graine": 6, "e0": -11.859375, "accord": true, "duale": -11.90625, "sup": -10.646965968111376}
+{"partie": "spins16", "graine": 7, "e0": -10.3515625, "accord": true, "duale": -10.9609375, "sup": -9.289828970581528}
+{"partie": "spins16", "graine": 8, "e0": -12.6640625, "accord": true, "duale": -12.6640625, "sup": -11.378286556062376}
+{"partie": "spins16", "graine": 9, "e0": -13.4921875, "accord": true, "duale": -15.0703125, "sup": -12.114944405969343}
+{"partie": "mutants", "arbre": "tag", "graines": "0-9", "statuts": {"original": "VERIFIED", "M1": "UNVERIFIED", "M2": "VERIFIED", "M3": "VERIFIED", "M4": "VERIFIED", "M5": "VERIFIED"}, "duale_M1_et_M2": [4.3671875, -4.0703125, 2.8671875, -5.0078125, -1.2109375, -1.8125, -3.28125, -6.9609375, -2.0390625, -2.5078125]}
+{"partie": "mutants", "arbre": "main 8146eba", "graines": "0-9", "statuts": {"original": "VERIFIED", "M1": "UNVERIFIED", "M2": "UNVERIFIED", "M3": "UNVERIFIED", "M4": "VERIFIED", "M5": "UNVERIFIED (graine 8 : mutant identique a l'original, car duale = e0)"}}
+{"partie": "g14_glouton_une_passe", "min": 2848, "moyenne": 2870.25, "max": 2887}
+{"partie": "g14_glouton+1flip", "min": 2917, "moyenne": 2937.2, "max": 2957}
+{"partie": "g14_sans_reseau_homotopie", "min": 2972, "moyenne": 2990.3, "max": 3007}
+{"partie": "g14_sans_reseau_sans_homotopie", "min": 2968, "moyenne": 2980.05, "max": 2999}
+{"partie": "g14_reseau_standard", "sans_homotopie": 2967, "avec_homotopie": 2976}
+{"partie": "g14_autres_poids", "standard": [2967, 2980, 2971, 2960, 2975, 2986, 2984, 2991, 2982, 2972, 2975, 2985], "hodge": [2988, 3010, 3011, 2979, 3013, 3005, 3003, 2996, 3009, 2986, 2986, 2990]}
+{"partie": "bcqs36", "standard": -23.3328125, "standard_avec_homotopie": -25.81875, "hodge": -25.64375, "sans_reseau_homotopie": -25.23078125, "glouton_300_departs": -27.2765625, "hodge_gagne": 8, "sur": 10}
+{"partie": "uc1_donnees", "lignes_test_deja_en_train": 0}
+{"partie": "uc1", "bras": "propre_filtre", "exactitude": 0.9306666666666666, "lambda_max": 4.205642469196569}
+{"partie": "uc1", "bras": "propre_mono", "exactitude": 0.9686666666666668, "lambda_max": 3.7822765796618554}
+{"partie": "uc1", "bras": "byz3_filtre+cliquet", "exactitude": 0.9376666666666666, "exclusion": [1.0, 1.0, 1.0, 1.0, 1.0]}
+{"partie": "uc1", "bras": "byz3_mono+cliquet", "exactitude": 0.9686666666666668, "exclusion": [0.9, 0.95, 1.0, 0.95, 0.95]}
+{"partie": "uc1", "bras": "byz3_mono_moyenne", "exactitude": 0.099}
+{"partie": "uc1", "bras": "byz3_filtre_moyenne", "exactitude": 0.1}
+{"partie": "uc1", "bras": "byz3_mono_mediane", "exactitude": 0.9556666666666667}
+{"partie": "uc1", "bras": "byz1_filtre+cliquet", "exactitude": 0.9283333333333333, "exclusion": [0.75, 1.0, 0.85, 0.9, 0.85]}
+{"partie": "uc1", "bras": "byz1_mono+cliquet", "exactitude": 0.9646666666666667, "exclusion": [0.65, 0.75, 0.85, 0.85, 0.75]}
+{"partie": "uc1", "bras": "byz1_mono_moyenne", "exactitude": 0.9416666666666668}
+{"partie": "uc1_sans_apprentissage", "exactitude": 0.09866666666666667}
+{"partie": "yukawa", "machine": "Windows", "graines": "graines_du_lot(+900)", "direct": 57.912965396171934, "thermique": 57.93495223795508, "homotopie": 57.91525172179009, "homotopie_sans_sonde": 57.9115597335132, "gagne_contre_direct": 5, "sur": 12}
+{"partie": "yukawa", "machine": "Windows", "graines": "graines_prereg", "direct": 57.913184329848605, "thermique": 57.920157438993215, "homotopie": 57.916043448107786, "homotopie_sans_sonde": 57.915903592564185, "gagne_contre_direct": 7, "sur": 12}
+{"partie": "yukawa", "machine": "Linux", "graines": "graines_du_lot(+900)", "direct": 57.91307950945063, "thermique": 57.933249443563625, "homotopie": 57.912886172020244, "homotopie_sans_sonde": 57.91023177286619, "gagne_contre_direct": 4, "sur": 12}
+{"partie": "yukawa", "machine": "Linux", "graines": "graines_prereg", "direct": 57.914180357644305, "thermique": 57.91943328383786, "homotopie": 57.91604261173804, "homotopie_sans_sonde": 57.91589861505212, "gagne_contre_direct": 7, "sur": 12}
+{"partie": "yukawa_120_graines", "machine": "Linux", "ecart_moyen": -0.0004476216108101857, "erreur_type": 0.0023797872882593096, "homotopie_gagne": 65, "sur": 120}
+{"partie": "fibonacci_sans_optimisation", "machine": "Linux", "energie": 12305542.716884784, "force_rms_sur_n": 0.003049703380336064, "erreur_relative_formule_du_code": 6.545821870205467e-05}
+{"partie": "cols_sans_sonde", "depart": "col+secousse_1e-3", "reussites_sur_20": {"12": 20, "24": 20, "32": 19}}
+{"partie": "cols_sans_sonde", "depart": "points_aleatoires", "reussites_sur_20": {"12": 20, "24": 20, "32": 20}}
